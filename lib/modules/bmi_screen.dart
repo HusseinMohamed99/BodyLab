@@ -22,7 +22,6 @@ class _BmiScreenState extends State<BmiScreen> {
   @override
   void dispose() {
     AdManager.disposeAdBanner();
-    AdManager.disposeInterstitialAd();
     super.dispose();
   }
 
@@ -54,31 +53,7 @@ class _BmiScreenState extends State<BmiScreen> {
                 child: CustomAgeAndWeightWidget(bmiCubit: bmiCubit),
               ),
               CustomButtonCalculatorWidget(onPressed: () {
-                if (AdManager.interstitialAd != null) {
-                  AdManager.interstitialAd!.show();
-                } else {
-                  dev.log(
-                      '⚠️ Interstitial ad is not ready, loading a new one...');
-                  AdManager.loadInterstitialAd();
-                }
-                bmiCubit.calculateBMI();
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => BMIResultScreen(
-                      isMale: bmiCubit.isMale,
-                      age: bmiCubit.age,
-                      bmiValue: bmiCubit.result,
-                      bmiCategory:
-                          bmiCubit.getBmiCategory(bmiCubit.result)['category']
-                              as String,
-                      bmiCategoryColor: bmiCubit
-                          .getBmiCategory(bmiCubit.result)['color'] as Color,
-                      bmiInterpretation: bmiCubit.getBmiCategory(
-                          bmiCubit.result)['bmiInterpretation'] as String,
-                    ),
-                  ),
-                );
+                navigateToResultScreen(bmiCubit, context);
               }),
               Visibility(
                 visible: AdManager.bannerAd != null,
@@ -92,6 +67,32 @@ class _BmiScreenState extends State<BmiScreen> {
           ),
         );
       },
+    );
+  }
+
+  void navigateToResultScreen(BmiCubit bmiCubit, BuildContext context) {
+    if (AdManager.interstitialAd != null) {
+      AdManager.interstitialAd!.show();
+    } else {
+      dev.log('⚠️ Interstitial ad is not ready, loading a new one...');
+      AdManager.loadInterstitialAd();
+    }
+    bmiCubit.calculateBMI();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BMIResultScreen(
+          isMale: bmiCubit.isMale,
+          age: bmiCubit.age,
+          bmiValue: bmiCubit.result,
+          bmiCategory:
+              bmiCubit.getBmiCategory(bmiCubit.result)['category'] as String,
+          bmiCategoryColor:
+              bmiCubit.getBmiCategory(bmiCubit.result)['color'] as Color,
+          bmiInterpretation: bmiCubit
+              .getBmiCategory(bmiCubit.result)['bmiInterpretation'] as String,
+        ),
+      ),
     );
   }
 
