@@ -24,6 +24,10 @@ class AdManager {
           log('Banner Ad failed to load: $error');
           ad.dispose();
           bannerAd = null;
+          // Retry loading after a delay
+          Future.delayed(const Duration(seconds: 5), () {
+            loadAdBanner(setState);
+          });
         },
       ),
       request: const AdRequest(),
@@ -31,67 +35,85 @@ class AdManager {
   }
 
   static void loadAdOpen() {
-    appOpenAd?.dispose(); // Dispose of previous instance
-    appOpenAd = null;
+    // Dispose previous ad if exists
+    if (appOpenAd != null) {
+      appOpenAd!.dispose();
+      appOpenAd = null;
+    }
+
+    log('🔄 Loading App Open Ad...');
 
     AppOpenAd.load(
       adUnitId: AdUnit.addOpen,
       request: const AdRequest(),
       adLoadCallback: AppOpenAdLoadCallback(
         onAdFailedToLoad: (LoadAdError error) {
-          log('App open ad failed to load: $error');
+          log('❌ App Open Ad failed to load: $error');
           appOpenAd = null;
+
+          // Retry loading after a delay (avoid infinite loop)
+          Future.delayed(const Duration(seconds: 5), loadAdOpen);
         },
         onAdLoaded: (AppOpenAd ad) {
+          log('✅ App Open Ad successfully loaded');
           appOpenAd = ad;
 
-          appOpenAd?.fullScreenContentCallback = FullScreenContentCallback(
+          appOpenAd!.fullScreenContentCallback = FullScreenContentCallback(
             onAdDismissedFullScreenContent: (ad) {
+              log('🔄 App Open Ad dismissed, loading a new one...');
               ad.dispose();
               appOpenAd = null;
-              log('App Open Ad dismissed');
-              loadAdOpen();
+
+              // Delay the next load to avoid instant looping
+              Future.delayed(const Duration(seconds: 5), loadAdOpen);
             },
             onAdFailedToShowFullScreenContent: (ad, error) {
+              log('❌ App Open Ad failed to show: $error');
               ad.dispose();
               appOpenAd = null;
-              log('App Open Ad failed to show: $error');
-              loadAdOpen();
+
+              // Retry after a delay
+              Future.delayed(const Duration(seconds: 5), loadAdOpen);
             },
           );
 
-          appOpenAd?.show(); // Safe null check before showing
+          // Ensure the ad is **ready** before showing
+          if (appOpenAd != null) {
+            log('🚀 Showing App Open Ad...');
+            appOpenAd!.show();
+          }
         },
       ),
     );
   }
 
   static void loadInterstitialAd() {
-    interstitialAd?.dispose();
-    interstitialAd = null;
-
     InterstitialAd.load(
-      adUnitId: AdUnit.interstitialAd,
+      adUnitId: AdUnit.interstitialAd, // Ensure this is a valid ad unit ID
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdFailedToLoad: (LoadAdError error) {
-          log('Interstitial ad failed to load: $error');
+          log('❌ Interstitial ad failed to load: $error');
           interstitialAd = null;
+
+          // Optional: Retry loading after a delay
+          Future.delayed(const Duration(seconds: 5), loadInterstitialAd);
         },
         onAdLoaded: (InterstitialAd ad) {
+          log('✅ Interstitial ad successfully loaded');
           interstitialAd = ad;
 
-          interstitialAd?.fullScreenContentCallback = FullScreenContentCallback(
+          interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
             onAdDismissedFullScreenContent: (ad) {
+              log('🔄 Interstitial ad dismissed');
               ad.dispose();
               interstitialAd = null;
-              log('Interstitial ad dismissed');
-              loadInterstitialAd();
+              loadInterstitialAd(); // Reload after closing
             },
             onAdFailedToShowFullScreenContent: (ad, error) {
+              log('❌ Interstitial ad failed to show: $error');
               ad.dispose();
               interstitialAd = null;
-              log('Interstitial ad failed to show: $error');
               loadInterstitialAd();
             },
           );

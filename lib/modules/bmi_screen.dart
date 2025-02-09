@@ -17,9 +17,6 @@ class _BmiScreenState extends State<BmiScreen> {
     AdManager.loadAdBanner(() {
       setState(() {});
     });
-    AdManager.loadRewardedAd(() {
-      setState(() {}); // Update UI if necessary
-    });
   }
 
   @override
@@ -57,14 +54,12 @@ class _BmiScreenState extends State<BmiScreen> {
                 child: CustomAgeAndWeightWidget(bmiCubit: bmiCubit),
               ),
               CustomButtonCalculatorWidget(onPressed: () {
-                if (AdManager.rewardedAd != null) {
-                  AdManager.showRewardedAd(() {
-                    setState(() {}); // Update UI when user earns reward
-                  });
+                if (AdManager.interstitialAd != null) {
+                  AdManager.interstitialAd!.show();
                 } else {
-                  AdManager.loadRewardedAd(() {
-                    setState(() {}); // Try loading again if ad is not ready
-                  });
+                  dev.log(
+                      '⚠️ Interstitial ad is not ready, loading a new one...');
+                  AdManager.loadInterstitialAd();
                 }
                 bmiCubit.calculateBMI();
                 Navigator.push(

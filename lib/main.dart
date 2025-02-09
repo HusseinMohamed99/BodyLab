@@ -14,7 +14,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  MobileAds.instance.initialize();
+  await MobileAds.instance.initialize();
   await _initializeFirebase();
   await ScreenUtil.ensureScreenSize();
   if (kReleaseMode) {
