@@ -26,10 +26,10 @@ Future<void> main() async {
 
         options.tracesSampleRate = 0.01;
       },
-      appRunner: () => runApp(SentryWidget(child: BmiCalculatorApp())),
+      appRunner: () => runApp(const SentryWidget(child: BmiCalculatorApp())),
     );
   } else {
-    runApp(BmiCalculatorApp());
+    runApp(const BmiCalculatorApp());
   }
 
   PackageInfo packageInfo = await PackageInfo.fromPlatform();

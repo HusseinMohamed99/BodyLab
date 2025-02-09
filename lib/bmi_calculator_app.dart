@@ -39,7 +39,7 @@ class BmiCalculatorApp extends StatelessWidget {
                     fontSize: 25,
                     letterSpacing: 6,
                   ),
-                  systemOverlayStyle: SystemUiOverlayStyle(
+                  systemOverlayStyle: const SystemUiOverlayStyle(
                     systemNavigationBarColor: ColorManager.backgroundColor,
                   ),
                 ),

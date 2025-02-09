@@ -58,22 +58,22 @@ class _BMIResultScreenState extends State<BMIResultScreen> {
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                 child: Column(
                   children: [
-                    Spacer(),
+                    const Spacer(),
                     // Radial Gauge for BMI Value
                     SfRadialGauge(
                       axes: <RadialAxis>[
                         RadialAxis(
                           minimum: 10,
                           maximum: 40,
-                          axisLabelStyle: GaugeTextStyle(
+                          axisLabelStyle: const GaugeTextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
                           ),
-                          axisLineStyle: AxisLineStyle(
+                          axisLineStyle: const AxisLineStyle(
                             thickness: 0.2,
                             cornerStyle: CornerStyle.bothCurve,
-                            color: const Color(0x1E00A9B5),
+                            color: Color(0x1E00A9B5),
                             thicknessUnit: GaugeSizeUnit.factor,
                           ),
                           ranges: gaugeRange,
@@ -106,7 +106,7 @@ class _BMIResultScreenState extends State<BMIResultScreen> {
                       color: ColorManager.whiteColor,
                       fontSize: 14,
                     ),
-                    Spacer(),
+                    const Spacer(),
                     CustomText(
                       title: 'Version: $appVersion',
                       color: ColorManager.whiteColor,

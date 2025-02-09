@@ -1,6 +1,6 @@
 import 'dart:developer';
 
-import 'package:bmi_calculator/ads_manager/ad_unit.dart';
+import 'package:bmi_calculator/core/ads_manager/ad_unit.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class AdManager {

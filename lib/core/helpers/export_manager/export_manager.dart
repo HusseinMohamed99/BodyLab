@@ -1,7 +1,7 @@
 import 'dart:developer' as dev;
 import 'dart:math';
 
-import 'package:bmi_calculator/ads_manager/ad_manager.dart';
+import 'package:bmi_calculator/core/ads_manager/ad_manager.dart';
 import 'package:bmi_calculator/core/helpers/constant/constant.dart';
 import 'package:bmi_calculator/cubit/bmi_state.dart';
 import 'package:bmi_calculator/generated/assets.dart';
