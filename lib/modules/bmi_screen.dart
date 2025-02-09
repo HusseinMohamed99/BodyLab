@@ -14,9 +14,13 @@ class _BmiScreenState extends State<BmiScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       checkForUpdate(context);
     });
-    AdManager.loadAdBanner(() {
-      setState(() {});
-    });
+    try {
+      AdManager.loadAdBanner(() {
+        setState(() {});
+      });
+    } catch (e) {
+      dev.log('Error loading banner ad: $e');
+    }
   }
 
   @override
