@@ -1,7 +1,6 @@
 import 'package:bmi_calculator/core/helpers/export_manager/export_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BmiCalculatorApp extends StatelessWidget {
