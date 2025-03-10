@@ -8,79 +8,56 @@ class BmiScreen extends StatefulWidget {
 }
 
 class _BmiScreenState extends State<BmiScreen> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      checkForUpdate(context);
-    });
-    try {
-      AdManager.loadAdBanner(() {
-        setState(() {});
-      });
-    } catch (e) {
-      dev.log('Error loading banner ad: $e');
-    }
-  }
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     checkForUpdate(context);
+  //   });
 
-  @override
-  void dispose() {
-    AdManager.disposeAdBanner();
-    super.dispose();
-  }
+  // }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<BmiCubit, BmiState>(
-      listener: (context, state) {},
-      builder: (context, state) {
-        BmiCubit bmiCubit = BmiCubit.get(context);
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(
-              'BMI Calculator',
-              style: buildTextStyle(fontSize: 16, context: context),
+    return BlocProvider(
+      create: (context) => BmiCubit(),
+      child: BlocConsumer<BmiCubit, BmiState>(
+        listener: (context, state) {},
+        builder: (context, state) {
+          final BmiCubit bmiCubit = BmiCubit.get(context);
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(
+                'BMI Calculator',
+                style: buildTextStyle(fontSize: 16, context: context),
+              ),
             ),
-          ),
-          body: Column(
-            children: [
-              Expanded(
-                flex: 2,
-                child: CustomGenderWidget(bmiCubit: bmiCubit),
-              ),
-              Expanded(
-                flex: 2,
-                child: CustomHeightWidget(bmiCubit: bmiCubit),
-              ),
-              Expanded(
-                flex: 2,
-                child: CustomAgeAndWeightWidget(bmiCubit: bmiCubit),
-              ),
-              CustomButtonCalculatorWidget(onPressed: () {
-                navigateToResultScreen(bmiCubit, context);
-              }),
-              Visibility(
-                visible: AdManager.bannerAd != null,
-                child: SizedBox(
-                  height: AdManager.bannerAd!.size.height.toDouble(),
-                  width: AdManager.bannerAd!.size.width.toDouble(),
-                  child: AdWidget(ad: AdManager.bannerAd!),
+            body: Column(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: CustomGenderWidget(bmiCubit: bmiCubit),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
+                Expanded(
+                  flex: 2,
+                  child: CustomHeightWidget(bmiCubit: bmiCubit),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: CustomAgeAndWeightWidget(bmiCubit: bmiCubit),
+                ),
+                CustomButtonCalculatorWidget(onPressed: () {
+                  navigateToResultScreen(bmiCubit, context);
+                }),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
   void navigateToResultScreen(BmiCubit bmiCubit, BuildContext context) {
-    if (AdManager.interstitialAd != null) {
-      AdManager.interstitialAd!.show();
-    } else {
-      dev.log('⚠️ Interstitial ad is not ready, loading a new one...');
-      AdManager.loadInterstitialAd();
-    }
     bmiCubit.calculateBMI();
     Navigator.push(
       context,
@@ -99,133 +76,134 @@ class _BmiScreenState extends State<BmiScreen> {
       ),
     );
   }
-
-  Future<void> checkForUpdate(BuildContext context) async {
-    final remoteConfig = FirebaseRemoteConfig.instance;
-
-    // Set the Remote Config fetch settings
-    await remoteConfig.setConfigSettings(RemoteConfigSettings(
-      fetchTimeout: const Duration(seconds: 10),
-      minimumFetchInterval: const Duration(hours: 1),
-    ));
-
-    try {
-      // Fetch and activate the remote config
-      await remoteConfig.fetchAndActivate();
-
-      // Get the remote version from Remote Config
-      final latestVersion = remoteConfig.getString('latest_version');
-
-      // Log the latest version to check if it's fetched correctly
-      if (kDebugMode) {
-        print('Latest version fetched: $latestVersion');
-      }
-
-      // Get the current app version
-      final packageInfo = await PackageInfo.fromPlatform();
-      final currentVersion = packageInfo.version;
-
-      // Log the current version
-      if (kDebugMode) {
-        print('Current app version: $currentVersion');
-      }
-
-      // Check if the app needs to be updated
-      if (_isVersionOlder(currentVersion, latestVersion)) {
-        await showUpdateDialog(context);
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error fetching remote config: $e');
-      }
-    }
-  }
-
-  bool _isVersionOlder(String remoteVersion, String currentVersion) {
-    // Split the versions and parse each part as an integer
-    List<int> remoteParts = remoteVersion
-        .split('.')
-        .map((part) => int.tryParse(part) ?? 0)
-        .toList();
-    List<int> currentParts = currentVersion
-        .split('.')
-        .map((part) => int.tryParse(part) ?? 0)
-        .toList();
-
-    for (int i = 0; i < remoteParts.length; i++) {
-      if (remoteParts[i] > currentParts[i]) {
-        return true; // Remote version is newer
-      } else if (remoteParts[i] < currentParts[i]) {
-        return false; // Current version is up-to-date
-      }
-    }
-    return false; // Versions are the same
-  }
-
-  Future<void> showUpdateDialog(BuildContext context) async {
-    // Ensure the dialog is shown after the frame is rendered
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: Text(
-              'تحديث جديد متاح',
-              style: buildTextStyle(
-                context: context,
-                fontSize: 16,
-                color: ColorManager.blackColor,
-              ),
-            ),
-            content: Text(
-              'يوجد إصدار جديد من التطبيق. يُفضل تحديث التطبيق للحصول على أحدث الميزات.',
-              style: buildTextStyle(
-                context: context,
-                fontSize: 16,
-                color: ColorManager.blackColor,
-              ),
-            ),
-            actions: <Widget>[
-              TextButton(
-                child: Text(
-                  'لاحقًا',
-                  style: buildTextStyle(
-                    context: context,
-                    fontSize: 16,
-                    color: ColorManager.redColor,
-                  ),
-                ),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-              TextButton(
-                child: Text(
-                  'تحديث الآن',
-                  style: buildTextStyle(
-                    context: context,
-                    fontSize: 16,
-                    color: ColorManager.greenColor,
-                  ),
-                ),
-                onPressed: () {
-                  launchURL(
-                      'https://play.google.com/store/apps/details?id=$appPackageName');
-                },
-              ),
-            ],
-          );
-        },
-      );
-    });
-  }
-
-  Future<void> launchURL(String url) async {
-    final uri = Uri.parse(url);
-
-    // Check if the URL can be launched and handle the result
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      throw Exception('لا يمكن فتح الرابط $url');
-    }
-  }
 }
+
+//   Future<void> checkForUpdate(BuildContext context) async {
+//     final remoteConfig = FirebaseRemoteConfig.instance;
+
+//     // Set the Remote Config fetch settings
+//     await remoteConfig.setConfigSettings(RemoteConfigSettings(
+//       fetchTimeout: const Duration(seconds: 10),
+//       minimumFetchInterval: const Duration(hours: 1),
+//     ));
+
+//     try {
+//       // Fetch and activate the remote config
+//       await remoteConfig.fetchAndActivate();
+
+//       // Get the remote version from Remote Config
+//       final latestVersion = remoteConfig.getString('latest_version');
+
+//       // Log the latest version to check if it's fetched correctly
+//       if (kDebugMode) {
+//         print('Latest version fetched: $latestVersion');
+//       }
+
+//       // Get the current app version
+//       final packageInfo = await PackageInfo.fromPlatform();
+//       final currentVersion = packageInfo.version;
+
+//       // Log the current version
+//       if (kDebugMode) {
+//         print('Current app version: $currentVersion');
+//       }
+
+//       // Check if the app needs to be updated
+//       if (_isVersionOlder(currentVersion, latestVersion)) {
+//         await showUpdateDialog(context);
+//       }
+//     } catch (e) {
+//       if (kDebugMode) {
+//         print('Error fetching remote config: $e');
+//       }
+//     }
+//   }
+
+//   bool _isVersionOlder(String remoteVersion, String currentVersion) {
+//     // Split the versions and parse each part as an integer
+//     final List<int> remoteParts = remoteVersion
+//         .split('.')
+//         .map((part) => int.tryParse(part) ?? 0)
+//         .toList();
+//     final List<int> currentParts = currentVersion
+//         .split('.')
+//         .map((part) => int.tryParse(part) ?? 0)
+//         .toList();
+
+//     for (int i = 0; i < remoteParts.length; i++) {
+//       if (remoteParts[i] > currentParts[i]) {
+//         return true; // Remote version is newer
+//       } else if (remoteParts[i] < currentParts[i]) {
+//         return false; // Current version is up-to-date
+//       }
+//     }
+//     return false; // Versions are the same
+//   }
+
+//   Future<void> showUpdateDialog(BuildContext context) async {
+//     // Ensure the dialog is shown after the frame is rendered
+//     WidgetsBinding.instance.addPostFrameCallback((_) {
+//       showDialog(
+//         context: context,
+//         builder: (BuildContext context) {
+//           return AlertDialog(
+//             title: Text(
+//               'تحديث جديد متاح',
+//               style: buildTextStyle(
+//                 context: context,
+//                 fontSize: 16,
+//                 color: ColorManager.blackColor,
+//               ),
+//             ),
+//             content: Text(
+//               'يوجد إصدار جديد من التطبيق. يُفضل تحديث التطبيق للحصول على أحدث الميزات.',
+//               style: buildTextStyle(
+//                 context: context,
+//                 fontSize: 16,
+//                 color: ColorManager.blackColor,
+//               ),
+//             ),
+//             actions: <Widget>[
+//               TextButton(
+//                 child: Text(
+//                   'لاحقًا',
+//                   style: buildTextStyle(
+//                     context: context,
+//                     fontSize: 16,
+//                     color: ColorManager.redColor,
+//                   ),
+//                 ),
+//                 onPressed: () {
+//                   Navigator.of(context).pop();
+//                 },
+//               ),
+//               TextButton(
+//                 child: Text(
+//                   'تحديث الآن',
+//                   style: buildTextStyle(
+//                     context: context,
+//                     fontSize: 16,
+//                     color: ColorManager.greenColor,
+//                   ),
+//                 ),
+//                 onPressed: () {
+//                   launchURL(
+//                       'https://play.google.com/store/apps/details?id=$appPackageName');
+//                 },
+//               ),
+//             ],
+//           );
+//         },
+//       );
+//     });
+//   }
+
+//   Future<void> launchURL(String url) async {
+//     final uri = Uri.parse(url);
+
+//     // Check if the URL can be launched and handle the result
+//     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+//       throw Exception('لا يمكن فتح الرابط $url');
+//     }
+//   }
+// }

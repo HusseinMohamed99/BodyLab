@@ -1,12 +1,6 @@
 part of './../core/helpers/export_manager/export_manager.dart';
 
-class BMIResultScreen extends StatefulWidget {
-  final double bmiValue;
-  final bool isMale;
-  final int age;
-  final String bmiCategory;
-  final String bmiInterpretation;
-  final Color bmiCategoryColor;
+class BMIResultScreen extends StatelessWidget {
   const BMIResultScreen({
     super.key,
     required this.bmiValue,
@@ -16,33 +10,26 @@ class BMIResultScreen extends StatefulWidget {
     required this.bmiCategoryColor,
     required this.bmiInterpretation,
   });
-
-  @override
-  State<BMIResultScreen> createState() => _BMIResultScreenState();
-}
-
-class _BMIResultScreenState extends State<BMIResultScreen> {
-  @override
-  void initState() {
-    super.initState();
-    AdManager.loadAdBanner(() {
-      setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    AdManager.disposeAdBanner();
-    AdManager.disposeInterstitialAd();
-
-    super.dispose();
-  }
+  final double bmiValue;
+  final bool isMale;
+  final int age;
+  final String bmiCategory;
+  final String bmiInterpretation;
+  final Color bmiCategoryColor;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: false,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
         title: Text(
           'BMI Result',
           style: buildTextStyle(fontSize: 20, context: context),
@@ -51,7 +38,6 @@ class _BMIResultScreenState extends State<BMIResultScreen> {
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
               child: Padding(
@@ -81,7 +67,7 @@ class _BMIResultScreenState extends State<BMIResultScreen> {
                           annotations: <GaugeAnnotation>[
                             GaugeAnnotation(
                               widget: Text(
-                                widget.bmiValue.toStringAsFixed(1),
+                                bmiValue.toStringAsFixed(1),
                                 style: const TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
@@ -97,12 +83,12 @@ class _BMIResultScreenState extends State<BMIResultScreen> {
                     ),
 
                     CustomText(
-                      title: widget.bmiCategory,
-                      color: widget.bmiCategoryColor,
+                      title: bmiCategory,
+                      color: bmiCategoryColor,
                       fontSize: 25,
                     ),
                     CustomText(
-                      title: widget.bmiInterpretation,
+                      title: bmiInterpretation,
                       color: ColorManager.whiteColor,
                       fontSize: 14,
                     ),
@@ -117,14 +103,6 @@ class _BMIResultScreenState extends State<BMIResultScreen> {
                 ),
               ),
             ),
-            Visibility(
-              visible: AdManager.bannerAd != null,
-              child: SizedBox(
-                height: AdManager.bannerAd!.size.height.toDouble(),
-                width: AdManager.bannerAd!.size.width.toDouble(),
-                child: AdWidget(ad: AdManager.bannerAd!),
-              ),
-            ),
           ],
         ),
       ),
@@ -134,10 +112,9 @@ class _BMIResultScreenState extends State<BMIResultScreen> {
   List<GaugePointer> get gaugePointer {
     return <GaugePointer>[
       NeedlePointer(
-        value: widget.bmiValue,
+        value: bmiValue,
         needleColor: Colors.blueAccent,
         needleLength: 0.8,
-        needleStartWidth: 1,
         needleEndWidth: 4,
       )
     ];

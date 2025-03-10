@@ -31,7 +31,6 @@ class ChangeAgeAndWeightWidget extends StatelessWidget {
             color: ColorManager.blackColor,
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(

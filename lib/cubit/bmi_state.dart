@@ -11,8 +11,8 @@ final class BmiWeightIncrement extends BmiState {}
 final class BmiWeightDecrement extends BmiState {}
 
 final class BmiCalculate extends BmiState {
-  final double bmi;
   BmiCalculate({required this.bmi});
+  final double bmi;
 }
 
 final class BmiChangeGender extends BmiState {}

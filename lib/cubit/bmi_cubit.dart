@@ -60,27 +60,27 @@ class BmiCubit extends Cubit<BmiState> {
   Map<String, dynamic> getBmiCategory(double bmi) {
     if (bmi < 18.5) {
       return {
-        'category': "Underweight",
+        'category': 'Underweight',
         'color': Colors.blue,
-        'bmiInterpretation': "Try to increase the weight",
+        'bmiInterpretation': 'Try to increase the weight',
       };
     } else if (bmi >= 18.5 && bmi < 24.9) {
       return {
-        'category': "Normal",
+        'category': 'Normal',
         'color': Colors.green,
-        'bmiInterpretation': "Enjoy, You are fit",
+        'bmiInterpretation': 'Enjoy, You are fit',
       };
     } else if (bmi >= 25 && bmi < 29.9) {
       return {
-        'category': "Overweight",
+        'category': 'Overweight',
         'color': Colors.orange,
-        'bmiInterpretation': "Do regular exercise & reduce the weight",
+        'bmiInterpretation': 'Do regular exercise & reduce the weight',
       };
     } else {
       return {
-        'category': "Obese",
+        'category': 'Obese',
         'color': Colors.red,
-        'bmiInterpretation': "Please work to reduce obesity",
+        'bmiInterpretation': 'Please work to reduce obesity',
       };
     }
   }
