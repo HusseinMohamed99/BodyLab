@@ -13,7 +13,7 @@ class BodyGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 230.h,
+      height: 250.h,
       width: double.infinity,
       child: Stack(
         alignment: Alignment.center,
@@ -24,7 +24,7 @@ class BodyGauge extends StatelessWidget {
             curve: Curves.easeOutCubic,
             builder: (context, value, _) {
               return CustomPaint(
-                size: Size(double.infinity, 230.h),
+                size: Size(double.infinity, 250.h),
                 painter: _GaugePainter(
                   value: value,
                   categoryColor: categoryColor,
