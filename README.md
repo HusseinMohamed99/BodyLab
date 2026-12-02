@@ -2,9 +2,9 @@
 
 [![forthebadge](https://forthebadge.com/images/badges/made-with-flutter.svg)](https://flutter.dev/)
 
-**Version:** 2.1.0
+**Version:** 2.1.0+18
 
-BodyLab is not just a BMI calculator anymore. Enter your gender, height, age, weight and activity level once — and get a full body report: BMI, BMR, daily calories, ideal weight range, body-fat estimate and an indicative health score, with calorie goals and personal tips for your category. Every check is saved on your device, so your history survives closing the app.
+BodyLab is not just a BMI calculator anymore. Enter your gender, height, age, weight and activity level once — and get a full body report: BMI, BMR, daily calories, ideal weight range, body-fat estimate and an indicative health score, with calorie goals and personal tips for your category. Every check is saved on your device (the latest 20), so your history survives closing the app.
 
 ## What you get from one tap
 
@@ -13,14 +13,14 @@ BodyLab is not just a BMI calculator anymore. Enter your gender, height, age, we
 - **Daily calories (TDEE)** — BMR × your activity level, plus Lose / Maintain / Gain targets
 - **Ideal weight range** — the healthy BMI range (18.5–24.9) for your height
 - **Body fat %** — Deurenberg estimate from BMI, age and gender (labeled as an estimate)
-- **Health score** — an indicative 0–100 score from your BMI
+- **Health score** — an indicative score from your BMI (100 means right in the healthy zone, minimum 25)
 - **Personal tips** — 3 actions tailored to your category
-- **Session history** — every check, with BMI, calories and score
+- **Session history** — your latest 20 checks, with BMI, calories and score
 - **Weight goal** — set a target weight and see how far you have to go on every result
 - **Waist-to-height ratio** — optional waist input, with a healthy-zone callout
 - **Macros** — daily protein / carbs / fat in grams from your TDEE
 - **Water intake** — 35 ml per kg of body weight, every day
-- **BMI delta** — how much your BMI moved since your last check
+- **BMI delta** — how much your BMI moved since your last check (it still shows after restarting the app)
 - **Trend chart** — your BMI over time with the healthy zone shaded (custom painter)
 - **Persistent history** — checks and inputs survive closing the app (SharedPreferences)
 - **Share** — send your report as text from the result screen
