@@ -115,20 +115,6 @@ class BodyScreen extends StatelessWidget {
                       );
                     },
                   ),
-                  if (appVersion.isNotEmpty) ...[
-                    SizedBox(height: 8.h),
-                    Center(
-                      child: Text(
-                        'BodyLab v$appVersion ($appBuildNumber)',
-                        style: buildTextStyle(
-                          fontSize: 11,
-                          context: context,
-                          color: ColorManager.mutedColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
                   SizedBox(height: 16.h),
                 ],
               ),

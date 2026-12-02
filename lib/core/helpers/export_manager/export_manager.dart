@@ -26,8 +26,3 @@ part './../../../modules/widgets/trend_chart.dart';
 part './../../../modules/widgets/waist_card.dart';
 part './../style/color_manager.dart';
 part './../style/text_style.dart';
-
-String appName = '';
-String appPackageName = '';
-String appVersion = '';
-String appBuildNumber = '';
