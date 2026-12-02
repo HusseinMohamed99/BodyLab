@@ -20,6 +20,5 @@ part './../../../modules/widgets/custom_gender.dart';
 part './../../../modules/widgets/custom_height.dart';
 part './../../../modules/widgets/custom_result_text.dart';
 part './../../../modules/widgets/select_gender_widget.dart';
-part './../responsive/font_size.dart';
 part './../style/color_manager.dart';
 part './../style/text_style.dart';

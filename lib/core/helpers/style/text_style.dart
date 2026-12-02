@@ -9,7 +9,7 @@ TextStyle buildTextStyle({
 }) {
   return TextStyle(
     color: color ?? Colors.white,
-    fontSize: getResponsiveFontSize(context, fontSize: fontSize.sp),
+    fontSize: fontSize.sp,
     fontWeight: fontWeight ?? FontWeight.w600,
     letterSpacing: letterSpacing,
   );
