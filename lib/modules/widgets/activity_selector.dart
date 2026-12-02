@@ -3,7 +3,7 @@ part of './../../core/helpers/export_manager/export_manager.dart';
 class ActivitySelector extends StatelessWidget {
   const ActivitySelector({super.key, required this.cubit});
 
-  final BmiCubit cubit;
+  final BodyCubit cubit;
 
   @override
   Widget build(BuildContext context) {

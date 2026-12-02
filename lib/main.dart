@@ -1,6 +1,6 @@
-import 'package:bmi_calculator/bmi_calculator_app.dart';
-import 'package:bmi_calculator/core/helpers/constant/constant.dart';
-import 'package:bmi_calculator/firebase_options.dart';
+import 'package:bodylab/bodylab_app.dart';
+import 'package:bodylab/core/helpers/constant/constant.dart';
+import 'package:bodylab/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,8 +13,11 @@ void main() async {
   );
   await ScreenUtil.ensureScreenSize();
 
-  runApp(const BmiCalculatorApp());
-
   final PackageInfo packageInfo = await PackageInfo.fromPlatform();
+  appName = 'BodyLab';
+  appPackageName = packageInfo.packageName;
   appVersion = packageInfo.version;
+  appBuildNumber = packageInfo.buildNumber;
+
+  runApp(const BodyLabApp());
 }

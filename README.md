@@ -4,7 +4,7 @@
 
 **Version:** 2.0.0
 
-BodyLab (formerly BMI Calculator) is not just a BMI calculator anymore. Enter your gender, height, age, weight and activity level once — and get a full body report: BMI, BMR, daily calories, ideal weight range, body-fat estimate and an indicative health score, with calorie goals and personal tips for your category. Every check is saved to a session history you can review anytime.
+BodyLab is not just a BMI calculator anymore. Enter your gender, height, age, weight and activity level once — and get a full body report: BMI, BMR, daily calories, ideal weight range, body-fat estimate and an indicative health score, with calorie goals and personal tips for your category. Every check is saved to a session history you can review anytime.
 
 ## What you get from one tap
 
@@ -33,8 +33,8 @@ A dark "Neon Lab" theme: near-black background, chunky 24px cards, neon lime pri
 To run **BodyLab** on your local machine, ensure you have [Flutter](https://flutter.dev/docs/get-started/install) installed (SDK ^3.8.0). Then:
 
 ```bash
-git clone https://github.com/HusseinMohamed99/BMI-Calculator.git
-cd BMI-Calculator
+git clone https://github.com/HusseinMohamed99/BodyLab.git
+cd BodyLab
 flutter pub get
 flutter run
 ```

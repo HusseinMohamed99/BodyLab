@@ -1,18 +1,18 @@
 import 'dart:math';
 
-import 'package:bmi_calculator/core/helpers/constant/constant.dart';
-import 'package:bmi_calculator/cubit/bmi_state.dart';
-import 'package:bmi_calculator/generated/assets.dart';
+import 'package:bodylab/core/helpers/constant/constant.dart';
+import 'package:bodylab/cubit/body_state.dart';
+import 'package:bodylab/generated/assets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-part './../../../cubit/bmi_cubit.dart';
-part './../../../modules/bmi_result_screen.dart';
-part './../../../modules/bmi_screen.dart';
+part './../../../cubit/body_cubit.dart';
+part './../../../modules/body_result_screen.dart';
+part './../../../modules/body_screen.dart';
 part './../../../modules/history_screen.dart';
 part './../../../modules/widgets/activity_selector.dart';
-part './../../../modules/widgets/bmi_gauge.dart';
+part './../../../modules/widgets/body_gauge.dart';
 part './../../../modules/widgets/change_age_and_weight_widget.dart';
 part './../../../modules/widgets/custom_age_and_weight.dart';
 part './../../../modules/widgets/custom_button_calculator.dart';

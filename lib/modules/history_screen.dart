@@ -5,7 +5,7 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<BmiCubit, BmiState>(
+    return BlocBuilder<BodyCubit, BodyState>(
       builder: (context, state) {
         final List<BodyResult> history = state.history;
         return Scaffold(
