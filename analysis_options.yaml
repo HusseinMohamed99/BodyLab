@@ -53,12 +53,3 @@ linter:
     prefer_is_empty: true
     prefer_is_not_empty: true
     prefer_null_aware_operators: true
-
-dart_code_metrics:
-  metrics-exclude:
-    - test/**
-
-  rules:
-    - avoid-unnecessary-setstate
-    - avoid-wrapping-in-padding
-    - always-remove-listener
