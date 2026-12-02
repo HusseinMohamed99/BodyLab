@@ -27,6 +27,9 @@ void main() {
     await tester.pumpWidget(const BodyLabApp());
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('CALCULATE MY BODY'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('CALCULATE MY BODY'));
     await tester.pumpAndSettle();
 

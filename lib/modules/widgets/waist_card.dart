@@ -21,14 +21,17 @@ class WaistCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'WAIST (OPTIONAL)',
-                style: buildTextStyle(
-                  fontSize: 14,
-                  context: context,
-                  color: ColorManager.mutedColor,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
+              Expanded(
+                child: Text(
+                  'WAIST (OPTIONAL)',
+                  overflow: TextOverflow.ellipsis,
+                  style: buildTextStyle(
+                    fontSize: 14,
+                    context: context,
+                    color: ColorManager.mutedColor,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 2,
+                  ),
                 ),
               ),
               Text(
