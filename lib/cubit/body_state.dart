@@ -73,6 +73,31 @@ class BodyResult {
     this.kgToGoal,
   });
 
+  factory BodyResult.fromJson(Map<String, dynamic> json) {
+    return BodyResult(
+      bmi: (json['bmi'] as num).toDouble(),
+      bmr: json['bmr'] as int,
+      tdee: json['tdee'] as int,
+      idealWeightMin: (json['idealWeightMin'] as num).toDouble(),
+      idealWeightMax: (json['idealWeightMax'] as num).toDouble(),
+      bodyFat: (json['bodyFat'] as num).toDouble(),
+      healthScore: json['healthScore'] as int,
+      category: json['category'] as String,
+      categoryColor: Color(json['categoryColor'] as int),
+      interpretation: json['interpretation'] as String,
+      tips: (json['tips'] as List).map((e) => e.toString()).toList(),
+      date: DateTime.parse(json['date'] as String),
+      waterLiters: (json['waterLiters'] as num?)?.toDouble() ?? 0,
+      proteinGrams: json['proteinGrams'] as int? ?? 0,
+      carbsGrams: json['carbsGrams'] as int? ?? 0,
+      fatGrams: json['fatGrams'] as int? ?? 0,
+      whtr: (json['whtr'] as num?)?.toDouble(),
+      bmiDelta: (json['bmiDelta'] as num?)?.toDouble(),
+      targetWeight: json['targetWeight'] as int?,
+      kgToGoal: (json['kgToGoal'] as num?)?.toDouble(),
+    );
+  }
+
   final double bmi;
   final int bmr;
   final int tdee;
@@ -105,31 +130,6 @@ class BodyResult {
 
   /// Current weight minus target weight (positive = to lose).
   final double? kgToGoal;
-
-  factory BodyResult.fromJson(Map<String, dynamic> json) {
-    return BodyResult(
-      bmi: (json['bmi'] as num).toDouble(),
-      bmr: json['bmr'] as int,
-      tdee: json['tdee'] as int,
-      idealWeightMin: (json['idealWeightMin'] as num).toDouble(),
-      idealWeightMax: (json['idealWeightMax'] as num).toDouble(),
-      bodyFat: (json['bodyFat'] as num).toDouble(),
-      healthScore: json['healthScore'] as int,
-      category: json['category'] as String,
-      categoryColor: Color(json['categoryColor'] as int),
-      interpretation: json['interpretation'] as String,
-      tips: (json['tips'] as List).map((e) => e.toString()).toList(),
-      date: DateTime.parse(json['date'] as String),
-      waterLiters: (json['waterLiters'] as num?)?.toDouble() ?? 0,
-      proteinGrams: json['proteinGrams'] as int? ?? 0,
-      carbsGrams: json['carbsGrams'] as int? ?? 0,
-      fatGrams: json['fatGrams'] as int? ?? 0,
-      whtr: (json['whtr'] as num?)?.toDouble(),
-      bmiDelta: (json['bmiDelta'] as num?)?.toDouble(),
-      targetWeight: json['targetWeight'] as int?,
-      kgToGoal: (json['kgToGoal'] as num?)?.toDouble(),
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{

@@ -182,9 +182,8 @@ class BodyCubit extends Cubit<BodyState> {
           (inputs['activity'] as int? ?? initial.activity.index)
               .clamp(0, ActivityLevel.values.length - 1)];
       final int? savedTargetWeight = inputs['targetWeight'] as int?;
-      final int? clampedTargetWeight = savedTargetWeight == null
-          ? null
-          : savedTargetWeight.clamp(30, 250).toInt();
+      final int? clampedTargetWeight =
+          savedTargetWeight?.clamp(30, 250).toInt();
       final double savedWaist =
           ((inputs['waist'] as num?)?.toDouble() ?? 0)
               .clamp(0, 150)

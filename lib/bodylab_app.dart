@@ -1,5 +1,6 @@
 import 'package:bodylab/core/helpers/export_manager/export_manager.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BodyLabApp extends StatelessWidget {
