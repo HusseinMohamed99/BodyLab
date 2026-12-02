@@ -4,6 +4,8 @@
 
 [![forthebadge](https://forthebadge.com/images/badges/made-with-flutter.svg)](https://flutter.dev/)
 
+**Version:** 1.1.6+16
+
 ## Languages and Technologies
 
 ![Dart](https://img.shields.io/badge/dart-%230175C2.svg?style=for-the-badge&logo=dart&logoColor=white)
@@ -23,15 +25,25 @@ The **BMI Calculator** is a simple and intuitive mobile application designed to 
 - **BMI Categories**: Clear classification of BMI results (Underweight, Normal, Overweight, Obese).
 - **Responsive Design**: Supports various screen sizes and orientations.
 
+## Stack
+
+- Flutter + Dart, with BLoC (`flutter_bloc`) for state management
+- Firebase (`firebase_core`), initialized at startup
+- `flutter_screenutil` for responsive sizing (design size 375x812)
+- `syncfusion_flutter_gauges` for gauge widgets
+- `package_info_plus` for the in-app version display
+- `url_launcher`
+
 ## Getting Started
 
-To run the **BMI Calculator** on your local machine, ensure you have [Flutter](https://flutter.dev/docs/get-started/install) installed. Follow these steps:
+To run the **BMI Calculator** on your local machine, ensure you have [Flutter](https://flutter.dev/docs/get-started/install) installed (SDK ^3.8.0). Then:
 
-1. **Clone the Repository**: Clone the project from GitHub to your local environment.
-
-2. **Install Dependencies**: Once the repository is cloned, navigate to the project folder and install the necessary dependencies.
-
-3. **Run the Application**: Use the Flutter tools to run the application on your preferred device or emulator.
+```bash
+git clone https://github.com/HusseinMohamed99/BMI-Calculator.git
+cd BMI-Calculator
+flutter pub get
+flutter run
+```
 
 ## App Flow
 
@@ -42,8 +54,6 @@ To run the **BMI Calculator** on your local machine, ensure you have [Flutter](h
 
 ## Contact
 
-For any questions, issues, or suggestions, feel free to reach out to me at [husseinhtm99@gmail.com]
+For any questions, issues, or suggestions, feel free to reach out to me at [husseinhtm99@gmail.com](mailto:husseinhtm99@gmail.com)
 
 ---
-
-Thank you for using the BMI Calculator app!
