@@ -1,12 +1,5 @@
 include: package:flutter_lints/flutter.yaml
 
-analyzer:
-  errors:
-    unrelated_type_equality_checks: ignore
-    unused_import: ignore
-  plugins:
-    - custom_lint
-
 linter:
   rules:
     # Style and readability rules
@@ -45,7 +38,6 @@ linter:
     # Additional rules for better code quality
     empty_catches: true
     prefer_final_locals: true
-    avoid_returning_null: true
     avoid_renaming_method_parameters: true
     avoid_shadowing_type_parameters: true
     avoid_types_as_parameter_names: true

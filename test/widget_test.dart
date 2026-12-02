@@ -1,29 +1,36 @@
-// This is a basic Flutter widget test.
+// Widget tests for the real BodyLab app (no counter template, no old
+// bmi_calculator package names).
 //
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// The app reads saved inputs from SharedPreferences on start, so the
+// tests seed an empty mock store first. BodyLabApp itself does no
+// Firebase work (that lives in main()), so it can be pumped directly.
 
-import 'package:bmi_calculator/bmi_calculator_app.dart';
-import 'package:flutter/material.dart';
+import 'package:bodylab/bodylab_app.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const BmiCalculatorApp());
+  testWidgets('BodyLabApp shows the input screen',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await tester.pumpWidget(const BodyLabApp());
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('BodyLab'), findsWidgets);
+    expect(find.text('Know your body.'), findsOneWidget);
+    expect(find.text('CALCULATE MY BODY'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('Tapping calculate opens the result screen',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await tester.pumpWidget(const BodyLabApp());
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('CALCULATE MY BODY'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your Result'), findsOneWidget);
+    expect(find.text('BMI'), findsWidgets);
   });
 }
