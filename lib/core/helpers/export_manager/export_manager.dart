@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:bodylab/core/helpers/constant/constant.dart';
 import 'package:bodylab/cubit/body_state.dart';
 import 'package:bodylab/generated/assets.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +8,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+String appName = '';
+String appPackageName = '';
+String appVersion = '';
+String appBuildNumber = '';
 
 part './../../../cubit/body_cubit.dart';
 part './../../../modules/body_result_screen.dart';

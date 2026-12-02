@@ -1,5 +1,5 @@
 import 'package:bodylab/bodylab_app.dart';
-import 'package:bodylab/core/helpers/constant/constant.dart';
+import 'package:bodylab/core/helpers/export_manager/export_manager.dart';
 import 'package:bodylab/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
