@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "210388713710",
-    "project_id": "bmicalculator-384bb",
-    "storage_bucket": "bmicalculator-384bb.firebasestorage.app"
+    "project_number": "1012037122502",
+    "project_id": "bodylab-92ad4",
+    "storage_bucket": "bodylab-92ad4.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:210388713710:android:f91c04b2d1b3c4f6adb3ff",
+        "mobilesdk_app_id": "1:1012037122502:android:ec91afba8a00d6ebc9dac7",
         "android_client_info": {
-          "package_name": "com.Dev.bmiCalculator"
+          "package_name": "com.hsmsoftware.bodylab"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCTx2iGQ0Gp0inI4eH-iseK1UVbA7JLxUo"
+          "current_key": "AIzaSyAQmjcxt3ZRMZvQwJaiW7Gyj6b8GMbXdjM"
         }
       ],
       "services": {

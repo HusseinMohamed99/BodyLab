@@ -50,19 +50,19 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCTx2iGQ0Gp0inI4eH-iseK1UVbA7JLxUo',
-    appId: '1:210388713710:android:f91c04b2d1b3c4f6adb3ff',
-    messagingSenderId: '210388713710',
-    projectId: 'bmicalculator-384bb',
-    storageBucket: 'bmicalculator-384bb.firebasestorage.app',
+    apiKey: 'AIzaSyAQmjcxt3ZRMZvQwJaiW7Gyj6b8GMbXdjM',
+    appId: '1:1012037122502:android:ec91afba8a00d6ebc9dac7',
+    messagingSenderId: '1012037122502',
+    projectId: 'bodylab-92ad4',
+    storageBucket: 'bodylab-92ad4.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCCHw5N7qfG921q7iT2hC9hgUGcA4s_wXY',
-    appId: '1:210388713710:ios:24452d91bdb06311adb3ff',
-    messagingSenderId: '210388713710',
-    projectId: 'bmicalculator-384bb',
-    storageBucket: 'bmicalculator-384bb.firebasestorage.app',
-    iosBundleId: 'com.example.bmiCalculator',
+    apiKey: 'AIzaSyB7xVphMUdscJP_4llIvxplbInGNZdAuhA',
+    appId: '1:1012037122502:ios:ed57f43bf61a010cc9dac7',
+    messagingSenderId: '1012037122502',
+    projectId: 'bodylab-92ad4',
+    storageBucket: 'bodylab-92ad4.firebasestorage.app',
+    iosBundleId: 'com.hsmsoftware.bodylab',
   );
 }
