@@ -106,31 +106,6 @@ class BodyResult {
   /// Current weight minus target weight (positive = to lose).
   final double? kgToGoal;
 
-  Map<String, dynamic> toJson() {
-    return <String, dynamic>{
-      'bmi': bmi,
-      'bmr': bmr,
-      'tdee': tdee,
-      'idealWeightMin': idealWeightMin,
-      'idealWeightMax': idealWeightMax,
-      'bodyFat': bodyFat,
-      'healthScore': healthScore,
-      'category': category,
-      'categoryColor': categoryColor.value,
-      'interpretation': interpretation,
-      'tips': tips,
-      'date': date.toIso8601String(),
-      'waterLiters': waterLiters,
-      'proteinGrams': proteinGrams,
-      'carbsGrams': carbsGrams,
-      'fatGrams': fatGrams,
-      'whtr': whtr,
-      'bmiDelta': bmiDelta,
-      'targetWeight': targetWeight,
-      'kgToGoal': kgToGoal,
-    };
-  }
-
   factory BodyResult.fromJson(Map<String, dynamic> json) {
     return BodyResult(
       bmi: (json['bmi'] as num).toDouble(),
@@ -154,6 +129,31 @@ class BodyResult {
       targetWeight: json['targetWeight'] as int?,
       kgToGoal: (json['kgToGoal'] as num?)?.toDouble(),
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'bmi': bmi,
+      'bmr': bmr,
+      'tdee': tdee,
+      'idealWeightMin': idealWeightMin,
+      'idealWeightMax': idealWeightMax,
+      'bodyFat': bodyFat,
+      'healthScore': healthScore,
+      'category': category,
+      'categoryColor': categoryColor.toARGB32(),
+      'interpretation': interpretation,
+      'tips': tips,
+      'date': date.toIso8601String(),
+      'waterLiters': waterLiters,
+      'proteinGrams': proteinGrams,
+      'carbsGrams': carbsGrams,
+      'fatGrams': fatGrams,
+      'whtr': whtr,
+      'bmiDelta': bmiDelta,
+      'targetWeight': targetWeight,
+      'kgToGoal': kgToGoal,
+    };
   }
 }
 

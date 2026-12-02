@@ -68,12 +68,18 @@ class BodyCubit extends Cubit<BodyState> {
 
   Future<void> clearHistory() async {
     await _initFuture;
+    if (isClosed) {
+      return;
+    }
     emit(state.copyWith(history: const []));
     await _save();
   }
 
   Future<void> calculate() async {
     await _initFuture;
+    if (isClosed) {
+      return;
+    }
     final double heightM = state.height / 100;
     final double bmi = state.weight / pow(heightM, 2);
     final double bmr = _bmr();
@@ -83,7 +89,11 @@ class BodyCubit extends Cubit<BodyState> {
     final double bodyFat = _bodyFat(bmi);
     final int score = _healthScore(bmi);
     final Map<String, dynamic> category = _category(bmi);
-    final double? previousBmi = state.result?.bmi;
+    // Delta vs the previous check: the in-session result when present,
+    // otherwise the newest saved check (history is newest first) so the
+    // badge survives an app restart.
+    final double? previousBmi =
+        state.result?.bmi ?? state.history.firstOrNull?.bmi;
     final double? whtr =
         state.waist > 0 ? state.waist / state.height : null;
 
@@ -123,6 +133,10 @@ class BodyCubit extends Cubit<BodyState> {
   }
 
   Future<void> _loadSaved() async {
+    // Snapshot the state this cubit started with, synchronously, before
+    // the first await: if the user edits anything while the saved data
+    // is still loading, those edits win and are not overwritten below.
+    final BodyState initial = state;
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final String? inputsRaw = prefs.getString(_inputsKey);
@@ -144,7 +158,7 @@ class BodyCubit extends Cubit<BodyState> {
       }
 
       if (inputsRaw == null || inputsRaw.isEmpty) {
-        if (history.isNotEmpty) {
+        if (history.isNotEmpty && !isClosed) {
           emit(state.copyWith(history: history));
         }
         return;
@@ -152,17 +166,56 @@ class BodyCubit extends Cubit<BodyState> {
 
       final Map<String, dynamic> inputs =
           jsonDecode(inputsRaw) as Map<String, dynamic>;
+      // Clamp every saved value to the input widgets' valid ranges so a
+      // corrupt or out-of-range saved value can never crash a Slider
+      // (height 120–220, waist 0–150) or divide by zero.
+      final bool savedIsMale = inputs['isMale'] as bool? ?? initial.isMale;
+      final int savedAge =
+          (inputs['age'] as int? ?? initial.age).clamp(10, 100).toInt();
+      final int savedWeight =
+          (inputs['weight'] as int? ?? initial.weight).clamp(30, 250).toInt();
+      final double savedHeight =
+          ((inputs['height'] as num?)?.toDouble() ?? initial.height)
+              .clamp(120, 220)
+              .toDouble();
+      final ActivityLevel savedActivity = ActivityLevel.values[
+          (inputs['activity'] as int? ?? initial.activity.index)
+              .clamp(0, ActivityLevel.values.length - 1)];
+      final int? savedTargetWeight = inputs['targetWeight'] as int?;
+      final int? clampedTargetWeight = savedTargetWeight == null
+          ? null
+          : savedTargetWeight.clamp(30, 250).toInt();
+      final double savedWaist =
+          ((inputs['waist'] as num?)?.toDouble() ?? 0)
+              .clamp(0, 150)
+              .toDouble();
+      if (isClosed) {
+        return;
+      }
+      // Apply each saved field only if the user has not already changed
+      // it since this cubit was created.
+      final BodyState current = state;
       emit(
-        state.copyWith(
-          isMale: inputs['isMale'] as bool? ?? state.isMale,
-          age: inputs['age'] as int? ?? state.age,
-          weight: inputs['weight'] as int? ?? state.weight,
-          height: (inputs['height'] as num?)?.toDouble() ?? state.height,
-          activity: ActivityLevel.values[
-              (inputs['activity'] as int? ?? state.activity.index)
-                  .clamp(0, ActivityLevel.values.length - 1)],
-          targetWeight: inputs['targetWeight'] as int?,
-          waist: (inputs['waist'] as num?)?.toDouble() ?? 0,
+        current.copyWith(
+          isMale: current.isMale == initial.isMale
+              ? savedIsMale
+              : current.isMale,
+          age: current.age == initial.age ? savedAge : current.age,
+          weight: current.weight == initial.weight
+              ? savedWeight
+              : current.weight,
+          height: current.height == initial.height
+              ? savedHeight
+              : current.height,
+          activity: current.activity == initial.activity
+              ? savedActivity
+              : current.activity,
+          targetWeight: current.targetWeight == initial.targetWeight
+              ? clampedTargetWeight
+              : current.targetWeight,
+          waist: current.waist == initial.waist
+              ? savedWaist
+              : current.waist,
           history: history,
         ),
       );
@@ -215,7 +268,7 @@ class BodyCubit extends Cubit<BodyState> {
         : bmi > 24.9
             ? bmi - 24.9
             : 0;
-    return (100 - distance * 5).clamp(25, 99).round();
+    return (100 - distance * 5).clamp(25, 100).round();
   }
 
   Map<String, dynamic> _category(double bmi) {

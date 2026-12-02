@@ -25,7 +25,10 @@ class BodyGauge extends StatelessWidget {
             builder: (context, value, _) {
               return CustomPaint(
                 size: Size(double.infinity, 230.h),
-                painter: _GaugePainter(value: value),
+                painter: _GaugePainter(
+                  value: value,
+                  categoryColor: categoryColor,
+                ),
               );
             },
           ),
@@ -62,9 +65,10 @@ class BodyGauge extends StatelessWidget {
 }
 
 class _GaugePainter extends CustomPainter {
-  _GaugePainter({required this.value});
+  _GaugePainter({required this.value, required this.categoryColor});
 
   final double value;
+  final Color categoryColor;
 
   double _angleFor(double bmiValue) {
     const double start = 150 * pi / 180;
@@ -94,8 +98,8 @@ class _GaugePainter extends CustomPainter {
 
     final List<(double, double, Color)> ranges = <(double, double, Color)>[
       (10, 18.5, ColorManager.cyanColor),
-      (18.5, 24.9, ColorManager.greenColor),
-      (25, 29.9, ColorManager.orangeColor),
+      (18.5, 25, ColorManager.greenColor),
+      (25, 30, ColorManager.orangeColor),
       (30, 40, ColorManager.redColor),
     ];
     for (final (double, double, Color) range in ranges) {
@@ -121,17 +125,18 @@ class _GaugePainter extends CustomPainter {
       center.dy + radius * 0.72 * sin(needleAngle),
     );
     final Paint needlePaint = Paint()
-      ..color = Colors.white
+      ..color = categoryColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(center, needleEnd, needlePaint);
-    canvas.drawCircle(center, 9, Paint()..color = Colors.white);
+    canvas.drawCircle(center, 9, Paint()..color = categoryColor);
     canvas.drawCircle(center, 4, Paint()..color = ColorManager.blackColor);
   }
 
   @override
-  bool shouldRepaint(covariant _GaugePainter old) => old.value != value;
+  bool shouldRepaint(covariant _GaugePainter old) =>
+      old.value != value || old.categoryColor != categoryColor;
 }
 
 class HealthScoreRing extends StatelessWidget {
@@ -210,7 +215,8 @@ class HealthScoreRing extends StatelessWidget {
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  'An indicative score from your BMI — 100 means right in the healthy zone.',
+                  'An indicative score from your BMI — '
+                  '100 means right in the healthy zone.',
                   style: buildTextStyle(
                     fontSize: 13,
                     context: context,

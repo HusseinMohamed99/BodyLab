@@ -75,9 +75,13 @@ class HistoryScreen extends StatelessWidget {
                         ],
                       ),
                     );
-                    if (confirm == true) {
-                      await BodyCubit.get(context).clearHistory();
+                    if (confirm != true) {
+                      return;
                     }
+                    if (!context.mounted) {
+                      return;
+                    }
+                    await BodyCubit.get(context).clearHistory();
                   },
                   icon: const Icon(
                     Icons.delete_outline_rounded,
@@ -181,7 +185,8 @@ class HistoryScreen extends StatelessWidget {
                                 ),
                                 SizedBox(height: 2.h),
                                 Text(
-                                  '${item.tdee} kcal / day  ·  ${item.healthScore}/100 score',
+                                  '${item.tdee} kcal / day  ·  '
+                                  '${item.healthScore}/100 score',
                                   style: buildTextStyle(
                                     fontSize: 13,
                                     context: context,
@@ -215,8 +220,10 @@ class HistoryScreen extends StatelessWidget {
   }
 
   String _formatTime(DateTime date) {
+    final String day = date.day.toString().padLeft(2, '0');
+    final String month = date.month.toString().padLeft(2, '0');
     final String hour = date.hour.toString().padLeft(2, '0');
     final String minute = date.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
+    return '$day/$month $hour:$minute';
   }
 }

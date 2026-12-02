@@ -56,7 +56,6 @@ class WaistCard extends StatelessWidget {
             ),
             child: Slider(
               value: waist,
-              min: 0,
               max: 150,
               divisions: 150,
               onChanged: cubit.setWaist,

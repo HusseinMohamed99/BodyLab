@@ -22,6 +22,9 @@ class BodyResultScreen extends StatelessWidget {
           );
         }
         final BodyCubit cubit = BodyCubit.get(context);
+        final String idealWeightRange =
+            '${result.idealWeightMin.toStringAsFixed(1)} – '
+            '${result.idealWeightMax.toStringAsFixed(1)}';
         return Scaffold(
           appBar: AppBar(
             leading: IconButton(
@@ -105,7 +108,8 @@ class BodyResultScreen extends StatelessWidget {
                         ),
                         SizedBox(width: 4.w),
                         Text(
-                          '${result.bmiDelta!.abs().toStringAsFixed(1)} since last check',
+                          '${result.bmiDelta!.abs().toStringAsFixed(1)}'
+                          ' since last check',
                           style: buildTextStyle(
                             fontSize: 13,
                             context: context,
@@ -150,8 +154,7 @@ class BodyResultScreen extends StatelessWidget {
                   children: [
                     StatTile(
                       label: 'Ideal weight',
-                      value:
-                          '${result.idealWeightMin.toStringAsFixed(1)} – ${result.idealWeightMax.toStringAsFixed(1)}',
+                      value: idealWeightRange,
                       unit: 'kg',
                       icon: Icons.monitor_weight_rounded,
                       color: ColorManager.cyanColor,
@@ -197,7 +200,9 @@ class BodyResultScreen extends StatelessWidget {
                   children: [
                     _GoalChip(
                       label: 'Lose',
-                      value: '${result.tdee - 500}',
+                      // Never suggest less than 1200 kcal/day, however
+                      // small the inputs are (TDEE − 500 can go near zero).
+                      value: '${(result.tdee - 500).clamp(1200, 100000)}',
                     ),
                     SizedBox(width: 10.w),
                     _GoalChip(
@@ -294,7 +299,18 @@ class BodyResultScreen extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: () => Share.share(_shareText(result)),
+                    onPressed: () {
+                      // iPad needs an anchor rect or Share crashes with a
+                      // UIPopoverPresentationController exception.
+                      final RenderBox? box =
+                          context.findRenderObject() as RenderBox?;
+                      Share.share(
+                        _shareText(result),
+                        sharePositionOrigin: box == null
+                            ? Rect.zero
+                            : box.localToGlobal(Offset.zero) & box.size,
+                      );
+                    },
                     icon: const Icon(
                       Icons.share_rounded,
                       color: ColorManager.limeColor,
@@ -537,7 +553,8 @@ String _shareText(BodyResult result) {
     ..writeln('BMR: ${result.bmr} kcal/day')
     ..writeln('Daily calories: ${result.tdee} kcal')
     ..writeln(
-        'Ideal weight: ${result.idealWeightMin.toStringAsFixed(1)} - ${result.idealWeightMax.toStringAsFixed(1)} kg')
+        'Ideal weight: ${result.idealWeightMin.toStringAsFixed(1)} - '
+        '${result.idealWeightMax.toStringAsFixed(1)} kg')
     ..writeln('Body fat: ~${result.bodyFat.toStringAsFixed(1)}%')
     ..writeln('Health score: ${result.healthScore}/100')
     ..write('Calculated with BodyLab');

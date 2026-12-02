@@ -99,8 +99,11 @@ class BodyScreen extends StatelessWidget {
                   WaistCard(cubit: cubit),
                   SizedBox(height: 20.h),
                   CustomButtonCalculatorWidget(
-                    onPressed: () {
-                      cubit.calculate();
+                    onPressed: () async {
+                      await cubit.calculate();
+                      if (!context.mounted) {
+                        return;
+                      }
                       Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -112,6 +115,20 @@ class BodyScreen extends StatelessWidget {
                       );
                     },
                   ),
+                  if (appVersion.isNotEmpty) ...[
+                    SizedBox(height: 8.h),
+                    Center(
+                      child: Text(
+                        'BodyLab v$appVersion ($appBuildNumber)',
+                        style: buildTextStyle(
+                          fontSize: 11,
+                          context: context,
+                          color: ColorManager.mutedColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
                   SizedBox(height: 16.h),
                 ],
               ),
