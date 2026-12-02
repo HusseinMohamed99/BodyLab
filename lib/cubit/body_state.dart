@@ -63,6 +63,14 @@ class BodyResult {
     required this.interpretation,
     required this.tips,
     required this.date,
+    required this.waterLiters,
+    required this.proteinGrams,
+    required this.carbsGrams,
+    required this.fatGrams,
+    this.whtr,
+    this.bmiDelta,
+    this.targetWeight,
+    this.kgToGoal,
   });
 
   final double bmi;
@@ -77,6 +85,76 @@ class BodyResult {
   final String interpretation;
   final List<String> tips;
   final DateTime date;
+
+  /// Recommended daily water intake in liters (35 ml per kg).
+  final double waterLiters;
+
+  /// Daily macros in grams, split 30% protein / 40% carbs / 30% fat of TDEE.
+  final int proteinGrams;
+  final int carbsGrams;
+  final int fatGrams;
+
+  /// Waist-to-height ratio, null when no waist was entered.
+  final double? whtr;
+
+  /// BMI change vs the previous check, null on the first check.
+  final double? bmiDelta;
+
+  /// Target weight the user set, null when unset.
+  final int? targetWeight;
+
+  /// Current weight minus target weight (positive = to lose).
+  final double? kgToGoal;
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'bmi': bmi,
+      'bmr': bmr,
+      'tdee': tdee,
+      'idealWeightMin': idealWeightMin,
+      'idealWeightMax': idealWeightMax,
+      'bodyFat': bodyFat,
+      'healthScore': healthScore,
+      'category': category,
+      'categoryColor': categoryColor.value,
+      'interpretation': interpretation,
+      'tips': tips,
+      'date': date.toIso8601String(),
+      'waterLiters': waterLiters,
+      'proteinGrams': proteinGrams,
+      'carbsGrams': carbsGrams,
+      'fatGrams': fatGrams,
+      'whtr': whtr,
+      'bmiDelta': bmiDelta,
+      'targetWeight': targetWeight,
+      'kgToGoal': kgToGoal,
+    };
+  }
+
+  factory BodyResult.fromJson(Map<String, dynamic> json) {
+    return BodyResult(
+      bmi: (json['bmi'] as num).toDouble(),
+      bmr: json['bmr'] as int,
+      tdee: json['tdee'] as int,
+      idealWeightMin: (json['idealWeightMin'] as num).toDouble(),
+      idealWeightMax: (json['idealWeightMax'] as num).toDouble(),
+      bodyFat: (json['bodyFat'] as num).toDouble(),
+      healthScore: json['healthScore'] as int,
+      category: json['category'] as String,
+      categoryColor: Color(json['categoryColor'] as int),
+      interpretation: json['interpretation'] as String,
+      tips: (json['tips'] as List).map((e) => e.toString()).toList(),
+      date: DateTime.parse(json['date'] as String),
+      waterLiters: (json['waterLiters'] as num?)?.toDouble() ?? 0,
+      proteinGrams: json['proteinGrams'] as int? ?? 0,
+      carbsGrams: json['carbsGrams'] as int? ?? 0,
+      fatGrams: json['fatGrams'] as int? ?? 0,
+      whtr: (json['whtr'] as num?)?.toDouble(),
+      bmiDelta: (json['bmiDelta'] as num?)?.toDouble(),
+      targetWeight: json['targetWeight'] as int?,
+      kgToGoal: (json['kgToGoal'] as num?)?.toDouble(),
+    );
+  }
 }
 
 class BodyState {
@@ -86,6 +164,8 @@ class BodyState {
     this.weight = 70,
     this.height = 175,
     this.activity = ActivityLevel.moderate,
+    this.targetWeight,
+    this.waist = 0,
     this.result,
     this.history = const [],
   });
@@ -95,6 +175,13 @@ class BodyState {
   final int weight;
   final double height;
   final ActivityLevel activity;
+
+  /// Target weight in kg, null when the user has not set one.
+  final int? targetWeight;
+
+  /// Waist circumference in cm, 0 means not set.
+  final double waist;
+
   final BodyResult? result;
   final List<BodyResult> history;
 
@@ -104,6 +191,9 @@ class BodyState {
     int? weight,
     double? height,
     ActivityLevel? activity,
+    int? targetWeight,
+    bool clearTargetWeight = false,
+    double? waist,
     BodyResult? result,
     List<BodyResult>? history,
   }) {
@@ -113,6 +203,10 @@ class BodyState {
       weight: weight ?? this.weight,
       height: height ?? this.height,
       activity: activity ?? this.activity,
+      targetWeight: clearTargetWeight
+          ? null
+          : (targetWeight ?? this.targetWeight),
+      waist: waist ?? this.waist,
       result: result ?? this.result,
       history: history ?? this.history,
     );

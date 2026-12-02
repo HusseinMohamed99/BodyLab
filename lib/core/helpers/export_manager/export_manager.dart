@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:bodylab/core/helpers/constant/constant.dart';
@@ -6,6 +7,8 @@ import 'package:bodylab/generated/assets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 part './../../../cubit/body_cubit.dart';
 part './../../../modules/body_result_screen.dart';
@@ -20,5 +23,7 @@ part './../../../modules/widgets/custom_gender.dart';
 part './../../../modules/widgets/custom_height.dart';
 part './../../../modules/widgets/custom_result_text.dart';
 part './../../../modules/widgets/select_gender_widget.dart';
+part './../../../modules/widgets/trend_chart.dart';
+part './../../../modules/widgets/waist_card.dart';
 part './../style/color_manager.dart';
 part './../style/text_style.dart';

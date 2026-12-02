@@ -72,6 +72,31 @@ class BodyScreen extends StatelessWidget {
                   CustomAgeAndWeightWidget(cubit: cubit),
                   SizedBox(height: 12.h),
                   ActivitySelector(cubit: cubit),
+                  SizedBox(height: 12.h),
+                  ChangeAgeAndWeightWidget(
+                    title: 'TARGET WEIGHT',
+                    value: state.targetWeight == null
+                        ? '—'
+                        : '${state.targetWeight}',
+                    unit: 'kg',
+                    onIncrement: cubit.incrementTarget,
+                    onDecrement: cubit.decrementTarget,
+                  ),
+                  if (state.targetWeight != null)
+                    TextButton(
+                      onPressed: cubit.clearTarget,
+                      child: Text(
+                        'Clear goal',
+                        style: buildTextStyle(
+                          fontSize: 13,
+                          context: context,
+                          color: ColorManager.mutedColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  SizedBox(height: 12.h),
+                  WaistCard(cubit: cubit),
                   SizedBox(height: 20.h),
                   CustomButtonCalculatorWidget(
                     onPressed: () {

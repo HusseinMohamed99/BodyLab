@@ -79,9 +79,51 @@ class BodyResultScreen extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
+                if (result.bmiDelta != null) ...[
+                  SizedBox(height: 12.h),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 14.w,
+                      vertical: 6.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ColorManager.cardColor,
+                      borderRadius: BorderRadius.circular(30.r),
+                      border: Border.all(
+                        color: ColorManager.cardBorderColor,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          result.bmiDelta! >= 0
+                              ? Icons.arrow_upward_rounded
+                              : Icons.arrow_downward_rounded,
+                          size: 16.sp,
+                          color: ColorManager.limeColor,
+                        ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          '${result.bmiDelta!.abs().toStringAsFixed(1)} since last check',
+                          style: buildTextStyle(
+                            fontSize: 13,
+                            context: context,
+                            color: ColorManager.mutedColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 SizedBox(height: 20.h),
                 HealthScoreRing(score: result.healthScore),
                 SizedBox(height: 20.h),
+                if (result.targetWeight != null && result.kgToGoal != null) ...[
+                  _GoalProgressCard(result: result),
+                  SizedBox(height: 20.h),
+                ],
                 const ResultSectionTitle(title: 'Your numbers'),
                 SizedBox(height: 10.h),
                 Row(
@@ -124,6 +166,30 @@ class BodyResultScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+                SizedBox(height: 10.h),
+                Row(
+                  children: [
+                    StatTile(
+                      label: 'Water',
+                      value: result.waterLiters.toStringAsFixed(1),
+                      unit: 'liters / day',
+                      icon: Icons.water_drop_rounded,
+                      color: ColorManager.cyanColor,
+                    ),
+                    SizedBox(width: 10.w),
+                    StatTile(
+                      label: 'Waist-to-height',
+                      value: result.whtr == null
+                          ? '—'
+                          : result.whtr!.toStringAsFixed(2),
+                      unit: result.whtr == null
+                          ? 'set waist on input'
+                          : _whtrLabel(result.whtr!),
+                      icon: Icons.straighten_rounded,
+                      color: ColorManager.orangeColor,
+                    ),
+                  ],
+                ),
                 SizedBox(height: 20.h),
                 const ResultSectionTitle(title: 'Calorie goals'),
                 SizedBox(height: 10.h),
@@ -143,6 +209,30 @@ class BodyResultScreen extends StatelessWidget {
                     _GoalChip(
                       label: 'Gain',
                       value: '${result.tdee + 500}',
+                    ),
+                  ],
+                ),
+                SizedBox(height: 20.h),
+                const ResultSectionTitle(title: 'Your macros'),
+                SizedBox(height: 10.h),
+                Row(
+                  children: [
+                    _GoalChip(
+                      label: 'Protein',
+                      value: '${result.proteinGrams}',
+                      unit: 'g',
+                    ),
+                    SizedBox(width: 10.w),
+                    _GoalChip(
+                      label: 'Carbs',
+                      value: '${result.carbsGrams}',
+                      unit: 'g',
+                    ),
+                    SizedBox(width: 10.w),
+                    _GoalChip(
+                      label: 'Fat',
+                      value: '${result.fatGrams}',
+                      unit: 'g',
                     ),
                   ],
                 ),
@@ -201,6 +291,34 @@ class BodyResultScreen extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 16.h),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Share.share(_shareText(result)),
+                    icon: const Icon(
+                      Icons.share_rounded,
+                      color: ColorManager.limeColor,
+                    ),
+                    label: Text(
+                      'Share my result',
+                      style: buildTextStyle(
+                        fontSize: 16,
+                        context: context,
+                        color: ColorManager.limeColor,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(
+                        color: ColorManager.limeColor,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16.r),
+                      ),
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 10.h),
                 Row(
                   children: [
                     Expanded(
@@ -275,11 +393,13 @@ class _GoalChip extends StatelessWidget {
     required this.label,
     required this.value,
     this.highlighted = false,
+    this.unit = 'kcal',
   });
 
   final String label;
   final String value;
   final bool highlighted;
+  final String unit;
 
   @override
   Widget build(BuildContext context) {
@@ -323,7 +443,7 @@ class _GoalChip extends StatelessWidget {
               ),
             ),
             Text(
-              'kcal',
+              unit,
               style: buildTextStyle(
                 fontSize: 11,
                 context: context,
@@ -338,4 +458,88 @@ class _GoalChip extends StatelessWidget {
       ),
     );
   }
+}
+
+class _GoalProgressCard extends StatelessWidget {
+  const _GoalProgressCard({required this.result});
+
+  final BodyResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final double diff = result.kgToGoal!;
+    final String line = diff.abs() < 0.05
+        ? 'You are at your goal.'
+        : diff > 0
+            ? '${diff.toStringAsFixed(1)} kg to lose'
+            : '${diff.abs().toStringAsFixed(1)} kg to gain';
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: ColorManager.limeColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(24.r),
+        border: Border.all(color: ColorManager.limeColor),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.flag_rounded,
+            size: 28.sp,
+            color: ColorManager.limeColor,
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Your goal: ${result.targetWeight} kg',
+                  style: buildTextStyle(
+                    fontSize: 16,
+                    context: context,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  line,
+                  style: buildTextStyle(
+                    fontSize: 14,
+                    context: context,
+                    color: ColorManager.mutedColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _whtrLabel(double whtr) {
+  if (whtr < 0.5) {
+    return 'healthy';
+  }
+  if (whtr <= 0.6) {
+    return 'watch it';
+  }
+  return 'high';
+}
+
+String _shareText(BodyResult result) {
+  final StringBuffer buffer = StringBuffer()
+    ..writeln('My BodyLab report:')
+    ..writeln('BMI: ${result.bmi.toStringAsFixed(1)} (${result.category})')
+    ..writeln('BMR: ${result.bmr} kcal/day')
+    ..writeln('Daily calories: ${result.tdee} kcal')
+    ..writeln(
+        'Ideal weight: ${result.idealWeightMin.toStringAsFixed(1)} - ${result.idealWeightMax.toStringAsFixed(1)} kg')
+    ..writeln('Body fat: ~${result.bodyFat.toStringAsFixed(1)}%')
+    ..writeln('Health score: ${result.healthScore}/100')
+    ..write('Calculated with BodyLab');
+  return buffer.toString();
 }

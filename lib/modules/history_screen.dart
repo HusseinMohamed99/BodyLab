@@ -21,6 +21,70 @@ class HistoryScreen extends StatelessWidget {
               'My History',
               style: buildTextStyle(fontSize: 20, context: context),
             ),
+            actions: [
+              if (history.isNotEmpty)
+                IconButton(
+                  onPressed: () async {
+                    final bool? confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        backgroundColor: ColorManager.cardColor,
+                        title: Text(
+                          'Clear history?',
+                          style: buildTextStyle(
+                            fontSize: 18,
+                            context: dialogContext,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        content: Text(
+                          'This deletes all saved checks. You cannot undo it.',
+                          style: buildTextStyle(
+                            fontSize: 14,
+                            context: dialogContext,
+                            color: ColorManager.mutedColor,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.pop(dialogContext, false),
+                            child: Text(
+                              'Cancel',
+                              style: buildTextStyle(
+                                fontSize: 14,
+                                context: dialogContext,
+                                color: ColorManager.mutedColor,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.pop(dialogContext, true),
+                            child: Text(
+                              'Clear',
+                              style: buildTextStyle(
+                                fontSize: 14,
+                                context: dialogContext,
+                                color: ColorManager.redColor,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm == true) {
+                      await BodyCubit.get(context).clearHistory();
+                    }
+                  },
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: Colors.white,
+                  ),
+                ),
+            ],
           ),
           body: history.isEmpty
               ? Center(
@@ -55,8 +119,16 @@ class HistoryScreen extends StatelessWidget {
                     ],
                   ),
                 )
-              : ListView.separated(
-                  padding: EdgeInsets.all(16.w),
+              : Column(
+                  children: [
+                    if (history.length >= 2)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+                        child: TrendChart(history: history),
+                      ),
+                    Expanded(
+                      child: ListView.separated(
+                        padding: EdgeInsets.all(16.w),
                   itemCount: history.length,
                   separatorBuilder: (_, _) => SizedBox(height: 10.h),
                   itemBuilder: (context, index) {
@@ -133,6 +205,9 @@ class HistoryScreen extends StatelessWidget {
                       ),
                     );
                   },
+                      ),
+                    ),
+                  ],
                 ),
         );
       },

@@ -1,10 +1,17 @@
 part of './../core/helpers/export_manager/export_manager.dart';
 
 class BodyCubit extends Cubit<BodyState> {
-  BodyCubit() : super(const BodyState());
+  BodyCubit() : super(const BodyState()) {
+    _initFuture = _loadSaved();
+  }
 
   static BodyCubit get(BuildContext context) =>
       BlocProvider.of<BodyCubit>(context);
+
+  static const String _historyKey = 'bodylab_history_v1';
+  static const String _inputsKey = 'bodylab_inputs_v1';
+
+  late final Future<void> _initFuture;
 
   void changeGender(bool isMale) => emit(state.copyWith(isMale: isMale));
 
@@ -13,6 +20,9 @@ class BodyCubit extends Cubit<BodyState> {
 
   void setActivity(ActivityLevel activity) =>
       emit(state.copyWith(activity: activity));
+
+  void setWaist(double waist) =>
+      emit(state.copyWith(waist: waist.clamp(0, 150).toDouble()));
 
   void incrementAge() {
     if (state.age < 100) {
@@ -38,7 +48,32 @@ class BodyCubit extends Cubit<BodyState> {
     }
   }
 
-  void calculate() {
+  void incrementTarget() {
+    final int base = state.targetWeight ?? state.weight;
+    if (base < 250) {
+      emit(state.copyWith(targetWeight: base + 1));
+    }
+  }
+
+  void decrementTarget() {
+    final int base = state.targetWeight ?? state.weight;
+    if (base > 30) {
+      emit(state.copyWith(targetWeight: base - 1));
+    }
+  }
+
+  void clearTarget() {
+    emit(state.copyWith(clearTargetWeight: true));
+  }
+
+  Future<void> clearHistory() async {
+    await _initFuture;
+    emit(state.copyWith(history: const []));
+    await _save();
+  }
+
+  Future<void> calculate() async {
+    await _initFuture;
     final double heightM = state.height / 100;
     final double bmi = state.weight / pow(heightM, 2);
     final double bmr = _bmr();
@@ -48,6 +83,9 @@ class BodyCubit extends Cubit<BodyState> {
     final double bodyFat = _bodyFat(bmi);
     final int score = _healthScore(bmi);
     final Map<String, dynamic> category = _category(bmi);
+    final double? previousBmi = state.result?.bmi;
+    final double? whtr =
+        state.waist > 0 ? state.waist / state.height : null;
 
     final BodyResult result = BodyResult(
       bmi: bmi,
@@ -62,6 +100,16 @@ class BodyCubit extends Cubit<BodyState> {
       interpretation: category['interpretation'] as String,
       tips: category['tips'] as List<String>,
       date: DateTime.now(),
+      waterLiters: state.weight * 35 / 1000,
+      proteinGrams: (tdee * 0.30 / 4).round(),
+      carbsGrams: (tdee * 0.40 / 4).round(),
+      fatGrams: (tdee * 0.30 / 9).round(),
+      whtr: whtr,
+      bmiDelta: previousBmi == null ? null : bmi - previousBmi,
+      targetWeight: state.targetWeight,
+      kgToGoal: state.targetWeight == null
+          ? null
+          : (state.weight - state.targetWeight!).toDouble(),
     );
 
     final List<BodyResult> history = <BodyResult>[result, ...state.history];
@@ -71,6 +119,80 @@ class BodyCubit extends Cubit<BodyState> {
         history: history.length > 20 ? history.sublist(0, 20) : history,
       ),
     );
+    await _save();
+  }
+
+  Future<void> _loadSaved() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String? inputsRaw = prefs.getString(_inputsKey);
+      final String? historyRaw = prefs.getString(_historyKey);
+
+      List<BodyResult> history = const [];
+      if (historyRaw != null && historyRaw.isNotEmpty) {
+        final List<dynamic> decoded = jsonDecode(historyRaw) as List<dynamic>;
+        history = decoded
+            .map((e) {
+              try {
+                return BodyResult.fromJson(e as Map<String, dynamic>);
+              } catch (_) {
+                return null;
+              }
+            })
+            .whereType<BodyResult>()
+            .toList();
+      }
+
+      if (inputsRaw == null || inputsRaw.isEmpty) {
+        if (history.isNotEmpty) {
+          emit(state.copyWith(history: history));
+        }
+        return;
+      }
+
+      final Map<String, dynamic> inputs =
+          jsonDecode(inputsRaw) as Map<String, dynamic>;
+      emit(
+        state.copyWith(
+          isMale: inputs['isMale'] as bool? ?? state.isMale,
+          age: inputs['age'] as int? ?? state.age,
+          weight: inputs['weight'] as int? ?? state.weight,
+          height: (inputs['height'] as num?)?.toDouble() ?? state.height,
+          activity: ActivityLevel.values[
+              (inputs['activity'] as int? ?? state.activity.index)
+                  .clamp(0, ActivityLevel.values.length - 1)],
+          targetWeight: inputs['targetWeight'] as int?,
+          waist: (inputs['waist'] as num?)?.toDouble() ?? 0,
+          history: history,
+        ),
+      );
+    } catch (_) {
+      // Saved data is corrupt or unavailable — start fresh.
+    }
+  }
+
+  Future<void> _save() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _historyKey,
+        jsonEncode(state.history.map((e) => e.toJson()).toList()),
+      );
+      await prefs.setString(
+        _inputsKey,
+        jsonEncode(<String, dynamic>{
+          'isMale': state.isMale,
+          'age': state.age,
+          'weight': state.weight,
+          'height': state.height,
+          'activity': state.activity.index,
+          'targetWeight': state.targetWeight,
+          'waist': state.waist,
+        }),
+      );
+    } catch (_) {
+      // Saving is best-effort — the in-memory result still works.
+    }
   }
 
   double _bmr() {

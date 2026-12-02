@@ -2,9 +2,9 @@
 
 [![forthebadge](https://forthebadge.com/images/badges/made-with-flutter.svg)](https://flutter.dev/)
 
-**Version:** 2.0.0
+**Version:** 2.1.0
 
-BodyLab is not just a BMI calculator anymore. Enter your gender, height, age, weight and activity level once — and get a full body report: BMI, BMR, daily calories, ideal weight range, body-fat estimate and an indicative health score, with calorie goals and personal tips for your category. Every check is saved to a session history you can review anytime.
+BodyLab is not just a BMI calculator anymore. Enter your gender, height, age, weight and activity level once — and get a full body report: BMI, BMR, daily calories, ideal weight range, body-fat estimate and an indicative health score, with calorie goals and personal tips for your category. Every check is saved on your device, so your history survives closing the app.
 
 ## What you get from one tap
 
@@ -15,7 +15,15 @@ BodyLab is not just a BMI calculator anymore. Enter your gender, height, age, we
 - **Body fat %** — Deurenberg estimate from BMI, age and gender (labeled as an estimate)
 - **Health score** — an indicative 0–100 score from your BMI
 - **Personal tips** — 3 actions tailored to your category
-- **Session history** — every check this session, with BMI, calories and score
+- **Session history** — every check, with BMI, calories and score
+- **Weight goal** — set a target weight and see how far you have to go on every result
+- **Waist-to-height ratio** — optional waist input, with a healthy-zone callout
+- **Macros** — daily protein / carbs / fat in grams from your TDEE
+- **Water intake** — 35 ml per kg of body weight, every day
+- **BMI delta** — how much your BMI moved since your last check
+- **Trend chart** — your BMI over time with the healthy zone shaded (custom painter)
+- **Persistent history** — checks and inputs survive closing the app (SharedPreferences)
+- **Share** — send your report as text from the result screen
 
 ## Design
 
@@ -27,6 +35,8 @@ A dark "Neon Lab" theme: near-black background, chunky 24px cards, neon lime pri
 - Firebase (`firebase_core`), initialized at startup
 - `flutter_screenutil` for responsive sizing (design size 375x812)
 - `package_info_plus` for the in-app version display
+- `shared_preferences` for persistent history and saved inputs
+- `share_plus` for sharing a result as text
 
 ## Getting Started
 
@@ -44,7 +54,7 @@ flutter run
 1. **Your body**: pick gender, slide your height, step your age and weight, choose your activity level.
 2. **Calculate**: one tap runs every formula at once.
 3. **Your report**: gauge + category, health score, your numbers (BMR, calories, ideal weight, body fat), calorie goals, and tips.
-4. **History**: the clock icon (or "My history") lists every check from this session.
+4. **History**: the clock icon (or "My history") lists every check — saved on your device, with a BMI trend chart.
 
 ## Formulas (all standard)
 
