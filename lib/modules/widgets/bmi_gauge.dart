@@ -13,7 +13,7 @@ class BmiGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 240.h,
+      height: 230.h,
       width: double.infinity,
       child: Stack(
         alignment: Alignment.center,
@@ -24,13 +24,13 @@ class BmiGauge extends StatelessWidget {
             curve: Curves.easeOutCubic,
             builder: (context, value, _) {
               return CustomPaint(
-                size: Size(double.infinity, 240.h),
+                size: Size(double.infinity, 230.h),
                 painter: _GaugePainter(value: value),
               );
             },
           ),
           Align(
-            alignment: const Alignment(0, 0.55),
+            alignment: const Alignment(0, 0.24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -74,8 +74,8 @@ class _GaugePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Offset center = Offset(size.width / 2, size.height * 0.72);
-    final double radius = size.width * 0.40;
+    final Offset center = Offset(size.width / 2, size.height * 0.62);
+    final double radius = size.width * 0.35;
     const double startAngle = 150 * pi / 180;
     const double sweepAngle = 240 * pi / 180;
 
