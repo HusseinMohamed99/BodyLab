@@ -1,209 +1,99 @@
 part of './../core/helpers/export_manager/export_manager.dart';
 
-class BmiScreen extends StatefulWidget {
+class BmiScreen extends StatelessWidget {
   const BmiScreen({super.key});
-
-  @override
-  State<BmiScreen> createState() => _BmiScreenState();
-}
-
-class _BmiScreenState extends State<BmiScreen> {
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   WidgetsBinding.instance.addPostFrameCallback((_) {
-  //     checkForUpdate(context);
-  //   });
-
-  // }
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => BmiCubit(),
-      child: BlocConsumer<BmiCubit, BmiState>(
-        listener: (context, state) {},
+      child: BlocBuilder<BmiCubit, BmiState>(
         builder: (context, state) {
-          final BmiCubit bmiCubit = BmiCubit.get(context);
+          final BmiCubit cubit = BmiCubit.get(context);
           return Scaffold(
             appBar: AppBar(
               title: Text(
-                'BMI Calculator',
-                style: buildTextStyle(fontSize: 16, context: context),
+                'BodyLab',
+                style: buildTextStyle(
+                  fontSize: 22,
+                  context: context,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 2,
+                ),
               ),
-            ),
-            body: Column(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: CustomGenderWidget(bmiCubit: bmiCubit),
+              actions: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => BlocProvider.value(
+                          value: cubit,
+                          child: const HistoryScreen(),
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.history_rounded,
+                    color: Colors.white,
+                  ),
                 ),
-                Expanded(
-                  flex: 2,
-                  child: CustomHeightWidget(bmiCubit: bmiCubit),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: CustomAgeAndWeightWidget(bmiCubit: bmiCubit),
-                ),
-                CustomButtonCalculatorWidget(onPressed: () {
-                  navigateToResultScreen(bmiCubit, context);
-                }),
               ],
+            ),
+            body: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Know your body.',
+                    style: buildTextStyle(
+                      fontSize: 30,
+                      context: context,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    'BMI, calories, ideal weight and more — in one tap.',
+                    style: buildTextStyle(
+                      fontSize: 14,
+                      context: context,
+                      color: ColorManager.mutedColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+                  CustomGenderWidget(cubit: cubit),
+                  SizedBox(height: 12.h),
+                  CustomHeightWidget(cubit: cubit),
+                  SizedBox(height: 12.h),
+                  CustomAgeAndWeightWidget(cubit: cubit),
+                  SizedBox(height: 12.h),
+                  ActivitySelector(cubit: cubit),
+                  SizedBox(height: 20.h),
+                  CustomButtonCalculatorWidget(
+                    onPressed: () {
+                      cubit.calculate();
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => BlocProvider.value(
+                            value: cubit,
+                            child: const BMIResultScreen(),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  SizedBox(height: 16.h),
+                ],
+              ),
             ),
           );
         },
       ),
     );
   }
-
-  void navigateToResultScreen(BmiCubit bmiCubit, BuildContext context) {
-    bmiCubit.calculateBMI();
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => BMIResultScreen(
-          isMale: bmiCubit.isMale,
-          age: bmiCubit.age,
-          bmiValue: bmiCubit.result,
-          bmiCategory:
-              bmiCubit.getBmiCategory(bmiCubit.result)['category'] as String,
-          bmiCategoryColor:
-              bmiCubit.getBmiCategory(bmiCubit.result)['color'] as Color,
-          bmiInterpretation: bmiCubit
-              .getBmiCategory(bmiCubit.result)['bmiInterpretation'] as String,
-        ),
-      ),
-    );
-  }
 }
-
-//   Future<void> checkForUpdate(BuildContext context) async {
-//     final remoteConfig = FirebaseRemoteConfig.instance;
-
-//     // Set the Remote Config fetch settings
-//     await remoteConfig.setConfigSettings(RemoteConfigSettings(
-//       fetchTimeout: const Duration(seconds: 10),
-//       minimumFetchInterval: const Duration(hours: 1),
-//     ));
-
-//     try {
-//       // Fetch and activate the remote config
-//       await remoteConfig.fetchAndActivate();
-
-//       // Get the remote version from Remote Config
-//       final latestVersion = remoteConfig.getString('latest_version');
-
-//       // Log the latest version to check if it's fetched correctly
-//       if (kDebugMode) {
-//         print('Latest version fetched: $latestVersion');
-//       }
-
-//       // Get the current app version
-//       final packageInfo = await PackageInfo.fromPlatform();
-//       final currentVersion = packageInfo.version;
-
-//       // Log the current version
-//       if (kDebugMode) {
-//         print('Current app version: $currentVersion');
-//       }
-
-//       // Check if the app needs to be updated
-//       if (_isVersionOlder(currentVersion, latestVersion)) {
-//         await showUpdateDialog(context);
-//       }
-//     } catch (e) {
-//       if (kDebugMode) {
-//         print('Error fetching remote config: $e');
-//       }
-//     }
-//   }
-
-//   bool _isVersionOlder(String remoteVersion, String currentVersion) {
-//     // Split the versions and parse each part as an integer
-//     final List<int> remoteParts = remoteVersion
-//         .split('.')
-//         .map((part) => int.tryParse(part) ?? 0)
-//         .toList();
-//     final List<int> currentParts = currentVersion
-//         .split('.')
-//         .map((part) => int.tryParse(part) ?? 0)
-//         .toList();
-
-//     for (int i = 0; i < remoteParts.length; i++) {
-//       if (remoteParts[i] > currentParts[i]) {
-//         return true; // Remote version is newer
-//       } else if (remoteParts[i] < currentParts[i]) {
-//         return false; // Current version is up-to-date
-//       }
-//     }
-//     return false; // Versions are the same
-//   }
-
-//   Future<void> showUpdateDialog(BuildContext context) async {
-//     // Ensure the dialog is shown after the frame is rendered
-//     WidgetsBinding.instance.addPostFrameCallback((_) {
-//       showDialog(
-//         context: context,
-//         builder: (BuildContext context) {
-//           return AlertDialog(
-//             title: Text(
-//               'تحديث جديد متاح',
-//               style: buildTextStyle(
-//                 context: context,
-//                 fontSize: 16,
-//                 color: ColorManager.blackColor,
-//               ),
-//             ),
-//             content: Text(
-//               'يوجد إصدار جديد من التطبيق. يُفضل تحديث التطبيق للحصول على أحدث الميزات.',
-//               style: buildTextStyle(
-//                 context: context,
-//                 fontSize: 16,
-//                 color: ColorManager.blackColor,
-//               ),
-//             ),
-//             actions: <Widget>[
-//               TextButton(
-//                 child: Text(
-//                   'لاحقًا',
-//                   style: buildTextStyle(
-//                     context: context,
-//                     fontSize: 16,
-//                     color: ColorManager.redColor,
-//                   ),
-//                 ),
-//                 onPressed: () {
-//                   Navigator.of(context).pop();
-//                 },
-//               ),
-//               TextButton(
-//                 child: Text(
-//                   'تحديث الآن',
-//                   style: buildTextStyle(
-//                     context: context,
-//                     fontSize: 16,
-//                     color: ColorManager.greenColor,
-//                   ),
-//                 ),
-//                 onPressed: () {
-//                   launchURL(
-//                       'https://play.google.com/store/apps/details?id=$appPackageName');
-//                 },
-//               ),
-//             ],
-//           );
-//         },
-//       );
-//     });
-//   }
-
-//   Future<void> launchURL(String url) async {
-//     final uri = Uri.parse(url);
-
-//     // Check if the URL can be launched and handle the result
-//     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-//       throw Exception('لا يمكن فتح الرابط $url');
-//     }
-//   }
-// }

@@ -6,11 +6,13 @@ import 'package:bmi_calculator/generated/assets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:syncfusion_flutter_gauges/gauges.dart';
 
 part './../../../cubit/bmi_cubit.dart';
 part './../../../modules/bmi_result_screen.dart';
 part './../../../modules/bmi_screen.dart';
+part './../../../modules/history_screen.dart';
+part './../../../modules/widgets/activity_selector.dart';
+part './../../../modules/widgets/bmi_gauge.dart';
 part './../../../modules/widgets/change_age_and_weight_widget.dart';
 part './../../../modules/widgets/custom_age_and_weight.dart';
 part './../../../modules/widgets/custom_button_calculator.dart';

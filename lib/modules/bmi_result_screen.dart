@@ -1,155 +1,341 @@
 part of './../core/helpers/export_manager/export_manager.dart';
 
 class BMIResultScreen extends StatelessWidget {
-  const BMIResultScreen({
-    super.key,
-    required this.bmiValue,
-    required this.isMale,
-    required this.age,
-    required this.bmiCategory,
-    required this.bmiCategoryColor,
-    required this.bmiInterpretation,
-  });
-  final double bmiValue;
-  final bool isMale;
-  final int age;
-  final String bmiCategory;
-  final String bmiInterpretation;
-  final Color bmiCategoryColor;
+  const BMIResultScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
+    return BlocBuilder<BmiCubit, BmiState>(
+      builder: (context, state) {
+        final BodyResult? result = state.result;
+        if (result == null) {
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(
+                'Your Result',
+                style: buildTextStyle(fontSize: 20, context: context),
+              ),
+            ),
+            body: const Center(
+              child: Text('No result yet — calculate first.'),
+            ),
+          );
+        }
+        final BmiCubit cubit = BmiCubit.get(context);
+        return Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: Colors.white,
+              ),
+              onPressed: () => Navigator.pop(context),
+            ),
+            title: Text(
+              'Your Result',
+              style: buildTextStyle(fontSize: 20, context: context),
+            ),
           ),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-        title: Text(
-          'BMI Result',
-          style: buildTextStyle(fontSize: 20, context: context),
-        ),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                child: Column(
+          body: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+            child: Column(
+              children: [
+                BmiGauge(
+                  bmi: result.bmi,
+                  categoryColor: result.categoryColor,
+                ),
+                SizedBox(height: 8.h),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 20.w,
+                    vertical: 8.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: result.categoryColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(30.r),
+                    border: Border.all(
+                      color: result.categoryColor,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Text(
+                    result.category,
+                    style: buildTextStyle(
+                      fontSize: 20,
+                      context: context,
+                      color: result.categoryColor,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                Text(
+                  result.interpretation,
+                  textAlign: TextAlign.center,
+                  style: buildTextStyle(
+                    fontSize: 15,
+                    context: context,
+                    color: ColorManager.mutedColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                SizedBox(height: 20.h),
+                HealthScoreRing(score: result.healthScore),
+                SizedBox(height: 20.h),
+                const ResultSectionTitle(title: 'Your numbers'),
+                SizedBox(height: 10.h),
+                Row(
                   children: [
-                    const Spacer(),
-                    // Radial Gauge for BMI Value
-                    SfRadialGauge(
-                      axes: <RadialAxis>[
-                        RadialAxis(
-                          minimum: 10,
-                          maximum: 40,
-                          axisLabelStyle: const GaugeTextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                          axisLineStyle: const AxisLineStyle(
-                            thickness: 0.2,
-                            cornerStyle: CornerStyle.bothCurve,
-                            color: Color(0x1E00A9B5),
-                            thicknessUnit: GaugeSizeUnit.factor,
-                          ),
-                          ranges: gaugeRange,
-                          pointers: gaugePointer,
-                          annotations: <GaugeAnnotation>[
-                            GaugeAnnotation(
-                              widget: Text(
-                                bmiValue.toStringAsFixed(1),
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              angle: 90,
-                              positionFactor: 0.7,
-                            )
-                          ],
-                        ),
-                      ],
+                    StatTile(
+                      label: 'BMR',
+                      value: '${result.bmr}',
+                      unit: 'kcal / day',
+                      icon: Icons.local_fire_department_rounded,
+                      color: ColorManager.pinkColor,
                     ),
-
-                    CustomText(
-                      title: bmiCategory,
-                      color: bmiCategoryColor,
-                      fontSize: 25,
+                    SizedBox(width: 10.w),
+                    StatTile(
+                      label: 'Daily calories',
+                      value: '${result.tdee}',
+                      unit: 'kcal / day',
+                      icon: Icons.restaurant_rounded,
+                      color: ColorManager.limeColor,
                     ),
-                    CustomText(
-                      title: bmiInterpretation,
-                      color: ColorManager.whiteColor,
-                      fontSize: 14,
-                    ),
-                    const Spacer(),
-                    CustomText(
-                      title: 'Version: $appVersion',
-                      color: ColorManager.whiteColor,
-                      fontSize: 14,
-                    ),
-                    SizedBox(height: 20.h),
                   ],
                 ),
+                SizedBox(height: 10.h),
+                Row(
+                  children: [
+                    StatTile(
+                      label: 'Ideal weight',
+                      value:
+                          '${result.idealWeightMin.toStringAsFixed(1)} – ${result.idealWeightMax.toStringAsFixed(1)}',
+                      unit: 'kg',
+                      icon: Icons.monitor_weight_rounded,
+                      color: ColorManager.cyanColor,
+                    ),
+                    SizedBox(width: 10.w),
+                    StatTile(
+                      label: 'Body fat',
+                      value: '${result.bodyFat.toStringAsFixed(1)}%',
+                      unit: 'estimate',
+                      icon: Icons.pie_chart_rounded,
+                      color: ColorManager.orangeColor,
+                    ),
+                  ],
+                ),
+                SizedBox(height: 20.h),
+                const ResultSectionTitle(title: 'Calorie goals'),
+                SizedBox(height: 10.h),
+                Row(
+                  children: [
+                    _GoalChip(
+                      label: 'Lose',
+                      value: '${result.tdee - 500}',
+                    ),
+                    SizedBox(width: 10.w),
+                    _GoalChip(
+                      label: 'Maintain',
+                      value: '${result.tdee}',
+                      highlighted: true,
+                    ),
+                    SizedBox(width: 10.w),
+                    _GoalChip(
+                      label: 'Gain',
+                      value: '${result.tdee + 500}',
+                    ),
+                  ],
+                ),
+                SizedBox(height: 20.h),
+                const ResultSectionTitle(title: 'What to do next'),
+                SizedBox(height: 10.h),
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(16.w),
+                  decoration: BoxDecoration(
+                    color: ColorManager.cardColor,
+                    borderRadius: BorderRadius.circular(24.r),
+                    border: Border.all(color: ColorManager.cardBorderColor),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: result.tips
+                        .map(
+                          (tip) => Padding(
+                            padding: EdgeInsets.only(bottom: 8.h),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 20.sp,
+                                  color: result.categoryColor,
+                                ),
+                                SizedBox(width: 8.w),
+                                Expanded(
+                                  child: Text(
+                                    tip,
+                                    style: buildTextStyle(
+                                      fontSize: 14,
+                                      context: context,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                Text(
+                  'Estimates only — not medical advice.',
+                  textAlign: TextAlign.center,
+                  style: buildTextStyle(
+                    fontSize: 12,
+                    context: context,
+                    color: ColorManager.mutedColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(
+                            color: ColorManager.limeColor,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16.r),
+                          ),
+                          padding: EdgeInsets.symmetric(vertical: 14.h),
+                        ),
+                        child: Text(
+                          'Check again',
+                          style: buildTextStyle(
+                            fontSize: 16,
+                            context: context,
+                            color: ColorManager.limeColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => BlocProvider.value(
+                                value: cubit,
+                                child: const HistoryScreen(),
+                              ),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: ColorManager.limeColor,
+                          foregroundColor: ColorManager.blackColor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16.r),
+                          ),
+                          padding: EdgeInsets.symmetric(vertical: 14.h),
+                        ),
+                        child: Text(
+                          'My history',
+                          style: buildTextStyle(
+                            fontSize: 16,
+                            context: context,
+                            color: ColorManager.blackColor,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 20.h),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _GoalChip extends StatelessWidget {
+  const _GoalChip({
+    required this.label,
+    required this.value,
+    this.highlighted = false,
+  });
+
+  final String label;
+  final String value;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 14.h),
+        decoration: BoxDecoration(
+          color: highlighted
+              ? ColorManager.limeColor
+              : ColorManager.cardColor,
+          borderRadius: BorderRadius.circular(20.r),
+          border: Border.all(
+            color: highlighted
+                ? ColorManager.limeColor
+                : ColorManager.cardBorderColor,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(
+              label,
+              style: buildTextStyle(
+                fontSize: 13,
+                context: context,
+                color: highlighted
+                    ? ColorManager.blackColor
+                    : ColorManager.mutedColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            SizedBox(height: 2.h),
+            Text(
+              value,
+              style: buildTextStyle(
+                fontSize: 18,
+                context: context,
+                color: highlighted
+                    ? ColorManager.blackColor
+                    : ColorManager.whiteColor,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Text(
+              'kcal',
+              style: buildTextStyle(
+                fontSize: 11,
+                context: context,
+                color: highlighted
+                    ? ColorManager.blackColor
+                    : ColorManager.mutedColor,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ],
         ),
       ),
     );
-  }
-
-  List<GaugePointer> get gaugePointer {
-    return <GaugePointer>[
-      NeedlePointer(
-        value: bmiValue,
-        needleColor: Colors.blueAccent,
-        needleLength: 0.8,
-        needleEndWidth: 4,
-      )
-    ];
-  }
-
-  List<GaugeRange> get gaugeRange {
-    return <GaugeRange>[
-      GaugeRange(
-        startValue: 10,
-        endValue: 18.5,
-        color: ColorManager.blueColor,
-        startWidth: 20,
-        endWidth: 20,
-      ),
-      GaugeRange(
-        startValue: 18.6,
-        endValue: 24.9,
-        color: ColorManager.greenColor,
-        startWidth: 20,
-        endWidth: 20,
-      ),
-      GaugeRange(
-        startValue: 25,
-        endValue: 29.9,
-        color: ColorManager.orangeColor,
-        startWidth: 20,
-        endWidth: 20,
-      ),
-      GaugeRange(
-        startValue: 30,
-        endValue: 40,
-        color: ColorManager.redColor,
-        startWidth: 20,
-        endWidth: 20,
-      ),
-    ];
   }
 }

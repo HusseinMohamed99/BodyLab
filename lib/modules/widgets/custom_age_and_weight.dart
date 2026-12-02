@@ -1,44 +1,34 @@
 part of './../../core/helpers/export_manager/export_manager.dart';
 
 class CustomAgeAndWeightWidget extends StatelessWidget {
-  const CustomAgeAndWeightWidget({
-    super.key,
-    required this.bmiCubit,
-  });
+  const CustomAgeAndWeightWidget({super.key, required this.cubit});
 
-  final BmiCubit bmiCubit;
+  final BmiCubit cubit;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
-      child: Row(
-        children: [
-          ChangeAgeAndWeightWidget(
-            bmiCubit: bmiCubit,
+    return Row(
+      children: [
+        Expanded(
+          child: ChangeAgeAndWeightWidget(
             title: 'AGE',
-            value: '${bmiCubit.age}',
-            inCrement: () {
-              bmiCubit.increment(button: 'age');
-            },
-            deCrement: () {
-              bmiCubit.decrement(button: 'age');
-            },
+            value: '${cubit.state.age}',
+            unit: 'yrs',
+            onIncrement: cubit.incrementAge,
+            onDecrement: cubit.decrementAge,
           ),
-          SizedBox(width: 10.w),
-          ChangeAgeAndWeightWidget(
-            bmiCubit: bmiCubit,
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: ChangeAgeAndWeightWidget(
             title: 'WEIGHT',
-            value: '${bmiCubit.weight}',
-            inCrement: () {
-              bmiCubit.increment(button: 'weight');
-            },
-            deCrement: () {
-              bmiCubit.decrement(button: 'weight');
-            },
+            value: '${cubit.state.weight}',
+            unit: 'kg',
+            onIncrement: cubit.incrementWeight,
+            onDecrement: cubit.decrementWeight,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

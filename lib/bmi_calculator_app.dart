@@ -24,7 +24,7 @@ class BmiCalculatorApp extends StatelessWidget {
             textScaler: const TextScaler.linear(1.0),
           ),
           child: MaterialApp(
-            title: 'BMI Calculator',
+            title: 'BodyLab',
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
               scaffoldBackgroundColor: ColorManager.backgroundColor,
