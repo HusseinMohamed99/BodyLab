@@ -12,10 +12,12 @@ class _SplashScreenState extends State<SplashScreen>
   late final AnimationController _controller;
   late final Animation<double> _fadeAnimation;
   late final Animation<double> _scaleAnimation;
+  late final Future<bool> _shouldShowOnboardingFuture;
 
   @override
   void initState() {
     super.initState();
+    _shouldShowOnboardingFuture = OnboardingPreferences.shouldShowOnboarding();
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -29,29 +31,37 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.addStatusListener((AnimationStatus status) {
       if (status == AnimationStatus.completed && mounted) {
-        Navigator.of(context).pushReplacement(
-          PageRouteBuilder<void>(
-            pageBuilder: (
-              BuildContext context,
-              Animation<double> animation,
-              Animation<double> secondaryAnimation,
-            ) =>
-                const BodyScreen(),
-            transitionsBuilder: (
-              BuildContext context,
-              Animation<double> animation,
-              Animation<double> secondaryAnimation,
-              Widget child,
-            ) {
-              return FadeTransition(opacity: animation, child: child);
-            },
-            transitionDuration: const Duration(milliseconds: 250),
-          ),
-        );
+        unawaited(_navigateNext());
       }
     });
 
     _controller.forward();
+  }
+
+  Future<void> _navigateNext() async {
+    final bool showOnboarding = await _shouldShowOnboardingFuture;
+    if (!mounted) {
+      return;
+    }
+    await Navigator.of(context).pushReplacement(
+      PageRouteBuilder<void>(
+        pageBuilder: (
+          BuildContext context,
+          Animation<double> animation,
+          Animation<double> secondaryAnimation,
+        ) =>
+            showOnboarding ? const OnboardingScreen() : const BodyScreen(),
+        transitionsBuilder: (
+          BuildContext context,
+          Animation<double> animation,
+          Animation<double> secondaryAnimation,
+          Widget child,
+        ) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+        transitionDuration: const Duration(milliseconds: 250),
+      ),
+    );
   }
 
   @override
