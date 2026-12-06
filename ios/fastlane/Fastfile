@@ -1,0 +1,38 @@
+default_platform(:ios)
+
+ROOT_DIR = File.expand_path("../..", __dir__)
+
+def sentry_define_flag
+  dsn = ENV["SENTRY_DSN"].to_s.strip
+  dsn.empty? ? "" : " --dart-define=SENTRY_DSN=#{dsn}"
+end
+
+platform :ios do
+  desc "Build release iOS app without codesign (CI verification) or signed IPA when IOS_EXPORT_OPTIONS_PLIST is set"
+  lane :build do
+    export_plist = ENV["IOS_EXPORT_OPTIONS_PLIST"].to_s.strip
+    if export_plist.empty?
+      sh("cd #{ROOT_DIR} && flutter pub get && flutter build ios --release --no-codesign#{sentry_define_flag}")
+    else
+      sh("cd #{ROOT_DIR} && flutter pub get && flutter build ipa --release --export-options-plist=#{export_plist}#{sentry_define_flag}")
+    end
+  end
+
+  desc "Build signed IPA and upload to Firebase App Distribution"
+  lane :beta do
+    export_plist = ENV.fetch("IOS_EXPORT_OPTIONS_PLIST")
+    sh("cd #{ROOT_DIR} && flutter pub get && flutter build ipa --release --export-options-plist=#{export_plist}#{sentry_define_flag}")
+
+    ipa_path = Dir[File.join(ROOT_DIR, "build/ios/ipa/*.ipa")].first
+    UI.user_error!("No IPA found in build/ios/ipa") unless ipa_path
+
+    firebase_app_distribution(
+      app: ENV.fetch("FIREBASE_APP_ID_IOS", "1:1012037122502:ios:ed57f43bf61a010cc9dac7"),
+      ipa_path: ipa_path,
+      service_credentials_file: ENV["GOOGLE_APPLICATION_CREDENTIALS"],
+      firebase_cli_token: ENV["FIREBASE_TOKEN"],
+      groups: ENV.fetch("FIREBASE_TESTER_GROUPS", "testers"),
+      release_notes: ENV.fetch("FIREBASE_RELEASE_NOTES", "BodyLab beta build")
+    )
+  end
+end

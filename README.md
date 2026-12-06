@@ -32,10 +32,59 @@ A dark "Neon Lab" theme: near-black background, chunky 24px cards, neon lime pri
 ## Stack
 
 - Flutter + Dart, with BLoC (`flutter_bloc`) for state management
-- Firebase (`firebase_core` only, Analytics off), initialized at startup
+- Firebase (`firebase_core` + `firebase_remote_config`, Analytics off), initialized at startup with offline fallback
+- `sentry_flutter` for crash reporting (disabled by default; enabled only when `--dart-define=SENTRY_DSN` is passed)
 - `flutter_screenutil` for responsive sizing (design size 375x812)
 - `shared_preferences` for persistent history and saved inputs (`package_info_plus` was removed in commit `0344548`)
 - `share_plus` for sharing a result as text
+
+## DevOps & CI/CD
+
+### Sentry (crash reporting)
+
+Sentry is **disabled by default** and is only initialized when `SENTRY_DSN` is provided at build/run time:
+
+```bash
+flutter run --dart-define=SENTRY_DSN=<your-sentry-dsn>
+```
+
+Never commit or hardcode a Sentry DSN in the repository.
+
+### Firebase Remote Config
+
+Initialized at startup in `lib/main.dart` inside a `try/catch` with safe local defaults (app starts and works normally offline):
+
+- `force_update_enabled`: `false`
+- `min_supported_version`: `"2.1.0"`
+- `latest_version`: `"2.1.0"`
+
+### Fastlane (`android/fastlane` & `ios/fastlane`)
+
+Both platforms define two free-tooling lanes:
+
+- `build` — builds the release artifact (`appbundle` on Android, `ios --no-codesign` or signed `ipa` when `IOS_EXPORT_OPTIONS_PLIST` is set)
+- `beta` — builds and uploads to Firebase App Distribution
+
+Required environment variables (never commit secrets, keystores, or service-account files):
+
+- **Firebase App Distribution:** `GOOGLE_APPLICATION_CREDENTIALS` (path to service-account JSON) or `FIREBASE_TOKEN`, plus optional `FIREBASE_APP_ID_ANDROID`, `FIREBASE_APP_ID_IOS`, `FIREBASE_TESTER_GROUPS`, `FIREBASE_RELEASE_NOTES`
+- **Optional Sentry:** `SENTRY_DSN`
+- **Android signing (`android/key.properties`):** generated locally or in CI from keystore secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`)
+- **iOS signing & App Store Connect:** `APPLE_ID`, `APPLE_TEAM_ID`, `ITC_TEAM_ID`, `IOS_EXPORT_OPTIONS_PLIST`
+
+### GitHub Actions (`ci-workflows/`)
+
+Workflow definitions live in `ci-workflows/` because the GitHub App cannot write directly to `.github/workflows/`:
+
+- `ci-workflows/ci.yml` — runs `flutter analyze` and `flutter test` on every push and pull request to `main`
+- `ci-workflows/release.yml` — runs `flutter analyze`, `flutter test`, and builds the Android release AAB on `v*` tags
+
+### Manual maintainer steps
+
+1. Copy `ci-workflows/ci.yml` and `ci-workflows/release.yml` into `.github/workflows/` via the GitHub web UI.
+2. Add GitHub repository secrets (`SENTRY_DSN`, `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, and Firebase/Apple credentials if automating distribution).
+3. Configure iOS code signing in Xcode and create the export options plist for Fastlane `ios beta`.
+4. Create the Sentry project and configure the Remote Config parameters (`force_update_enabled`, `min_supported_version`, `latest_version`) in the Firebase console.
 
 ## Getting Started
 

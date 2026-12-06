@@ -1,0 +1,31 @@
+default_platform(:android)
+
+ROOT_DIR = File.expand_path("../..", __dir__)
+
+def sentry_define_flag
+  dsn = ENV["SENTRY_DSN"].to_s.strip
+  dsn.empty? ? "" : " --dart-define=SENTRY_DSN=#{dsn}"
+end
+
+platform :android do
+  desc "Build release Android App Bundle (AAB)"
+  lane :build do
+    sh("cd #{ROOT_DIR} && flutter pub get && flutter build appbundle --release#{sentry_define_flag}")
+  end
+
+  desc "Build release APK and upload to Firebase App Distribution"
+  lane :beta do
+    sh("cd #{ROOT_DIR} && flutter pub get && flutter build apk --release#{sentry_define_flag}")
+
+    apk_path = File.join(ROOT_DIR, "build/app/outputs/flutter-apk/app-release.apk")
+    firebase_app_distribution(
+      app: ENV.fetch("FIREBASE_APP_ID_ANDROID", "1:1012037122502:android:ec91afba8a00d6ebc9dac7"),
+      android_artifact_type: "APK",
+      android_artifact_path: apk_path,
+      service_credentials_file: ENV["GOOGLE_APPLICATION_CREDENTIALS"],
+      firebase_cli_token: ENV["FIREBASE_TOKEN"],
+      groups: ENV.fetch("FIREBASE_TESTER_GROUPS", "testers"),
+      release_notes: ENV.fetch("FIREBASE_RELEASE_NOTES", "BodyLab beta build")
+    )
+  end
+end
