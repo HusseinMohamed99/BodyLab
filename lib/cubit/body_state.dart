@@ -131,6 +131,31 @@ class BodyResult {
   /// Current weight minus target weight (positive = to lose).
   final double? kgToGoal;
 
+  /// Daily calorie target for steady weight loss (floored at 1200 kcal).
+  int get loseCalories => (tdee - 500).clamp(1200, 100000);
+
+  /// Daily calorie target to maintain current weight.
+  int get maintainCalories => tdee;
+
+  /// Daily calorie target for steady weight gain.
+  int get gainCalories => tdee + 500;
+
+  /// Waist-to-height ratio category (< 0.5 healthy, <= 0.6 watch it,
+  /// > 0.6 high).
+  String? get whtrCategory {
+    final double? ratio = whtr;
+    if (ratio == null) {
+      return null;
+    }
+    if (ratio < 0.5) {
+      return 'healthy';
+    }
+    if (ratio <= 0.6) {
+      return 'watch it';
+    }
+    return 'high';
+  }
+
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'bmi': bmi,
