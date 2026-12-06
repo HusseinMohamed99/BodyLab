@@ -8,38 +8,49 @@ class TrendChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final List<BodyResult> chronological = history.reversed.toList();
     final List<double> values =
-        history.map((e) => e.bmi).toList().reversed.toList();
+        chronological.map((BodyResult e) => e.bmi).toList();
+    final String startDate = chronological.isEmpty
+        ? ''
+        : _formatShortDate(chronological.first.date);
+    final String endDate = chronological.isEmpty
+        ? ''
+        : _formatShortDate(chronological.last.date);
+
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(AppSpacing.lg.w),
       decoration: BoxDecoration(
         color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(24.r),
+        borderRadius: BorderRadius.circular(AppRadius.xl.r),
         border: Border.all(color: ColorManager.cardBorderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'BMI trend',
-            style: buildTextStyle(
-              fontSize: 16,
-              context: context,
-              fontWeight: FontWeight.w800,
-            ),
+        children: <Widget>[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(
+                'BMI trend',
+                style: AppTextStyles.title(context),
+              ),
+              Text(
+                '${values.length} checks',
+                style: AppTextStyles.caption(
+                  context,
+                  color: ColorManager.limeColor,
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: 2.h),
+          SizedBox(height: AppSpacing.xs.h),
           Text(
-            '${values.length} checks · healthy zone 18.5 – 24.9',
-            style: buildTextStyle(
-              fontSize: 12,
-              context: context,
-              color: ColorManager.mutedColor,
-              fontWeight: FontWeight.w500,
-            ),
+            'Healthy zone 18.5 – 24.9',
+            style: AppTextStyles.caption(context),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: AppSpacing.md.h),
           SizedBox(
             height: 140.h,
             width: double.infinity,
@@ -47,9 +58,31 @@ class TrendChart extends StatelessWidget {
               painter: _TrendChartPainter(values: values),
             ),
           ),
+          if (chronological.isNotEmpty) ...<Widget>[
+            SizedBox(height: AppSpacing.sm.h),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text(startDate, style: AppTextStyles.caption(context)),
+                Text(
+                  '$endDate · Latest',
+                  style: AppTextStyles.caption(
+                    context,
+                    color: ColorManager.limeColor,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
+  }
+
+  String _formatShortDate(DateTime date) {
+    final String day = date.day.toString().padLeft(2, '0');
+    final String month = date.month.toString().padLeft(2, '0');
+    return '$day/$month';
   }
 }
 
@@ -73,55 +106,92 @@ class _TrendChartPainter extends CustomPainter {
     final double bandBottom = _y(18.5, size.height);
     canvas.drawRect(
       Rect.fromLTRB(0, bandTop, size.width, bandBottom),
-      Paint()..color = ColorManager.greenColor.withValues(alpha: 0.12),
+      Paint()..color = ColorManager.successColor.withValues(alpha: 0.12),
     );
     final Paint linePaint = Paint()
-      ..color = ColorManager.greenColor.withValues(alpha: 0.4)
+      ..color = ColorManager.successColor.withValues(alpha: 0.4)
       ..strokeWidth = 1;
     canvas.drawLine(Offset(0, bandTop), Offset(size.width, bandTop), linePaint);
     canvas.drawLine(
-        Offset(0, bandBottom), Offset(size.width, bandBottom), linePaint);
+      Offset(0, bandBottom),
+      Offset(size.width, bandBottom),
+      linePaint,
+    );
 
     if (values.isEmpty) {
       return;
     }
+
+    const double padX = 8;
+    final double usableWidth = max(0, size.width - padX * 2);
     final double stepX =
-        values.length == 1 ? 0 : size.width / (values.length - 1);
+        values.length == 1 ? 0 : usableWidth / (values.length - 1);
     final List<Offset> points = <Offset>[];
     for (int i = 0; i < values.length; i++) {
       final double x = values.length == 1
           ? size.width / 2
-          : i * stepX;
+          : padX + i * stepX;
       points.add(Offset(x, _y(values[i], size.height)));
     }
+
     if (points.length > 1) {
-      final Path path = Path()..moveTo(points.first.dx, points.first.dy);
+      final Path linePath = Path()..moveTo(points.first.dx, points.first.dy);
       for (final Offset p in points.skip(1)) {
-        path.lineTo(p.dx, p.dy);
+        linePath.lineTo(p.dx, p.dy);
       }
+
+      final Path fillPath = Path.from(linePath)
+        ..lineTo(points.last.dx, size.height)
+        ..lineTo(points.first.dx, size.height)
+        ..close();
       canvas.drawPath(
-        path,
+        fillPath,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[
+              ColorManager.limeColor.withValues(alpha: 0.16),
+              ColorManager.limeColor.withValues(alpha: 0.0),
+            ],
+          ).createShader(Rect.fromLTWH(0, 0, size.width, size.height)),
+      );
+
+      canvas.drawPath(
+        linePath,
         Paint()
           ..color = ColorManager.limeColor
           ..strokeWidth = 2.5
           ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round,
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
       );
     }
-    for (final Offset p in points) {
+
+    for (int i = 0; i < points.length - 1; i++) {
       canvas.drawCircle(
-        p,
-        4,
-        Paint()..color = ColorManager.limeColor,
+        points[i],
+        3.5,
+        Paint()..color = ColorManager.limeColor.withValues(alpha: 0.75),
       );
     }
+
+    // Highlight the latest check with a glowing outer ring + dot.
+    final Offset latest = points.last;
     canvas.drawCircle(
-      points.last,
-      6,
-      Paint()
-        ..color = ColorManager.limeColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
+      latest,
+      9,
+      Paint()..color = ColorManager.limeColor.withValues(alpha: 0.22),
+    );
+    canvas.drawCircle(
+      latest,
+      5,
+      Paint()..color = ColorManager.limeColor,
+    );
+    canvas.drawCircle(
+      latest,
+      2,
+      Paint()..color = ColorManager.backgroundColor,
     );
   }
 
