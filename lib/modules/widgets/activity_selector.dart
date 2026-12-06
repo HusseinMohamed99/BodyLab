@@ -9,10 +9,10 @@ class ActivitySelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(18.w),
+      padding: EdgeInsets.all(AppSpacing.xl.w),
       decoration: BoxDecoration(
         color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(24.r),
+        borderRadius: BorderRadius.circular(AppRadius.xl.r),
         border: Border.all(color: ColorManager.cardBorderColor),
       ),
       child: Column(
@@ -20,29 +20,25 @@ class ActivitySelector extends StatelessWidget {
         children: [
           Text(
             'ACTIVITY LEVEL',
-            style: buildTextStyle(
-              fontSize: 14,
-              context: context,
-              color: ColorManager.mutedColor,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 2,
-            ),
+            style: AppTextStyles.overline(context),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: AppSpacing.md.h),
           Wrap(
-            spacing: 8.w,
-            runSpacing: 8.h,
+            spacing: AppSpacing.sm.w,
+            runSpacing: AppSpacing.sm.h,
             children: ActivityLevel.values.map((level) {
               final bool selected = cubit.state.activity == level;
               return ChoiceChip(
                 label: Text(level.label),
                 selected: selected,
-                onSelected: (_) => cubit.setActivity(level),
+                onSelected: (_) {
+                  unawaited(HapticFeedback.selectionClick());
+                  cubit.setActivity(level);
+                },
                 selectedColor: ColorManager.limeColor,
-                backgroundColor: ColorManager.backgroundColor,
-                labelStyle: buildTextStyle(
-                  fontSize: 13,
-                  context: context,
+                backgroundColor: ColorManager.surfaceSubtleColor,
+                labelStyle: AppTextStyles.body(
+                  context,
                   color: selected
                       ? ColorManager.blackColor
                       : ColorManager.whiteColor,
@@ -54,21 +50,16 @@ class ActivitySelector extends StatelessWidget {
                       : ColorManager.cardBorderColor,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20.r),
+                  borderRadius: BorderRadius.circular(AppRadius.lg.r),
                 ),
                 showCheckmark: false,
               );
             }).toList(),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: AppSpacing.sm.h),
           Text(
             cubit.state.activity.description,
-            style: buildTextStyle(
-              fontSize: 13,
-              context: context,
-              color: ColorManager.mutedColor,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTextStyles.caption(context),
           ),
         ],
       ),

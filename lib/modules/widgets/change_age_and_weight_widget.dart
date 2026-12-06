@@ -19,25 +19,19 @@ class ChangeAgeAndWeightWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(AppSpacing.lg.w),
       decoration: BoxDecoration(
         color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(24.r),
+        borderRadius: BorderRadius.circular(AppRadius.xl.r),
         border: Border.all(color: ColorManager.cardBorderColor),
       ),
       child: Column(
         children: [
           Text(
             title,
-            style: buildTextStyle(
-              fontSize: 14,
-              context: context,
-              color: ColorManager.mutedColor,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 2,
-            ),
+            style: AppTextStyles.overline(context),
           ),
-          SizedBox(height: 4.h),
+          SizedBox(height: AppSpacing.xs.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -48,22 +42,19 @@ class ChangeAgeAndWeightWidget extends StatelessWidget {
                 style: buildTextStyle(
                   fontSize: 40,
                   context: context,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: displayFontFamily,
+                  height: 1.1,
                 ),
               ),
-              SizedBox(width: 4.w),
+              SizedBox(width: AppSpacing.xs.w),
               Text(
                 unit,
-                style: buildTextStyle(
-                  fontSize: 13,
-                  context: context,
-                  color: ColorManager.mutedColor,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTextStyles.caption(context),
               ),
             ],
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: AppSpacing.sm.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
@@ -86,8 +77,11 @@ class _RoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(30.r),
+      onTap: () {
+        unawaited(HapticFeedback.selectionClick());
+        onTap();
+      },
+      borderRadius: BorderRadius.circular(AppRadius.pill.r),
       child: Container(
         width: 44.w,
         height: 44.w,

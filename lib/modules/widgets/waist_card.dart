@@ -10,13 +10,14 @@ class WaistCard extends StatelessWidget {
     final double waist = cubit.state.waist;
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(18.w),
+      padding: EdgeInsets.all(AppSpacing.xl.w),
       decoration: BoxDecoration(
         color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(24.r),
+        borderRadius: BorderRadius.circular(AppRadius.xl.r),
         border: Border.all(color: ColorManager.cardBorderColor),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -25,29 +26,21 @@ class WaistCard extends StatelessWidget {
                 child: Text(
                   'WAIST (OPTIONAL)',
                   overflow: TextOverflow.ellipsis,
-                  style: buildTextStyle(
-                    fontSize: 14,
-                    context: context,
-                    color: ColorManager.mutedColor,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2,
-                  ),
+                  style: AppTextStyles.overline(context),
                 ),
               ),
               Text(
                 waist == 0 ? 'Not set' : '${waist.round()} cm',
-                style: buildTextStyle(
-                  fontSize: 16,
-                  context: context,
+                style: AppTextStyles.title(
+                  context,
                   color: waist == 0
                       ? ColorManager.mutedColor
                       : ColorManager.limeColor,
-                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 4.h),
+          SizedBox(height: AppSpacing.xs.h),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
               activeTrackColor: ColorManager.limeColor,
@@ -66,12 +59,7 @@ class WaistCard extends StatelessWidget {
           ),
           Text(
             'Used for your waist-to-height ratio. Slide to 0 to skip it.',
-            style: buildTextStyle(
-              fontSize: 12,
-              context: context,
-              color: ColorManager.mutedColor,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTextStyles.caption(context),
           ),
         ],
       ),

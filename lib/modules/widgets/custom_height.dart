@@ -10,10 +10,10 @@ class CustomHeightWidget extends StatelessWidget {
     final double height = cubit.state.height;
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(18.w),
+      padding: EdgeInsets.all(AppSpacing.xl.w),
       decoration: BoxDecoration(
         color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(24.r),
+        borderRadius: BorderRadius.circular(AppRadius.xl.r),
         border: Border.all(color: ColorManager.cardBorderColor),
       ),
       child: Column(
@@ -23,36 +23,28 @@ class CustomHeightWidget extends StatelessWidget {
             children: [
               Text(
                 'HEIGHT',
-                style: buildTextStyle(
-                  fontSize: 14,
-                  context: context,
-                  color: ColorManager.mutedColor,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
+                style: AppTextStyles.overline(context),
               ),
               Container(
                 padding: EdgeInsets.symmetric(
-                  horizontal: 10.w,
-                  vertical: 4.h,
+                  horizontal: AppSpacing.md.w,
+                  vertical: AppSpacing.xs.h,
                 ),
                 decoration: BoxDecoration(
                   color: ColorManager.cyanColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(20.r),
+                  borderRadius: BorderRadius.circular(AppRadius.lg.r),
                 ),
                 child: Text(
                   'cm',
-                  style: buildTextStyle(
-                    fontSize: 12,
-                    context: context,
+                  style: AppTextStyles.caption(
+                    context,
                     color: ColorManager.cyanColor,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  ).copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
             ],
           ),
-          SizedBox(height: 4.h),
+          SizedBox(height: AppSpacing.xs.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -60,18 +52,13 @@ class CustomHeightWidget extends StatelessWidget {
             children: [
               Text(
                 height.round().toString(),
-                style: buildTextStyle(
-                  fontSize: 52,
-                  context: context,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: AppTextStyles.displayLarge(context),
               ),
-              SizedBox(width: 6.w),
+              SizedBox(width: AppSpacing.xs.w),
               Text(
                 'cm',
-                style: buildTextStyle(
-                  fontSize: 16,
-                  context: context,
+                style: AppTextStyles.body(
+                  context,
                   color: ColorManager.mutedColor,
                   fontWeight: FontWeight.w600,
                 ),
@@ -98,24 +85,8 @@ class CustomHeightWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '120',
-                style: buildTextStyle(
-                  fontSize: 12,
-                  context: context,
-                  color: ColorManager.mutedColor,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              Text(
-                '220',
-                style: buildTextStyle(
-                  fontSize: 12,
-                  context: context,
-                  color: ColorManager.mutedColor,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              Text('120', style: AppTextStyles.caption(context)),
+              Text('220', style: AppTextStyles.caption(context)),
             ],
           ),
         ],

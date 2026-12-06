@@ -18,7 +18,7 @@ class CustomAgeAndWeightWidget extends StatelessWidget {
             onDecrement: cubit.decrementAge,
           ),
         ),
-        SizedBox(width: 12.w),
+        SizedBox(width: AppSpacing.md.w),
         Expanded(
           child: ChangeAgeAndWeightWidget(
             title: 'WEIGHT',
