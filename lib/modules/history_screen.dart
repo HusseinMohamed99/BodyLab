@@ -3,10 +3,69 @@ part of './../core/helpers/export_manager/export_manager.dart';
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
 
+  Future<void> _confirmClearHistory(BuildContext context) async {
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        backgroundColor: ColorManager.dialogSurfaceColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl.r),
+          side: const BorderSide(color: ColorManager.cardBorderColor),
+        ),
+        title: Text(
+          'Clear history?',
+          style: AppTextStyles.title(dialogContext),
+        ),
+        content: Text(
+          'This deletes all saved checks. You cannot undo it.',
+          style: AppTextStyles.body(
+            dialogContext,
+            color: ColorManager.mutedColor,
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(
+              'Cancel',
+              style: AppTextStyles.body(
+                dialogContext,
+                color: ColorManager.mutedColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(
+              'Clear',
+              style: AppTextStyles.body(
+                dialogContext,
+                color: ColorManager.errorColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !context.mounted) {
+      return;
+    }
+    await BodyCubit.get(context).clearHistory();
+  }
+
+  void _jumpToCheckTab(BuildContext context) {
+    HomeShell.selectTab(0);
+    if (Navigator.canPop(context)) {
+      Navigator.of(context).popUntil((Route<dynamic> route) => route.isFirst);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<BodyCubit, BodyState>(
-      builder: (context, state) {
+      builder: (BuildContext context, BodyState state) {
         final List<BodyResult> history = state.history;
         return Scaffold(
           appBar: AppBar(
@@ -15,207 +74,47 @@ class HistoryScreen extends StatelessWidget {
                 ? IconButton(
                     icon: const Icon(
                       Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white,
+                      color: ColorManager.whiteColor,
                     ),
                     onPressed: () => Navigator.pop(context),
                   )
                 : null,
             title: Text(
               'My History',
-              style: buildTextStyle(fontSize: 20, context: context),
+              style: AppTextStyles.title(context),
             ),
-            actions: [
+            actions: <Widget>[
               if (history.isNotEmpty)
                 IconButton(
-                  onPressed: () async {
-                    final bool? confirm = await showDialog<bool>(
-                      context: context,
-                      builder: (dialogContext) => AlertDialog(
-                        backgroundColor: ColorManager.cardColor,
-                        title: Text(
-                          'Clear history?',
-                          style: buildTextStyle(
-                            fontSize: 18,
-                            context: dialogContext,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        content: Text(
-                          'This deletes all saved checks. You cannot undo it.',
-                          style: buildTextStyle(
-                            fontSize: 14,
-                            context: dialogContext,
-                            color: ColorManager.mutedColor,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () =>
-                                Navigator.pop(dialogContext, false),
-                            child: Text(
-                              'Cancel',
-                              style: buildTextStyle(
-                                fontSize: 14,
-                                context: dialogContext,
-                                color: ColorManager.mutedColor,
-                              ),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () =>
-                                Navigator.pop(dialogContext, true),
-                            child: Text(
-                              'Clear',
-                              style: buildTextStyle(
-                                fontSize: 14,
-                                context: dialogContext,
-                                color: ColorManager.redColor,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirm != true) {
-                      return;
-                    }
-                    if (!context.mounted) {
-                      return;
-                    }
-                    await BodyCubit.get(context).clearHistory();
-                  },
+                  onPressed: () => _confirmClearHistory(context),
                   icon: const Icon(
                     Icons.delete_outline_rounded,
-                    color: Colors.white,
+                    color: ColorManager.whiteColor,
                   ),
                 ),
             ],
           ),
           body: history.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.history_rounded,
-                        size: 64.sp,
-                        color: ColorManager.mutedColor,
-                      ),
-                      SizedBox(height: 12.h),
-                      Text(
-                        'No checks yet',
-                        style: buildTextStyle(
-                          fontSize: 18,
-                          context: context,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      SizedBox(height: 6.h),
-                      Text(
-                        'Calculate your body once and it will show up here.',
-                        textAlign: TextAlign.center,
-                        style: buildTextStyle(
-                          fontSize: 14,
-                          context: context,
-                          color: ColorManager.mutedColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
+              ? _HistoryEmptyState(
+                  onStartCheck: () => _jumpToCheckTab(context),
                 )
-              : Column(
-                  children: [
-                    if (history.length >= 2)
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
-                        child: TrendChart(history: history),
-                      ),
-                    Expanded(
-                      child: ListView.separated(
-                        padding: EdgeInsets.all(16.w),
-                  itemCount: history.length,
-                  separatorBuilder: (_, _) => SizedBox(height: 10.h),
-                  itemBuilder: (context, index) {
-                    final BodyResult item = history[index];
-                    return Container(
-                      padding: EdgeInsets.all(16.w),
-                      decoration: BoxDecoration(
-                        color: ColorManager.cardColor,
-                        borderRadius: BorderRadius.circular(20.r),
-                        border: Border.all(
-                          color: ColorManager.cardBorderColor,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 56.w,
-                            height: 56.w,
-                            decoration: BoxDecoration(
-                              color: item.categoryColor.withValues(
-                                alpha: 0.15,
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: Text(
-                                item.bmi.toStringAsFixed(1),
-                                style: buildTextStyle(
-                                  fontSize: 16,
-                                  context: context,
-                                  color: item.categoryColor,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.category,
-                                  style: buildTextStyle(
-                                    fontSize: 16,
-                                    context: context,
-                                    color: item.categoryColor,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                SizedBox(height: 2.h),
-                                Text(
-                                  '${item.tdee} kcal / day  ·  '
-                                  '${item.healthScore}/100 score',
-                                  style: buildTextStyle(
-                                    fontSize: 13,
-                                    context: context,
-                                    color: ColorManager.mutedColor,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            _formatTime(item.date),
-                            style: buildTextStyle(
-                              fontSize: 12,
-                              context: context,
-                              color: ColorManager.mutedColor,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
+              : ListView.separated(
+                  padding: EdgeInsets.all(AppSpacing.lg.w),
+                  itemCount: history.length + (history.length >= 2 ? 1 : 0),
+                  separatorBuilder: (_, _) =>
+                      SizedBox(height: AppSpacing.md.h),
+                  itemBuilder: (BuildContext context, int index) {
+                    if (history.length >= 2 && index == 0) {
+                      return TrendChart(history: history);
+                    }
+                    final int itemIndex =
+                        history.length >= 2 ? index - 1 : index;
+                    final BodyResult item = history[itemIndex];
+                    return _HistoryCheckTile(
+                      item: item,
+                      formattedTime: _formatTime(item.date),
                     );
                   },
-                      ),
-                    ),
-                  ],
                 ),
         );
       },
@@ -228,5 +127,162 @@ class HistoryScreen extends StatelessWidget {
     final String hour = date.hour.toString().padLeft(2, '0');
     final String minute = date.minute.toString().padLeft(2, '0');
     return '$day/$month $hour:$minute';
+  }
+}
+
+class _HistoryEmptyState extends StatelessWidget {
+  const _HistoryEmptyState({required this.onStartCheck});
+
+  final VoidCallback onStartCheck;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Padding(
+              padding: EdgeInsets.all(AppSpacing.xxl.w),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Container(
+                      width: 72.r,
+                      height: 72.r,
+                      decoration: BoxDecoration(
+                        color: ColorManager.cardColor,
+                        borderRadius: BorderRadius.circular(AppRadius.xl.r),
+                        border: Border.all(
+                          color: ColorManager.cardBorderColor,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.history_rounded,
+                        size: 36.r,
+                        color: ColorManager.limeColor,
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.lg.h),
+                    Text(
+                      'No checks yet',
+                      style: AppTextStyles.headline(context),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: AppSpacing.sm.h),
+                    Text(
+                      'Calculate your body once and your check-ins will '
+                      'show up here.',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.body(
+                        context,
+                        color: ColorManager.mutedColor,
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.xl.h),
+                    ElevatedButton.icon(
+                      onPressed: onStartCheck,
+                      icon: const Icon(Icons.monitor_heart_rounded),
+                      label: Text(
+                        'Go to Check',
+                        style: AppTextStyles.title(
+                          context,
+                          color: ColorManager.blackColor,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: ColorManager.limeColor,
+                        foregroundColor: ColorManager.blackColor,
+                        elevation: 0,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xxl.w,
+                          vertical: AppSpacing.md.h + 2,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.md.r),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HistoryCheckTile extends StatelessWidget {
+  const _HistoryCheckTile({
+    required this.item,
+    required this.formattedTime,
+  });
+
+  final BodyResult item;
+  final String formattedTime;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(AppSpacing.lg.w),
+      decoration: BoxDecoration(
+        color: ColorManager.cardColor,
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        border: Border.all(color: ColorManager.cardBorderColor),
+      ),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 56.r,
+            height: 56.r,
+            decoration: BoxDecoration(
+              color: item.categoryColor.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: item.categoryColor.withValues(alpha: 0.45),
+              ),
+            ),
+            child: Center(
+              child: Text(
+                item.bmi.toStringAsFixed(1),
+                style: AppTextStyles.title(
+                  context,
+                  color: item.categoryColor,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: AppSpacing.md.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  item.category,
+                  style: AppTextStyles.title(
+                    context,
+                    color: item.categoryColor,
+                  ),
+                ),
+                SizedBox(height: AppSpacing.xs.h),
+                Text(
+                  '${item.tdee} kcal / day  ·  '
+                  '${item.healthScore}/100 score',
+                  style: AppTextStyles.caption(context),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: AppSpacing.sm.w),
+          Text(
+            formattedTime,
+            style: AppTextStyles.caption(context),
+          ),
+        ],
+      ),
+    );
   }
 }
