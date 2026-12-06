@@ -24,7 +24,7 @@ class BodyGauge extends StatelessWidget {
         border: Border.all(color: ColorManager.cardBorderColor),
       ),
       child: SizedBox(
-        height: 230.h,
+        height: 248.h,
         width: double.infinity,
         child: Stack(
           alignment: Alignment.center,
@@ -38,7 +38,7 @@ class BodyGauge extends StatelessWidget {
               curve: Curves.easeOutCubic,
               builder: (BuildContext context, double value, Widget? _) {
                 return CustomPaint(
-                  size: Size(double.infinity, 230.h),
+                  size: Size(double.infinity, 248.h),
                   painter: _GaugePainter(
                     value: value,
                     categoryColor: categoryColor,
@@ -47,7 +47,7 @@ class BodyGauge extends StatelessWidget {
               },
             ),
             Align(
-              alignment: const Alignment(0, 0.34),
+              alignment: Alignment.bottomCenter,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
@@ -86,8 +86,8 @@ class _GaugePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Offset center = Offset(size.width / 2, size.height * 0.62);
-    final double radius = min(size.width * 0.36, size.height * 0.56);
+    final Offset center = Offset(size.width / 2, size.height * 0.48);
+    final double radius = min(size.width * 0.35, size.height * 0.43);
     const double startAngle = 150 * pi / 180;
     const double sweepAngle = 240 * pi / 180;
 
