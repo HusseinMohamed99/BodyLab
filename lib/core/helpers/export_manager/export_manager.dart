@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -13,6 +14,7 @@ part './../../../cubit/body_cubit.dart';
 part './../../../modules/body_result_screen.dart';
 part './../../../modules/body_screen.dart';
 part './../../../modules/history_screen.dart';
+part './../../../modules/onboarding_screen.dart';
 part './../../../modules/splash_screen.dart';
 part './../../../modules/widgets/activity_selector.dart';
 part './../../../modules/widgets/body_gauge.dart';
