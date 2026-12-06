@@ -32,10 +32,9 @@ A dark "Neon Lab" theme: near-black background, chunky 24px cards, neon lime pri
 ## Stack
 
 - Flutter + Dart, with BLoC (`flutter_bloc`) for state management
-- Firebase (`firebase_core`), initialized at startup
+- Firebase (`firebase_core` only, Analytics off), initialized at startup
 - `flutter_screenutil` for responsive sizing (design size 375x812)
-- `package_info_plus` for the in-app version display
-- `shared_preferences` for persistent history and saved inputs
+- `shared_preferences` for persistent history and saved inputs (`package_info_plus` was removed in commit `0344548`)
 - `share_plus` for sharing a result as text
 
 ## Getting Started

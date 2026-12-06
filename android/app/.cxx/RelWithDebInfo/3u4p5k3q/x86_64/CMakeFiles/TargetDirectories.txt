@@ -1,2 +1,0 @@
-C:/Users/pc/Projects/BMI-Calculator/android/app/.cxx/RelWithDebInfo/3u4p5k3q/x86_64/CMakeFiles/edit_cache.dir
-C:/Users/pc/Projects/BMI-Calculator/android/app/.cxx/RelWithDebInfo/3u4p5k3q/x86_64/CMakeFiles/rebuild_cache.dir
