@@ -28,7 +28,7 @@ class BodyLabApp extends StatelessWidget {
                 titleTextStyle: buildTextStyle(
                   context: context,
                   fontSize: 25,
-                  letterSpacing: 6,
+                  letterSpacing: 3,
                 ),
                 systemOverlayStyle: const SystemUiOverlayStyle(
                   systemNavigationBarColor: ColorManager.backgroundColor,
