@@ -8,23 +8,19 @@ class ResultSectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      children: [
+      children: <Widget>[
         Container(
           width: 4.w,
-          height: 20.h,
+          height: 18.h,
           decoration: BoxDecoration(
             color: ColorManager.limeColor,
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(AppRadius.sm.r),
           ),
         ),
-        SizedBox(width: 8.w),
+        SizedBox(width: AppSpacing.sm.w),
         Text(
           title,
-          style: buildTextStyle(
-            fontSize: 18,
-            context: context,
-            fontWeight: FontWeight.w800,
-          ),
+          style: AppTextStyles.title(context),
         ),
       ],
     );
@@ -51,43 +47,37 @@ class StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: EdgeInsets.all(16.w),
+        padding: EdgeInsets.all(AppSpacing.lg.w),
         decoration: BoxDecoration(
           color: ColorManager.cardColor,
-          borderRadius: BorderRadius.circular(20.r),
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
           border: Border.all(color: ColorManager.cardBorderColor),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color, size: 26.sp),
-            SizedBox(height: 10.h),
+          children: <Widget>[
+            Container(
+              width: 36.r,
+              height: 36.r,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(AppRadius.sm.r),
+              ),
+              child: Icon(icon, color: color, size: 20.r),
+            ),
+            SizedBox(height: AppSpacing.md.h),
             Text(
               label,
-              style: buildTextStyle(
-                fontSize: 13,
-                context: context,
-                color: ColorManager.mutedColor,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTextStyles.caption(context),
             ),
-            SizedBox(height: 2.h),
+            SizedBox(height: AppSpacing.xs.h),
             Text(
               value,
-              style: buildTextStyle(
-                fontSize: 20,
-                context: context,
-                fontWeight: FontWeight.w800,
-              ),
+              style: AppTextStyles.title(context),
             ),
             Text(
               unit,
-              style: buildTextStyle(
-                fontSize: 12,
-                context: context,
-                color: ColorManager.mutedColor,
-                fontWeight: FontWeight.w500,
-              ),
+              style: AppTextStyles.caption(context),
             ),
           ],
         ),
