@@ -12,7 +12,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   testWidgets('BodyLabApp shows the input screen',
       (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'bodylab_onboarding_seen_v1': true,
+    });
     await tester.pumpWidget(const BodyLabApp());
     await tester.pumpAndSettle();
 
@@ -23,7 +25,9 @@ void main() {
 
   testWidgets('Tapping calculate opens the result screen',
       (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'bodylab_onboarding_seen_v1': true,
+    });
     await tester.pumpWidget(const BodyLabApp());
     await tester.pumpAndSettle();
 
