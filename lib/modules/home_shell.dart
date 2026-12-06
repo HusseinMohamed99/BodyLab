@@ -3,6 +3,12 @@ part of './../core/helpers/export_manager/export_manager.dart';
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key, this.initialIndex = 0});
 
+  static final ValueNotifier<int> tabNotifier = ValueNotifier<int>(0);
+
+  static void selectTab(int index) {
+    tabNotifier.value = index.clamp(0, 1);
+  }
+
   final int initialIndex;
 
   @override
@@ -24,65 +30,61 @@ class _HomeShellView extends StatefulWidget {
 }
 
 class _HomeShellViewState extends State<_HomeShellView> {
-  late int _currentIndex;
-
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex.clamp(0, 1);
+    HomeShell.selectTab(widget.initialIndex);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: const <Widget>[
-          BodyScreen(),
-          HistoryScreen(),
-        ],
-      ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: ColorManager.surfaceSubtleColor,
-          border: Border(
-            top: BorderSide(color: ColorManager.cardBorderColor),
+    return ValueListenableBuilder<int>(
+      valueListenable: HomeShell.tabNotifier,
+      builder: (BuildContext context, int currentIndex, Widget? child) {
+        return Scaffold(
+          body: IndexedStack(
+            index: currentIndex,
+            children: const <Widget>[
+              BodyScreen(),
+              HistoryScreen(),
+            ],
           ),
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (int index) {
-            if (index == _currentIndex) {
-              return;
-            }
-            setState(() {
-              _currentIndex = index;
-            });
-          },
-          backgroundColor: ColorManager.surfaceSubtleColor,
-          selectedItemColor: ColorManager.limeColor,
-          unselectedItemColor: ColorManager.mutedColor,
-          selectedLabelStyle: AppTextStyles.caption(
-            context,
-            color: ColorManager.limeColor,
-          ).copyWith(fontWeight: FontWeight.w700),
-          unselectedLabelStyle: AppTextStyles.caption(context),
-          type: BottomNavigationBarType.fixed,
-          elevation: 0,
-          items: const <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Icon(Icons.monitor_heart_outlined),
-              activeIcon: Icon(Icons.monitor_heart_rounded),
-              label: 'Check',
+          bottomNavigationBar: Container(
+            decoration: const BoxDecoration(
+              color: ColorManager.surfaceSubtleColor,
+              border: Border(
+                top: BorderSide(color: ColorManager.cardBorderColor),
+              ),
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.history_rounded),
-              activeIcon: Icon(Icons.history_rounded),
-              label: 'History',
+            child: BottomNavigationBar(
+              currentIndex: currentIndex,
+              onTap: HomeShell.selectTab,
+              backgroundColor: ColorManager.surfaceSubtleColor,
+              selectedItemColor: ColorManager.limeColor,
+              unselectedItemColor: ColorManager.mutedColor,
+              selectedLabelStyle: AppTextStyles.caption(
+                context,
+                color: ColorManager.limeColor,
+              ).copyWith(fontWeight: FontWeight.w700),
+              unselectedLabelStyle: AppTextStyles.caption(context),
+              type: BottomNavigationBarType.fixed,
+              elevation: 0,
+              items: const <BottomNavigationBarItem>[
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.monitor_heart_outlined),
+                  activeIcon: Icon(Icons.monitor_heart_rounded),
+                  label: 'Check',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.history_rounded),
+                  activeIcon: Icon(Icons.history_rounded),
+                  label: 'History',
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

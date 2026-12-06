@@ -12,53 +12,61 @@ class BodyGauge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 250.h,
+    return Container(
       width: double.infinity,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 10, end: bmi.clamp(10, 40).toDouble()),
-            duration: const Duration(milliseconds: 900),
-            curve: Curves.easeOutCubic,
-            builder: (context, value, _) {
-              return CustomPaint(
-                size: Size(double.infinity, 250.h),
-                painter: _GaugePainter(
-                  value: value,
-                  categoryColor: categoryColor,
-                ),
-              );
-            },
-          ),
-          Align(
-            alignment: const Alignment(0, 0.24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  bmi.toStringAsFixed(1),
-                  style: buildTextStyle(
-                    fontSize: 52,
-                    context: context,
-                    fontWeight: FontWeight.w800,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg.w,
+        vertical: AppSpacing.md.h,
+      ),
+      decoration: BoxDecoration(
+        color: ColorManager.cardColor,
+        borderRadius: BorderRadius.circular(AppRadius.xl.r),
+        border: Border.all(color: ColorManager.cardBorderColor),
+      ),
+      child: SizedBox(
+        height: 230.h,
+        width: double.infinity,
+        child: Stack(
+          alignment: Alignment.center,
+          children: <Widget>[
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(
+                begin: 10,
+                end: bmi.clamp(10, 40).toDouble(),
+              ),
+              duration: const Duration(milliseconds: 900),
+              curve: Curves.easeOutCubic,
+              builder: (BuildContext context, double value, Widget? _) {
+                return CustomPaint(
+                  size: Size(double.infinity, 230.h),
+                  painter: _GaugePainter(
+                    value: value,
+                    categoryColor: categoryColor,
                   ),
-                ),
-                Text(
-                  'BMI',
-                  style: buildTextStyle(
-                    fontSize: 14,
-                    context: context,
-                    color: ColorManager.mutedColor,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 4,
-                  ),
-                ),
-              ],
+                );
+              },
             ),
-          ),
-        ],
+            Align(
+              alignment: const Alignment(0, 0.34),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    bmi.toStringAsFixed(1),
+                    style: AppTextStyles.displayLarge(context),
+                  ),
+                  SizedBox(height: AppSpacing.xs.h),
+                  Text(
+                    'BMI',
+                    style: AppTextStyles.overline(context).copyWith(
+                      letterSpacing: 4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -79,14 +87,14 @@ class _GaugePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final Offset center = Offset(size.width / 2, size.height * 0.62);
-    final double radius = size.width * 0.35;
+    final double radius = min(size.width * 0.36, size.height * 0.56);
     const double startAngle = 150 * pi / 180;
     const double sweepAngle = 240 * pi / 180;
 
     final Paint trackPaint = Paint()
-      ..color = ColorManager.cardBorderColor
+      ..color = ColorManager.surfaceSubtleColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 20
+      ..strokeWidth = 18
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
@@ -97,18 +105,18 @@ class _GaugePainter extends CustomPainter {
     );
 
     final List<(double, double, Color)> ranges = <(double, double, Color)>[
-      (10, 18.5, ColorManager.cyanColor),
-      (18.5, 25, ColorManager.greenColor),
-      (25, 30, ColorManager.orangeColor),
-      (30, 40, ColorManager.redColor),
+      (10, 18.5, ColorManager.infoColor),
+      (18.5, 25, ColorManager.successColor),
+      (25, 30, ColorManager.warningColor),
+      (30, 40, ColorManager.errorColor),
     ];
     for (final (double, double, Color) range in ranges) {
       final double from = range.$1;
       final double to = range.$2;
       final Paint rangePaint = Paint()
-        ..color = range.$3
+        ..color = range.$3.withValues(alpha: 0.9)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 20
+        ..strokeWidth = 14
         ..strokeCap = StrokeCap.butt;
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
@@ -124,6 +132,13 @@ class _GaugePainter extends CustomPainter {
       center.dx + radius * 0.72 * cos(needleAngle),
       center.dy + radius * 0.72 * sin(needleAngle),
     );
+    final Paint glowPaint = Paint()
+      ..color = categoryColor.withValues(alpha: 0.25)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 10
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(center, needleEnd, glowPaint);
+
     final Paint needlePaint = Paint()
       ..color = categoryColor
       ..style = PaintingStyle.stroke
@@ -131,7 +146,11 @@ class _GaugePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(center, needleEnd, needlePaint);
     canvas.drawCircle(center, 9, Paint()..color = categoryColor);
-    canvas.drawCircle(center, 4, Paint()..color = ColorManager.blackColor);
+    canvas.drawCircle(
+      center,
+      4,
+      Paint()..color = ColorManager.backgroundColor,
+    );
   }
 
   @override
@@ -146,42 +165,42 @@ class HealthScoreRing extends StatelessWidget {
 
   Color get _color {
     if (score >= 80) {
-      return ColorManager.greenColor;
+      return ColorManager.successColor;
     }
     if (score >= 60) {
       return ColorManager.limeColor;
     }
     if (score >= 40) {
-      return ColorManager.orangeColor;
+      return ColorManager.warningColor;
     }
-    return ColorManager.redColor;
+    return ColorManager.errorColor;
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(18.w),
+      padding: EdgeInsets.all(AppSpacing.xl.w),
       decoration: BoxDecoration(
         color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(24.r),
+        borderRadius: BorderRadius.circular(AppRadius.xl.r),
         border: Border.all(color: ColorManager.cardBorderColor),
       ),
       child: Row(
-        children: [
+        children: <Widget>[
           SizedBox(
-            width: 110.w,
-            height: 110.w,
+            width: 104.r,
+            height: 104.r,
             child: Stack(
               alignment: Alignment.center,
-              children: [
+              children: <Widget>[
                 TweenAnimationBuilder<double>(
                   tween: Tween<double>(begin: 0, end: score / 100),
                   duration: const Duration(milliseconds: 900),
                   curve: Curves.easeOutCubic,
-                  builder: (context, progress, _) {
+                  builder: (BuildContext context, double progress, Widget? _) {
                     return CustomPaint(
-                      size: Size(110.w, 110.w),
+                      size: Size(104.r, 104.r),
                       painter: _RingPainter(
                         progress: progress,
                         color: _color,
@@ -192,37 +211,34 @@ class HealthScoreRing extends StatelessWidget {
                 Text(
                   '$score',
                   style: buildTextStyle(
-                    fontSize: 34,
+                    fontSize: 32,
                     context: context,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: displayFontFamily,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(width: 16.w),
+          SizedBox(width: AppSpacing.lg.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
+                Text(
+                  'HEALTH SCORE',
+                  style: AppTextStyles.overline(context),
+                ),
+                SizedBox(height: AppSpacing.xs.h),
                 Text(
                   'Health score',
-                  style: buildTextStyle(
-                    fontSize: 20,
-                    context: context,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: AppTextStyles.title(context),
                 ),
-                SizedBox(height: 4.h),
+                SizedBox(height: AppSpacing.xs.h),
                 Text(
                   'An indicative score from your BMI — '
                   '100 means right in the healthy zone.',
-                  style: buildTextStyle(
-                    fontSize: 13,
-                    context: context,
-                    color: ColorManager.mutedColor,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTextStyles.caption(context),
                 ),
               ],
             ),
