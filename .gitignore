@@ -51,3 +51,10 @@ app.*.map.json
 
 .codegpt
 *.env
+
+# Fastlane build/report outputs
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/test_output/
+**/*.ipa
+**/*.dSYM.zip
