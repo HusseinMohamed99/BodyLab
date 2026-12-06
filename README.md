@@ -78,7 +78,7 @@ Environment variables used (never commit keystores, plists, or service-account J
 
 ### Remaining maintainer release steps
 
-1. Generate the Android upload keystore locally with `keytool` and add the four GitHub secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
+1. The Android upload keystore is created locally (`android/app/upload-keystore.jks`, gitignored); add the four GitHub secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) via **Settings → Secrets and variables → Actions** in the GitHub web UI.
 2. Configure iOS code signing in Xcode and provide `IOS_EXPORT_OPTIONS_PLIST` for signed IPA builds.
 
 ## Getting Started
