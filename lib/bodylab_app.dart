@@ -35,7 +35,7 @@ class BodyLabApp extends StatelessWidget {
                 ),
               ),
             ),
-            home: const BodyScreen(),
+            home: const SplashScreen(),
           ),
         );
       },
