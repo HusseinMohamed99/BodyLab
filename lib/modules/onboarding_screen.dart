@@ -158,19 +158,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   if (!isLastPage)
-                    TextButton(
-                      onPressed: _completeOnboarding,
-                      child: Text(
-                        'Skip',
-                        style: AppTextStyles.body(
-                          context,
-                          color: ColorManager.mutedColor,
-                          fontWeight: FontWeight.w600,
+                    Semantics(
+                      button: true,
+                      label: 'Skip onboarding',
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: _completeOnboarding,
+                        child: Text(
+                          'Skip',
+                          style: AppTextStyles.body(
+                            context,
+                            color: ColorManager.mutedColor,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     )
                   else
-                    SizedBox(height: 48.h),
+                    const SizedBox(height: 48),
                 ],
               ),
               Expanded(
@@ -206,24 +213,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 }),
               ),
               SizedBox(height: AppSpacing.xxl.h),
-              SizedBox(
-                width: double.infinity,
-                height: 56.h,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: ColorManager.limeColor,
-                    foregroundColor: ColorManager.blackColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.lg.r),
-                    ),
-                    elevation: 0,
-                  ),
-                  onPressed: isLastPage ? _completeOnboarding : _nextPage,
-                  child: Text(
-                    isLastPage ? 'Get started' : 'Next',
-                    style: AppTextStyles.title(
-                      context,
-                      color: ColorManager.blackColor,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 56.h,
+                  child: Semantics(
+                    button: true,
+                    label: isLastPage ? 'Get started' : 'Next page',
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 48),
+                        backgroundColor: ColorManager.limeColor,
+                        foregroundColor: ColorManager.blackColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+                        ),
+                        elevation: 0,
+                      ),
+                      onPressed: isLastPage ? _completeOnboarding : _nextPage,
+                      child: Text(
+                        isLastPage ? 'Get started' : 'Next',
+                        style: AppTextStyles.title(
+                          context,
+                          color: ColorManager.blackColor,
+                        ),
+                      ),
                     ),
                   ),
                 ),

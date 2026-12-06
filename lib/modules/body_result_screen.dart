@@ -38,6 +38,7 @@ class BodyResultScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             leading: IconButton(
+              tooltip: 'Back',
               icon: const Icon(
                 Icons.arrow_back_ios_new_rounded,
                 color: ColorManager.whiteColor,
@@ -197,36 +198,43 @@ class BodyResultScreen extends StatelessWidget {
                 SizedBox(height: AppSpacing.lg.h),
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      // iPad needs an anchor rect or Share crashes with a
-                      // UIPopoverPresentationController exception.
-                      final RenderBox? box =
-                          context.findRenderObject() as RenderBox?;
-                      Share.share(
-                        _shareText(result),
-                        sharePositionOrigin: box == null
-                            ? Rect.zero
-                            : box.localToGlobal(Offset.zero) & box.size,
-                      );
-                    },
-                    icon: const Icon(
-                      Icons.share_rounded,
-                      color: ColorManager.limeColor,
-                    ),
-                    label: Text(
-                      'Share my result',
-                      style: AppTextStyles.title(
-                        context,
+                  child: Semantics(
+                    button: true,
+                    label: 'Share my result',
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        // iPad needs an anchor rect or Share crashes with a
+                        // UIPopoverPresentationController exception.
+                        final RenderBox? box =
+                            context.findRenderObject() as RenderBox?;
+                        Share.share(
+                          _shareText(result),
+                          sharePositionOrigin: box == null
+                              ? Rect.zero
+                              : box.localToGlobal(Offset.zero) & box.size,
+                        );
+                      },
+                      icon: const Icon(
+                        Icons.share_rounded,
                         color: ColorManager.limeColor,
                       ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: ColorManager.limeColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.md.r),
+                      label: Text(
+                        'Share my result',
+                        style: AppTextStyles.title(
+                          context,
+                          color: ColorManager.limeColor,
+                        ),
                       ),
-                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        side: const BorderSide(color: ColorManager.limeColor),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.md.r),
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          vertical: AppSpacing.md.h,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -234,49 +242,67 @@ class BodyResultScreen extends StatelessWidget {
                 Row(
                   children: <Widget>[
                     Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(
-                            color: ColorManager.cardBorderColor,
+                      child: Semantics(
+                        button: true,
+                        label: 'Check again',
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            side: const BorderSide(
+                              color: ColorManager.cardBorderColor,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.md.r,
+                              ),
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              vertical: AppSpacing.md.h,
+                            ),
                           ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.md.r),
-                          ),
-                          padding: EdgeInsets.symmetric(vertical: 14.h),
-                        ),
-                        child: Text(
-                          'Check again',
-                          style: AppTextStyles.title(
-                            context,
-                            color: ColorManager.whiteColor,
+                          child: Text(
+                            'Check again',
+                            style: AppTextStyles.title(
+                              context,
+                              color: ColorManager.whiteColor,
+                            ),
                           ),
                         ),
                       ),
                     ),
                     SizedBox(width: AppSpacing.md.w),
                     Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {
-                          HomeShell.selectTab(1);
-                          Navigator.of(context).popUntil(
-                            (Route<dynamic> route) => route.isFirst,
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: ColorManager.limeColor,
-                          foregroundColor: ColorManager.blackColor,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.md.r),
+                      child: Semantics(
+                        button: true,
+                        label: 'My history',
+                        child: ElevatedButton(
+                          onPressed: () {
+                            HomeShell.selectTab(1);
+                            Navigator.of(context).popUntil(
+                              (Route<dynamic> route) => route.isFirst,
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            backgroundColor: ColorManager.limeColor,
+                            foregroundColor: ColorManager.blackColor,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.md.r,
+                              ),
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              vertical: AppSpacing.md.h,
+                            ),
                           ),
-                          padding: EdgeInsets.symmetric(vertical: 14.h),
-                        ),
-                        child: Text(
-                          'My history',
-                          style: AppTextStyles.title(
-                            context,
-                            color: ColorManager.blackColor,
+                          child: Text(
+                            'My history',
+                            style: AppTextStyles.title(
+                              context,
+                              color: ColorManager.blackColor,
+                            ),
                           ),
                         ),
                       ),
@@ -342,7 +368,7 @@ class _CategoryHeader extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.md.w,
-                vertical: AppSpacing.xs.h + 2,
+                vertical: AppSpacing.xs.h,
               ),
               decoration: BoxDecoration(
                 color: ColorManager.surfaceSubtleColor,

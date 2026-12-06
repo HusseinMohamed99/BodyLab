@@ -12,7 +12,7 @@ TextStyle buildTextStyle({
   double? height,
 }) {
   return TextStyle(
-    color: color ?? Colors.white,
+    color: color ?? ColorManager.whiteColor,
     fontSize: fontSize.sp,
     fontWeight: fontWeight ?? FontWeight.w600,
     letterSpacing: letterSpacing,

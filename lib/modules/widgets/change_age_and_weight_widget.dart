@@ -58,8 +58,16 @@ class ChangeAgeAndWeightWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _RoundButton(icon: Icons.remove, onTap: onDecrement),
-              _RoundButton(icon: Icons.add, onTap: onIncrement),
+              _RoundButton(
+                icon: Icons.remove,
+                semanticLabel: 'Decrease $title',
+                onTap: onDecrement,
+              ),
+              _RoundButton(
+                icon: Icons.add,
+                semanticLabel: 'Increase $title',
+                onTap: onIncrement,
+              ),
             ],
           ),
         ],
@@ -69,27 +77,41 @@ class ChangeAgeAndWeightWidget extends StatelessWidget {
 }
 
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.icon, required this.onTap});
+  const _RoundButton({
+    required this.icon,
+    required this.semanticLabel,
+    required this.onTap,
+  });
 
   final IconData icon;
+  final String semanticLabel;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        unawaited(HapticFeedback.selectionClick());
-        onTap();
-      },
-      borderRadius: BorderRadius.circular(AppRadius.pill.r),
-      child: Container(
-        width: 44.w,
-        height: 44.w,
-        decoration: const BoxDecoration(
-          color: ColorManager.limeColor,
-          shape: BoxShape.circle,
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: InkWell(
+        onTap: () {
+          unawaited(HapticFeedback.selectionClick());
+          onTap();
+        },
+        borderRadius: BorderRadius.circular(AppRadius.pill.r),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Center(
+            child: Container(
+              width: 44.r,
+              height: 44.r,
+              decoration: const BoxDecoration(
+                color: ColorManager.limeColor,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: ColorManager.blackColor, size: 22.sp),
+            ),
+          ),
         ),
-        child: Icon(icon, color: ColorManager.blackColor, size: 22.sp),
       ),
     );
   }

@@ -65,21 +65,24 @@ class CustomHeightWidget extends StatelessWidget {
               ),
             ],
           ),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              activeTrackColor: ColorManager.limeColor,
-              inactiveTrackColor: ColorManager.cardBorderColor,
-              thumbColor: ColorManager.limeColor,
-              overlayColor: ColorManager.limeColor.withValues(alpha: 0.2),
-              trackHeight: 6.h,
-              thumbShape: RoundSliderThumbShape(enabledThumbRadius: 14.r),
-            ),
-            child: Slider(
-              value: height,
-              min: 120,
-              max: 220,
-              divisions: 100,
-              onChanged: cubit.setHeight,
+          Semantics(
+            label: 'Height in centimeters, ${height.round()} cm',
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                activeTrackColor: ColorManager.limeColor,
+                inactiveTrackColor: ColorManager.cardBorderColor,
+                thumbColor: ColorManager.limeColor,
+                overlayColor: ColorManager.limeColor.withValues(alpha: 0.2),
+                trackHeight: 6.h,
+                thumbShape: RoundSliderThumbShape(enabledThumbRadius: 14.r),
+              ),
+              child: Slider(
+                value: height,
+                min: 120,
+                max: 220,
+                divisions: 100,
+                onChanged: cubit.setHeight,
+              ),
             ),
           ),
           Row(

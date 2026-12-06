@@ -5,6 +5,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('SplashScreen renders mark before navigating after ~1.2s',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      OnboardingPreferences.seenKey: true,
+    });
+    await tester.pumpWidget(const BodyLabApp());
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.text('Know your body.'), findsNothing);
+
+    await tester.pumpAndSettle();
+    expect(find.byType(SplashScreen), findsNothing);
+    expect(find.text('Know your body.'), findsOneWidget);
+  });
+
   testWidgets(
       'First run with empty SharedPreferences shows OnBoarding after splash',
       (WidgetTester tester) async {

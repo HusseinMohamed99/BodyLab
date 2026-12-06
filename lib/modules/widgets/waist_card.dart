@@ -41,20 +41,25 @@ class WaistCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: AppSpacing.xs.h),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              activeTrackColor: ColorManager.limeColor,
-              inactiveTrackColor: ColorManager.cardBorderColor,
-              thumbColor: ColorManager.limeColor,
-              overlayColor: ColorManager.limeColor.withValues(alpha: 0.2),
-              trackHeight: 6.h,
-              thumbShape: RoundSliderThumbShape(enabledThumbRadius: 14.r),
-            ),
-            child: Slider(
-              value: waist,
-              max: 150,
-              divisions: 150,
-              onChanged: cubit.setWaist,
+          Semantics(
+            label: waist == 0
+                ? 'Waist circumference in centimeters, not set'
+                : 'Waist circumference in centimeters, ${waist.round()} cm',
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                activeTrackColor: ColorManager.limeColor,
+                inactiveTrackColor: ColorManager.cardBorderColor,
+                thumbColor: ColorManager.limeColor,
+                overlayColor: ColorManager.limeColor.withValues(alpha: 0.2),
+                trackHeight: 6.h,
+                thumbShape: RoundSliderThumbShape(enabledThumbRadius: 14.r),
+              ),
+              child: Slider(
+                value: waist,
+                max: 150,
+                divisions: 150,
+                onChanged: cubit.setWaist,
+              ),
             ),
           ),
           Text(
