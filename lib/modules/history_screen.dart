@@ -25,6 +25,7 @@ class HistoryScreen extends StatelessWidget {
         ),
         actions: <Widget>[
           TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(
               'Cancel',
@@ -36,6 +37,7 @@ class HistoryScreen extends StatelessWidget {
             ),
           ),
           TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
               'Clear',
@@ -72,6 +74,7 @@ class HistoryScreen extends StatelessWidget {
             automaticallyImplyLeading: false,
             leading: Navigator.canPop(context)
                 ? IconButton(
+                    tooltip: 'Back',
                     icon: const Icon(
                       Icons.arrow_back_ios_new_rounded,
                       color: ColorManager.whiteColor,
@@ -86,6 +89,7 @@ class HistoryScreen extends StatelessWidget {
             actions: <Widget>[
               if (history.isNotEmpty)
                 IconButton(
+                  tooltip: 'Clear history',
                   onPressed: () => _confirmClearHistory(context),
                   icon: const Icon(
                     Icons.delete_outline_rounded,
@@ -181,26 +185,31 @@ class _HistoryEmptyState extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: AppSpacing.xl.h),
-                    ElevatedButton.icon(
-                      onPressed: onStartCheck,
-                      icon: const Icon(Icons.monitor_heart_rounded),
-                      label: Text(
-                        'Go to Check',
-                        style: AppTextStyles.title(
-                          context,
-                          color: ColorManager.blackColor,
+                    Semantics(
+                      button: true,
+                      label: 'Go to Check tab',
+                      child: ElevatedButton.icon(
+                        onPressed: onStartCheck,
+                        icon: const Icon(Icons.monitor_heart_rounded),
+                        label: Text(
+                          'Go to Check',
+                          style: AppTextStyles.title(
+                            context,
+                            color: ColorManager.blackColor,
+                          ),
                         ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: ColorManager.limeColor,
-                        foregroundColor: ColorManager.blackColor,
-                        elevation: 0,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xxl.w,
-                          vertical: AppSpacing.md.h + 2,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.md.r),
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          backgroundColor: ColorManager.limeColor,
+                          foregroundColor: ColorManager.blackColor,
+                          elevation: 0,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xxl.w,
+                            vertical: AppSpacing.md.h,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.md.r),
+                          ),
                         ),
                       ),
                     ),

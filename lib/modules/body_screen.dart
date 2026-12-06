@@ -114,13 +114,20 @@ class _BodyScreenState extends State<BodyScreen> {
                 if (state.targetWeight != null)
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: cubit.clearTarget,
-                      child: Text(
-                        'Clear goal',
-                        style: AppTextStyles.caption(
-                          context,
-                          color: ColorManager.mutedColor,
+                    child: Semantics(
+                      button: true,
+                      label: 'Clear target weight goal',
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: cubit.clearTarget,
+                        child: Text(
+                          'Clear goal',
+                          style: AppTextStyles.caption(
+                            context,
+                            color: ColorManager.mutedColor,
+                          ),
                         ),
                       ),
                     ),

@@ -28,31 +28,37 @@ class ActivitySelector extends StatelessWidget {
             runSpacing: AppSpacing.sm.h,
             children: ActivityLevel.values.map((level) {
               final bool selected = cubit.state.activity == level;
-              return ChoiceChip(
-                label: Text(level.label),
+              return Semantics(
+                button: true,
                 selected: selected,
-                onSelected: (_) {
-                  unawaited(HapticFeedback.selectionClick());
-                  cubit.setActivity(level);
-                },
-                selectedColor: ColorManager.limeColor,
-                backgroundColor: ColorManager.surfaceSubtleColor,
-                labelStyle: AppTextStyles.body(
-                  context,
-                  color: selected
-                      ? ColorManager.blackColor
-                      : ColorManager.whiteColor,
-                  fontWeight: FontWeight.w700,
+                label: '${level.label}: ${level.description}',
+                child: ChoiceChip(
+                  label: Text(level.label),
+                  selected: selected,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onSelected: (_) {
+                    unawaited(HapticFeedback.selectionClick());
+                    cubit.setActivity(level);
+                  },
+                  selectedColor: ColorManager.limeColor,
+                  backgroundColor: ColorManager.surfaceSubtleColor,
+                  labelStyle: AppTextStyles.body(
+                    context,
+                    color: selected
+                        ? ColorManager.blackColor
+                        : ColorManager.whiteColor,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  side: BorderSide(
+                    color: selected
+                        ? ColorManager.limeColor
+                        : ColorManager.cardBorderColor,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.lg.r),
+                  ),
+                  showCheckmark: false,
                 ),
-                side: BorderSide(
-                  color: selected
-                      ? ColorManager.limeColor
-                      : ColorManager.cardBorderColor,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.lg.r),
-                ),
-                showCheckmark: false,
               );
             }).toList(),
           ),

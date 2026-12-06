@@ -17,65 +17,75 @@ class CustomButtonCalculatorWidget extends StatelessWidget {
         ? ColorManager.disabledTextColor
         : ColorManager.blackColor;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      width: double.infinity,
-      height: 60.h,
-      decoration: BoxDecoration(
-        color: isDisabled ? ColorManager.disabledColor : null,
-        gradient: isDisabled
-            ? null
-            : const LinearGradient(
-                colors: <Color>[
-                  ColorManager.limeColor,
-                  ColorManager.cyanColor,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        width: double.infinity,
+        height: 60.h,
+        decoration: BoxDecoration(
+          color: isDisabled ? ColorManager.disabledColor : null,
+          gradient: isDisabled
+              ? null
+              : const LinearGradient(
+                  colors: <Color>[
+                    ColorManager.limeColor,
+                    ColorManager.cyanColor,
+                  ],
+                ),
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+          boxShadow: isDisabled
+              ? const <BoxShadow>[]
+              : <BoxShadow>[
+                  BoxShadow(
+                    color: ColorManager.limeColor.withValues(alpha: 0.28),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: Semantics(
+            button: true,
+            enabled: !isDisabled,
+            label: isLoading
+                ? 'Calculating body report'
+                : 'Calculate my body',
+            child: InkWell(
+              onTap: isDisabled ? null : onPressed,
+              borderRadius: BorderRadius.circular(AppRadius.lg.r),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  if (isLoading) ...<Widget>[
+                    SizedBox(
+                      width: 18.w,
+                      height: 18.w,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: contentColor,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.md.w),
+                  ],
+                  Text(
+                    isLoading ? 'CALCULATING...' : 'CALCULATE MY BODY',
+                    style: AppTextStyles.title(
+                      context,
+                      color: contentColor,
+                    ).copyWith(letterSpacing: 1),
+                  ),
+                  if (!isLoading) ...<Widget>[
+                    SizedBox(width: AppSpacing.sm.w),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      color: contentColor,
+                    ),
+                  ],
                 ],
               ),
-        borderRadius: BorderRadius.circular(AppRadius.lg.r),
-        boxShadow: isDisabled
-            ? const <BoxShadow>[]
-            : <BoxShadow>[
-                BoxShadow(
-                  color: ColorManager.limeColor.withValues(alpha: 0.28),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: isDisabled ? null : onPressed,
-          borderRadius: BorderRadius.circular(AppRadius.lg.r),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              if (isLoading) ...<Widget>[
-                SizedBox(
-                  width: 18.w,
-                  height: 18.w,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    color: contentColor,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.md.w),
-              ],
-              Text(
-                isLoading ? 'CALCULATING...' : 'CALCULATE MY BODY',
-                style: AppTextStyles.title(
-                  context,
-                  color: contentColor,
-                ).copyWith(letterSpacing: 1),
-              ),
-              if (!isLoading) ...<Widget>[
-                SizedBox(width: AppSpacing.sm.w),
-                Icon(
-                  Icons.arrow_forward_rounded,
-                  color: contentColor,
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

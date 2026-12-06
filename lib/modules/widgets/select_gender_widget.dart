@@ -16,12 +16,16 @@ class SelectGenderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        unawaited(HapticFeedback.selectionClick());
-        onTap();
-      },
-      child: AnimatedContainer(
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: 'Select $title gender',
+      child: GestureDetector(
+        onTap: () {
+          unawaited(HapticFeedback.selectionClick());
+          onTap();
+        },
+        child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: EdgeInsets.symmetric(
           vertical: AppSpacing.lg.h,
@@ -54,6 +58,7 @@ class SelectGenderWidget extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
