@@ -50,7 +50,7 @@ class _SplashScreenState extends State<SplashScreen>
           Animation<double> animation,
           Animation<double> secondaryAnimation,
         ) =>
-            showOnboarding ? const OnboardingScreen() : const BodyScreen(),
+            showOnboarding ? const OnboardingScreen() : const HomeShell(),
         transitionsBuilder: (
           BuildContext context,
           Animation<double> animation,

@@ -106,7 +106,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Animation<double> animation,
           Animation<double> secondaryAnimation,
         ) =>
-            const BodyScreen(),
+            const HomeShell(),
         transitionsBuilder: (
           BuildContext context,
           Animation<double> animation,

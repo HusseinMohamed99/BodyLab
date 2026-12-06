@@ -10,13 +10,16 @@ class HistoryScreen extends StatelessWidget {
         final List<BodyResult> history = state.history;
         return Scaffold(
           appBar: AppBar(
-            leading: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: Colors.white,
-              ),
-              onPressed: () => Navigator.pop(context),
-            ),
+            automaticallyImplyLeading: false,
+            leading: Navigator.canPop(context)
+                ? IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: Colors.white,
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                  )
+                : null,
             title: Text(
               'My History',
               style: buildTextStyle(fontSize: 20, context: context),
