@@ -17,15 +17,21 @@ class SelectGenderWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        unawaited(HapticFeedback.selectionClick());
+        onTap();
+      },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(vertical: 16.h),
+        padding: EdgeInsets.symmetric(
+          vertical: AppSpacing.lg.h,
+          horizontal: AppSpacing.md.w,
+        ),
         decoration: BoxDecoration(
           color: isSelected
               ? ColorManager.limeColor.withValues(alpha: 0.12)
               : ColorManager.cardColor,
-          borderRadius: BorderRadius.circular(24.r),
+          borderRadius: BorderRadius.circular(AppRadius.xl.r),
           border: Border.all(
             color: isSelected
                 ? ColorManager.limeColor
@@ -35,17 +41,15 @@ class SelectGenderWidget extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Image.asset(image, width: 84.w, height: 84.h),
-            SizedBox(height: 8.h),
+            Image.asset(image, width: 76.w, height: 76.h),
+            SizedBox(height: AppSpacing.sm.h),
             Text(
               title,
-              style: buildTextStyle(
-                fontSize: 18,
-                context: context,
+              style: AppTextStyles.title(
+                context,
                 color: isSelected
                     ? ColorManager.limeColor
                     : ColorManager.whiteColor,
-                fontWeight: FontWeight.w800,
               ),
             ),
           ],

@@ -1,127 +1,141 @@
 part of './../core/helpers/export_manager/export_manager.dart';
 
-class BodyScreen extends StatelessWidget {
+class BodyScreen extends StatefulWidget {
   const BodyScreen({super.key});
 
   @override
+  State<BodyScreen> createState() => _BodyScreenState();
+}
+
+class _BodyScreenState extends State<BodyScreen> {
+  bool _isCalculating = false;
+
+  Future<void> _onCalculate(BodyCubit cubit) async {
+    if (_isCalculating) {
+      return;
+    }
+    setState(() {
+      _isCalculating = true;
+    });
+    try {
+      await cubit.calculate();
+      if (!mounted) {
+        return;
+      }
+      await Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => BlocProvider<BodyCubit>.value(
+            value: cubit,
+            child: const BodyResultScreen(),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isCalculating = false;
+        });
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => BodyCubit(),
-      child: BlocBuilder<BodyCubit, BodyState>(
-        builder: (context, state) {
-          final BodyCubit cubit = BodyCubit.get(context);
-          return Scaffold(
-            appBar: AppBar(
-              title: Text(
-                'BodyLab',
-                style: buildTextStyle(
-                  fontSize: 22,
-                  context: context,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2,
-                ),
-              ),
-              actions: [
-                IconButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => BlocProvider.value(
-                          value: cubit,
-                          child: const HistoryScreen(),
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(
-                    Icons.history_rounded,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
+    return BlocBuilder<BodyCubit, BodyState>(
+      builder: (BuildContext context, BodyState state) {
+        final BodyCubit cubit = BodyCubit.get(context);
+        return Scaffold(
+          appBar: AppBar(
+            automaticallyImplyLeading: false,
+            title: Text(
+              'BodyLab',
+              style: AppTextStyles.title(
+                context,
+                color: ColorManager.limeColor,
+              ).copyWith(letterSpacing: 3),
             ),
-            body: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Know your body.',
-                    style: buildTextStyle(
-                      fontSize: 30,
-                      context: context,
-                      fontWeight: FontWeight.w800,
-                    ),
+          ),
+          body: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg.w,
+              vertical: AppSpacing.sm.h,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Know your body.',
+                  style: AppTextStyles.headline(context),
+                ),
+                SizedBox(height: AppSpacing.xs.h),
+                Text(
+                  'BMI, calories, ideal weight and more — in one tap.',
+                  style: AppTextStyles.body(
+                    context,
+                    color: ColorManager.mutedColor,
                   ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    'BMI, calories, ideal weight and more — in one tap.',
-                    style: buildTextStyle(
-                      fontSize: 14,
-                      context: context,
-                      color: ColorManager.mutedColor,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  SizedBox(height: 20.h),
-                  CustomGenderWidget(cubit: cubit),
-                  SizedBox(height: 12.h),
-                  CustomHeightWidget(cubit: cubit),
-                  SizedBox(height: 12.h),
-                  CustomAgeAndWeightWidget(cubit: cubit),
-                  SizedBox(height: 12.h),
-                  ActivitySelector(cubit: cubit),
-                  SizedBox(height: 12.h),
-                  ChangeAgeAndWeightWidget(
-                    title: 'TARGET WEIGHT',
-                    value: state.targetWeight == null
-                        ? '—'
-                        : '${state.targetWeight}',
-                    unit: 'kg',
-                    onIncrement: cubit.incrementTarget,
-                    onDecrement: cubit.decrementTarget,
-                  ),
-                  if (state.targetWeight != null)
-                    TextButton(
+                ),
+                SizedBox(height: AppSpacing.xl.h),
+                Text(
+                  'PROFILE',
+                  style: AppTextStyles.overline(context),
+                ),
+                SizedBox(height: AppSpacing.sm.h),
+                CustomGenderWidget(cubit: cubit),
+                SizedBox(height: AppSpacing.xl.h),
+                Text(
+                  'BODY METRICS',
+                  style: AppTextStyles.overline(context),
+                ),
+                SizedBox(height: AppSpacing.sm.h),
+                CustomHeightWidget(cubit: cubit),
+                SizedBox(height: AppSpacing.md.h),
+                CustomAgeAndWeightWidget(cubit: cubit),
+                SizedBox(height: AppSpacing.md.h),
+                WaistCard(cubit: cubit),
+                SizedBox(height: AppSpacing.xl.h),
+                Text(
+                  'ACTIVITY & GOALS',
+                  style: AppTextStyles.overline(context),
+                ),
+                SizedBox(height: AppSpacing.sm.h),
+                ActivitySelector(cubit: cubit),
+                SizedBox(height: AppSpacing.md.h),
+                ChangeAgeAndWeightWidget(
+                  title: 'TARGET WEIGHT',
+                  value: state.targetWeight == null
+                      ? '—'
+                      : '${state.targetWeight}',
+                  unit: 'kg',
+                  onIncrement: cubit.incrementTarget,
+                  onDecrement: cubit.decrementTarget,
+                ),
+                if (state.targetWeight != null)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
                       onPressed: cubit.clearTarget,
                       child: Text(
                         'Clear goal',
-                        style: buildTextStyle(
-                          fontSize: 13,
-                          context: context,
+                        style: AppTextStyles.caption(
+                          context,
                           color: ColorManager.mutedColor,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                  SizedBox(height: 12.h),
-                  WaistCard(cubit: cubit),
-                  SizedBox(height: 20.h),
-                  CustomButtonCalculatorWidget(
-                    onPressed: () async {
-                      await cubit.calculate();
-                      if (!context.mounted) {
-                        return;
-                      }
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => BlocProvider.value(
-                            value: cubit,
-                            child: const BodyResultScreen(),
-                          ),
-                        ),
-                      );
-                    },
                   ),
-                  SizedBox(height: 16.h),
-                ],
-              ),
+                SizedBox(height: AppSpacing.xl.h),
+                CustomButtonCalculatorWidget(
+                  isLoading: _isCalculating,
+                  onPressed: () => _onCalculate(cubit),
+                ),
+                SizedBox(height: AppSpacing.lg.h),
+              ],
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }

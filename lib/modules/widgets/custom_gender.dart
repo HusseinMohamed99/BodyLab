@@ -17,7 +17,7 @@ class CustomGenderWidget extends StatelessWidget {
             onTap: () => cubit.changeGender(true),
           ),
         ),
-        SizedBox(width: 12.w),
+        SizedBox(width: AppSpacing.md.w),
         Expanded(
           child: SelectGenderWidget(
             isSelected: !cubit.state.isMale,
