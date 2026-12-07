@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BodyLab — Know your body</title>
+<meta name="description" content="BodyLab — know your body: BMI, BMR, daily calories, ideal weight and body-fat estimate in one offline app. No account, no ads, your data stays on your device.">
+<style>
+  :root{
+    --bg:#0B0B14; --card:#171724; --border:#262640;
+    --lime:#C8F542; --cyan:#4DE3FF; --pink:#FF5C8A;
+    --text:#F2F2F8; --muted:#9A9AB0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+  .wrap{max-width:960px;margin:0 auto;padding:24px 20px 64px}
+  header{display:flex;gap:20px;align-items:center;padding:32px 0 8px;flex-wrap:wrap}
+  .icon{width:96px;height:96px;border-radius:22px;border:1px solid var(--border)}
+  h1{font-size:2.2rem;letter-spacing:1px}
+  .tagline{color:var(--lime);font-size:1.1rem;font-weight:600}
+  .dev{color:var(--muted)}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .badge{border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:999px;padding:4px 12px;font-size:.85rem}
+  .badge b{color:var(--text);font-weight:600}
+  .download{margin:28px 0 8px}
+  .btn{display:inline-block;background:var(--lime);color:#0B0B14;font-weight:700;font-size:1.05rem;padding:14px 36px;border-radius:14px;text-decoration:none}
+  .btn.disabled{background:var(--card);color:var(--muted);border:1px solid var(--border);cursor:default}
+  .note{color:var(--muted);font-size:.9rem;margin-top:10px}
+  h2{font-size:1.4rem;margin:40px 0 14px}
+  .gallery{display:flex;gap:16px;overflow-x:auto;padding:6px 2px 18px;scroll-snap-type:x mandatory}
+  .shot{flex:0 0 auto;width:220px;scroll-snap-align:start;text-align:center}
+  .phone{border:2px solid var(--border);border-radius:28px;overflow:hidden;background:#000}
+  .phone img{display:block;width:100%;height:auto}
+  .shot figcaption{color:var(--muted);font-size:.9rem;margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .feature{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}
+  .feature h3{font-size:1.02rem;margin-bottom:6px}
+  .feature p{color:var(--muted);font-size:.93rem}
+  .feature .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+  td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:.95rem}
+  tr:last-child td{border-bottom:none}
+  td:first-child{color:var(--muted);width:42%}
+  ul.plain{list-style:none}
+  ul.plain li{padding:6px 0 6px 22px;position:relative;color:var(--muted)}
+  ul.plain li::before{content:"";position:absolute;left:2px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--lime)}
+  ul.plain li b{color:var(--text)}
+  .clarity{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px}
+  a{color:var(--cyan)}
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--border);color:var(--muted);font-size:.9rem;display:flex;gap:18px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <img class="icon" src="icon.png" alt="BodyLab app icon">
+    <div>
+      <h1>BodyLab</h1>
+      <div class="tagline">Know your body</div>
+      <div class="dev">Hussein Mohamed · HSM Software</div>
+      <div class="badges">
+        <span class="badge">Version <b>2.2.0</b></span>
+        <span class="badge">No ads</span>
+        <span class="badge">No account</span>
+        <span class="badge">Works offline</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="download">
+    <span class="btn disabled">Download — coming soon</span>
+    <p class="note">BodyLab is not on a store yet, so there is no public download link for now. This page will carry the official link as soon as it is published.</p>
+  </div>
+
+  <h2>Ratings &amp; reviews</h2>
+  <p style="color:var(--muted)">No ratings yet — BodyLab is not published on a store, so there are no reviews to show. Nothing here is made up.</p>
+
+  <h2>What's new in 2.2.0</h2>
+  <ul class="plain">
+    <li><b>Neon Lab redesign</b> — new dark identity, app icon and splash screen</li>
+    <li><b>OnBoarding</b> — a short first-run tour of how BodyLab works</li>
+    <li><b>Check &amp; History tabs</b> — faster switching, trend chart with the healthy zone shaded</li>
+    <li><b>Accessibility pass</b> — larger touch targets and screen-reader labels</li>
+  </ul>
+
+  <h2>About this app</h2>
+  <p style="color:var(--muted)">BodyLab turns a few numbers — height, age, weight, waist and activity level — into a full picture of your body: BMI with an animated gauge, BMR, daily calorie needs, ideal weight range, body-fat estimate, an indicative health score, calorie goals and macros. Every check is saved on your device so you can watch your trend over time. No account, no ads, and your data never leaves your phone.</p>
+
+  <h2>Features</h2>
+  <div class="grid">
+    <div class="feature"><h3><span class="dot" style="background:var(--lime)"></span>BMI gauge</h3><p>Animated gauge with your category and how far you are from the healthy range (18.5–24.9).</p></div>
+    <div class="feature"><h3><span class="dot" style="background:var(--cyan)"></span>Calories that fit you</h3><p>BMR (Mifflin-St Jeor) and daily needs (TDEE) from your activity level, with lose / maintain / gain goals.</p></div>
+    <div class="feature"><h3><span class="dot" style="background:var(--pink)"></span>Ideal weight &amp; body fat</h3><p>Your healthy weight range, a body-fat estimate, waist-to-height ratio and a target-weight goal.</p></div>
+    <div class="feature"><h3><span class="dot" style="background:var(--lime)"></span>Health score</h3><p>One indicative score that shows how close you are to the healthy range — and how it moves between checks.</p></div>
+    <div class="feature"><h3><span class="dot" style="background:var(--cyan)"></span>Macros &amp; water</h3><p>Protein, carbs and fat split for your calorie goal, plus a daily water target based on your weight.</p></div>
+    <div class="feature"><h3><span class="dot" style="background:var(--pink)"></span>History &amp; sharing</h3><p>Your last 20 checks with a BMI trend chart, and a one-tap text report you can share anywhere.</p></div>
+  </div>
+
+  <h2>Screenshots</h2>
+  <div class="gallery">
+    <figure class="shot">
+      <div class="phone"><img src="screenshots/01-check.png" alt="BodyLab Check tab with inputs filled in"></div>
+      <figcaption>Check — enter your numbers</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="phone"><img src="screenshots/02-result.png" alt="BodyLab result screen with BMI gauge and health score"></div>
+      <figcaption>Your result — BMI gauge &amp; health score</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="phone"><img src="screenshots/03-result-numbers.png" alt="BodyLab stat tiles, calorie goals and macros"></div>
+      <figcaption>Your numbers — calories &amp; macros</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="phone"><img src="screenshots/04-history.png" alt="BodyLab history with BMI trend chart"></div>
+      <figcaption>History — track your trend</figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="phone"><img src="screenshots/05-onboarding.png" alt="BodyLab onboarding first page"></div>
+      <figcaption>Welcome — how it works</figcaption>
+    </figure>
+  </div>
+
+  <h2>App info</h2>
+  <table>
+    <tr><td>Version</td><td>2.2.0</td></tr>
+    <tr><td>Updated</td><td>6 December 2026</td></tr>
+    <tr><td>Android bundle size</td><td>51.6 MB</td></tr>
+    <tr><td>Requires Android</td><td>6.0 or later</td></tr>
+    <tr><td>Requires iOS</td><td>15.0 or later</td></tr>
+    <tr><td>Downloads</td><td>Not published yet</td></tr>
+    <tr><td>In-app purchases</td><td>None</td></tr>
+    <tr><td>Ads</td><td>None</td></tr>
+    <tr><td>Developer</td><td>Hussein Mohamed (HSM Software)</td></tr>
+  </table>
+
+  <h2>In all clarity</h2>
+  <div class="clarity">
+    <ul class="plain">
+      <li><b>Free</b> — no paid tier, no in-app purchases</li>
+      <li><b>No ads</b> — nothing interrupts your check</li>
+      <li><b>No sign-up</b> — open the app and start; there is no account</li>
+      <li><b>Your data stays yours</b> — checks and history are stored only on your device</li>
+    </ul>
+  </div>
+
+  <h2>Support</h2>
+  <p style="color:var(--muted)">Questions or a bug to report? Open an issue on <a href="https://github.com/HusseinMohamed99/BodyLab/issues">GitHub</a> and it will be looked at.</p>
+
+  <footer>
+    <span>© 2026 Hussein Mohamed</span>
+    <a href="https://github.com/HusseinMohamed99/BodyLab/blob/main/privacy_policy.md">Privacy policy</a>
+    <a href="https://github.com/HusseinMohamed99/BodyLab">Source on GitHub</a>
+  </footer>
+
+</div>
+</body>
+</html>
