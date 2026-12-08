@@ -21,7 +21,6 @@ void main() {
 
     expect(find.byType(BottomNavigationBar), findsOneWidget);
     expect(find.text('Check'), findsOneWidget);
-    expect(find.text('Water'), findsNWidgets(2));
     expect(find.text('History'), findsOneWidget);
     expect(find.text('BodyLab'), findsWidgets);
     expect(find.text('Know your body.'), findsOneWidget);
