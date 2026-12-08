@@ -44,6 +44,19 @@ Future<void> _initRemoteConfig() async {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Dark Neon Lab system bars from the first frame (splash included):
+  // light icons on the app background color. 0xFF0B0B14 is
+  // ColorManager.backgroundColor, inlined to avoid importing the
+  // export barrel into main.
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Color(0xFF0B0B14),
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
+      systemNavigationBarColor: Color(0xFF0B0B14),
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
   await SystemChrome.setPreferredOrientations(
     <DeviceOrientation>[
       DeviceOrientation.portraitUp,

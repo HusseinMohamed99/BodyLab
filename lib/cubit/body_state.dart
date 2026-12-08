@@ -193,6 +193,8 @@ class BodyState {
     this.waist = 0,
     this.result,
     this.history = const [],
+    this.isReady = false,
+    this.isCalculating = false,
   });
 
   final bool isMale;
@@ -210,6 +212,14 @@ class BodyState {
   final BodyResult? result;
   final List<BodyResult> history;
 
+  /// False until saved inputs/history finish loading; tabs show shimmer
+  /// skeletons while this is false.
+  final bool isReady;
+
+  /// True while a calculation is running and being saved; the result
+  /// screen shows a shimmer skeleton reveal while this is true.
+  final bool isCalculating;
+
   BodyState copyWith({
     bool? isMale,
     int? age,
@@ -221,6 +231,8 @@ class BodyState {
     double? waist,
     BodyResult? result,
     List<BodyResult>? history,
+    bool? isReady,
+    bool? isCalculating,
   }) {
     return BodyState(
       isMale: isMale ?? this.isMale,
@@ -234,6 +246,8 @@ class BodyState {
       waist: waist ?? this.waist,
       result: result ?? this.result,
       history: history ?? this.history,
+      isReady: isReady ?? this.isReady,
+      isCalculating: isCalculating ?? this.isCalculating,
     );
   }
 }

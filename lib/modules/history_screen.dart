@@ -98,28 +98,30 @@ class HistoryScreen extends StatelessWidget {
                 ),
             ],
           ),
-          body: history.isEmpty
-              ? _HistoryEmptyState(
-                  onStartCheck: () => _jumpToCheckTab(context),
-                )
-              : ListView.separated(
-                  padding: EdgeInsets.all(AppSpacing.lg.w),
-                  itemCount: history.length + (history.length >= 2 ? 1 : 0),
-                  separatorBuilder: (_, _) =>
-                      SizedBox(height: AppSpacing.md.h),
-                  itemBuilder: (BuildContext context, int index) {
-                    if (history.length >= 2 && index == 0) {
-                      return TrendChart(history: history);
-                    }
-                    final int itemIndex =
-                        history.length >= 2 ? index - 1 : index;
-                    final BodyResult item = history[itemIndex];
-                    return _HistoryCheckTile(
-                      item: item,
-                      formattedTime: _formatTime(item.date),
-                    );
-                  },
-                ),
+          body: !state.isReady
+              ? const HistorySkeleton()
+              : history.isEmpty
+                  ? _HistoryEmptyState(
+                      onStartCheck: () => _jumpToCheckTab(context),
+                    )
+                  : ListView.separated(
+                    padding: EdgeInsets.all(AppSpacing.lg.w),
+                    itemCount: history.length + (history.length >= 2 ? 1 : 0),
+                    separatorBuilder: (_, _) =>
+                        SizedBox(height: AppSpacing.md.h),
+                    itemBuilder: (BuildContext context, int index) {
+                      if (history.length >= 2 && index == 0) {
+                        return TrendChart(history: history);
+                      }
+                      final int itemIndex =
+                          history.length >= 2 ? index - 1 : index;
+                      final BodyResult item = history[itemIndex];
+                      return _HistoryCheckTile(
+                        item: item,
+                        formattedTime: _formatTime(item.date),
+                      );
+                    },
+                  ),
         );
       },
     );
