@@ -104,7 +104,7 @@ void main() {
     expect(find.text('BMR'), findsOneWidget);
     expect(find.text('1674'), findsOneWidget);
     expect(find.text('Daily calories'), findsOneWidget);
-    expect(find.text('2594'), findsNWidgets(2)); // stat tile + Maintain
+    expect(find.text('2594'), findsNWidgets(3));
     expect(find.text('Ideal weight'), findsOneWidget);
     expect(find.text('Body fat'), findsOneWidget);
     expect(find.text('16.5%'), findsOneWidget);
