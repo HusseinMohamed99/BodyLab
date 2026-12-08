@@ -51,10 +51,10 @@ class BmiScaleBar extends StatelessWidget {
                         ),
                         child: Row(
                           children: <Widget>[
-                            _zone(width, 14, 18.5, ColorManager.cyanColor),
-                            _zone(width, 18.5, 25, ColorManager.greenColor),
-                            _zone(width, 25, 30, ColorManager.orangeColor),
-                            _zone(width, 30, 40, ColorManager.redColor),
+                            _zone(45, ColorManager.cyanColor),
+                            _zone(65, ColorManager.greenColor),
+                            _zone(50, ColorManager.orangeColor),
+                            _zone(100, ColorManager.redColor),
                           ],
                         ),
                       ),
@@ -108,10 +108,13 @@ class BmiScaleBar extends StatelessWidget {
     );
   }
 
-  Widget _zone(double totalWidth, double from, double to, Color color) =>
-      SizedBox(
-        width: totalWidth * (_fraction(to) - _fraction(from)),
-        height: 12.h,
-        child: ColoredBox(color: color.withValues(alpha: 0.75)),
+  /// One category zone; [flex] is the zone width in BMI x10 units
+  /// (under 4.5, normal 6.5, over 5, obese 10 on the 14-40 scale).
+  Widget _zone(int flex, Color color) => Expanded(
+        flex: flex,
+        child: SizedBox(
+          height: 12.h,
+          child: ColoredBox(color: color.withValues(alpha: 0.75)),
+        ),
       );
 }
