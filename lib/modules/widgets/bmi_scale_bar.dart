@@ -12,7 +12,7 @@ class BmiScaleBar extends StatelessWidget {
   static const double _maxBmi = 40;
 
   double _fraction(double value) =>
-      ((value - _minBmi) / (_maxBmi - _minBmi)).clamp(0.0, 1.0);
+      ((value - _minBmi) / (_maxBmi - _minBmi)).clamp(0.0, 1.0).toDouble();
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +60,7 @@ class BmiScaleBar extends StatelessWidget {
                       ),
                     ),
                     Positioned(
-                      left: (markerX - 11.r).clamp(0.0, width - 22.r),
+                      left: (markerX - 11.r).clamp(0.0, width - 22.r).toDouble(),
                       top: 0,
                       child: Column(
                         children: <Widget>[

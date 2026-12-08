@@ -17,7 +17,7 @@ class WaterScreen extends StatelessWidget {
         final int goalGlasses = WaterMath.goalGlasses(state.weight);
         final int filledGlasses = (todayMl / WaterMath.glassMl).round();
         final double progress =
-            goalMl == 0 ? 0 : (todayMl / goalMl).clamp(0.0, 1.0);
+            goalMl == 0 ? 0 : (todayMl / goalMl).clamp(0.0, 1.0).toDouble();
         final int percent = goalMl == 0 ? 0 : (todayMl * 100 / goalMl)
             .round();
         final List<int> week =
@@ -339,7 +339,7 @@ class _WaterWeekStrip extends StatelessWidget {
           );
           final double ratio = goalMl == 0
               ? 0
-              : (daysMl[index] / goalMl).clamp(0.0, 1.0);
+              : (daysMl[index] / goalMl).clamp(0.0, 1.0).toDouble();
           final bool isToday = index == daysMl.length - 1;
           return Expanded(
             child: Column(
