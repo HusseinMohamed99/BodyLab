@@ -21,6 +21,7 @@ class BodyLabApp extends StatelessWidget {
             title: 'BodyLab',
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
+              brightness: Brightness.dark,
               scaffoldBackgroundColor: ColorManager.backgroundColor,
               appBarTheme: AppBarTheme(
                 backgroundColor: ColorManager.backgroundColor,
@@ -31,7 +32,11 @@ class BodyLabApp extends StatelessWidget {
                   letterSpacing: 3,
                 ),
                 systemOverlayStyle: const SystemUiOverlayStyle(
+                  statusBarColor: ColorManager.backgroundColor,
+                  statusBarIconBrightness: Brightness.light,
+                  statusBarBrightness: Brightness.dark,
                   systemNavigationBarColor: ColorManager.backgroundColor,
+                  systemNavigationBarIconBrightness: Brightness.light,
                 ),
               ),
             ),

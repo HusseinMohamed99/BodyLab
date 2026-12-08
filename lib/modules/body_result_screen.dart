@@ -7,6 +7,25 @@ class BodyResultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<BodyCubit, BodyState>(
       builder: (BuildContext context, BodyState state) {
+        if (state.isCalculating) {
+          return Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
+                tooltip: 'Back',
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: ColorManager.whiteColor,
+                ),
+                onPressed: () => Navigator.pop(context),
+              ),
+              title: Text(
+                'Your Result',
+                style: AppTextStyles.title(context),
+              ),
+            ),
+            body: const ResultSkeleton(),
+          );
+        }
         final BodyResult? result = state.result;
         if (result == null) {
           return Scaffold(

@@ -76,6 +76,19 @@ class BodyCubit extends Cubit<BodyState> {
   }
 
   Future<void> calculate() async {
+    if (!isClosed) {
+      emit(state.copyWith(isCalculating: true));
+    }
+    try {
+      await _calculateAndSave();
+    } finally {
+      if (!isClosed) {
+        emit(state.copyWith(isCalculating: false));
+      }
+    }
+  }
+
+  Future<void> _calculateAndSave() async {
     await _initFuture;
     if (isClosed) {
       return;
@@ -220,6 +233,10 @@ class BodyCubit extends Cubit<BodyState> {
       );
     } catch (_) {
       // Saved data is corrupt or unavailable — start fresh.
+    } finally {
+      if (!isClosed) {
+        emit(state.copyWith(isReady: true));
+      }
     }
   }
 
