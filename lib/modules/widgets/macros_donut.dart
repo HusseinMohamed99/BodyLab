@@ -148,7 +148,6 @@ class _MacrosDonutPainter extends CustomPainter {
         ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = 16
-        ..strokeCap = StrokeCap.butt;
       canvas.drawArc(
         rect,
         start + gap / 2,
