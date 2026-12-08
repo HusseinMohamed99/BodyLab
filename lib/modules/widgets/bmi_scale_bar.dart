@@ -78,10 +78,12 @@ class BmiScaleBar extends StatelessWidget {
                               ),
                             ),
                           ),
-                          Container(
+                          SizedBox(
                             width: 3.w,
                             height: 14.h,
-                            color: ColorManager.whiteColor,
+                            child: const ColoredBox(
+                              color: ColorManager.whiteColor,
+                            ),
                           ),
                         ],
                       ),
@@ -106,11 +108,10 @@ class BmiScaleBar extends StatelessWidget {
     );
   }
 
-  Widget _zone(double totalWidth, double from, double to, Color color) {
-    return Container(
-      width: totalWidth * (_fraction(to) - _fraction(from)),
-      height: 12.h,
-      color: color.withValues(alpha: 0.75),
-    );
-  }
+  Widget _zone(double totalWidth, double from, double to, Color color) =>
+      SizedBox(
+        width: totalWidth * (_fraction(to) - _fraction(from)),
+        height: 12.h,
+        child: ColoredBox(color: color.withValues(alpha: 0.75)),
+      );
 }
