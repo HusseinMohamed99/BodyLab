@@ -101,13 +101,15 @@ void main() {
     await tester.pumpWidget(const BodyLabApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Water'));
+    await tester.tap(find.byIcon(Icons.water_drop_outlined));
     await tester.pumpAndSettle();
 
     expect(find.text('Stay hydrated.'), findsOneWidget);
     expect(find.text('0 ml'), findsOneWidget);
     expect(find.text('Last 7 days'), findsOneWidget);
 
+    await tester.ensureVisible(find.byIcon(Icons.add_rounded));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pumpAndSettle();
     expect(find.text('250 ml'), findsOneWidget);
