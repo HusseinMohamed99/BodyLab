@@ -88,7 +88,7 @@ void main() {
 
     expect(find.text('Your Result'), findsOneWidget);
     expect(find.text('22.9'), findsOneWidget);
-    expect(find.text('Normal'), findsOneWidget);
+    expect(find.text('Normal'), findsNWidgets(2));
     expect(find.text('Right in the healthy zone. Nice work.'), findsOneWidget);
     expect(find.text('0.4 since last check'), findsOneWidget);
     expect(find.text('Health score'), findsOneWidget);
