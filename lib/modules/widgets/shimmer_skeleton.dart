@@ -67,7 +67,7 @@ class CheckSkeleton extends StatelessWidget {
           SizedBox(height: AppSpacing.md.h),
           SkeletonBox(height: 130.h, radius: AppRadius.xl),
           SizedBox(height: AppSpacing.xl.h),
-          SkeletonBox(height: 56.h, radius: AppRadius.lg),
+          SkeletonBox(height: 56.h),
         ],
       ),
     );
@@ -88,7 +88,7 @@ class HistorySkeleton extends StatelessWidget {
         if (index == 0) {
           return SkeletonBox(height: 190.h, radius: AppRadius.xl);
         }
-        return SkeletonBox(height: 92.h, radius: AppRadius.lg);
+        return SkeletonBox(height: 92.h);
       },
     );
   }
@@ -138,7 +138,7 @@ class ResultSkeleton extends StatelessWidget {
             ],
           ),
           SizedBox(height: AppSpacing.xl.h),
-          SkeletonBox(height: 96.h, radius: AppRadius.lg),
+          SkeletonBox(height: 96.h),
         ],
       ),
     );
