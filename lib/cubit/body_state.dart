@@ -195,6 +195,7 @@ class BodyState {
     this.history = const [],
     this.isReady = false,
     this.isCalculating = false,
+    this.waterByDay = const <String, int>{},
   });
 
   final bool isMale;
@@ -220,6 +221,9 @@ class BodyState {
   /// screen shows a shimmer skeleton reveal while this is true.
   final bool isCalculating;
 
+  /// Water intake in milliliters per calendar day (`yyyy-MM-dd`).
+  final Map<String, int> waterByDay;
+
   BodyState copyWith({
     bool? isMale,
     int? age,
@@ -233,6 +237,7 @@ class BodyState {
     List<BodyResult>? history,
     bool? isReady,
     bool? isCalculating,
+    Map<String, int>? waterByDay,
   }) {
     return BodyState(
       isMale: isMale ?? this.isMale,
@@ -248,6 +253,7 @@ class BodyState {
       history: history ?? this.history,
       isReady: isReady ?? this.isReady,
       isCalculating: isCalculating ?? this.isCalculating,
+      waterByDay: waterByDay ?? this.waterByDay,
     );
   }
 }

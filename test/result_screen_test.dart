@@ -94,6 +94,10 @@ void main() {
     expect(find.text('Health score'), findsOneWidget);
     expect(find.text('Your goal: 68 kg'), findsOneWidget);
     expect(find.text('2.0 kg to lose'), findsOneWidget);
+    expect(
+      find.text('About 5 weeks at this pace (500 kcal a day).'),
+      findsOneWidget,
+    );
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
     expect(find.text('Your numbers'), findsOneWidget);
@@ -119,11 +123,11 @@ void main() {
 
     expect(find.text('Your macros'), findsOneWidget);
     expect(find.text('Protein'), findsOneWidget);
-    expect(find.text('195'), findsOneWidget);
+    expect(find.text('195 g'), findsOneWidget);
     expect(find.text('Carbs'), findsOneWidget);
-    expect(find.text('259'), findsOneWidget);
+    expect(find.text('259 g'), findsOneWidget);
     expect(find.text('Fat'), findsOneWidget);
-    expect(find.text('86'), findsOneWidget);
+    expect(find.text('86 g'), findsOneWidget);
 
     expect(find.text('What to do next'), findsOneWidget);
     expect(find.text('Keep moving 150 minutes a week.'), findsOneWidget);

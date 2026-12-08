@@ -6,7 +6,7 @@ class HomeShell extends StatelessWidget {
   static final ValueNotifier<int> tabNotifier = ValueNotifier<int>(0);
 
   static void selectTab(int index) {
-    tabNotifier.value = index.clamp(0, 1);
+    tabNotifier.value = index.clamp(0, 2);
   }
 
   final int initialIndex;
@@ -46,6 +46,7 @@ class _HomeShellViewState extends State<_HomeShellView> {
             index: currentIndex,
             children: const <Widget>[
               BodyScreen(),
+              WaterScreen(),
               HistoryScreen(),
             ],
           ),
@@ -74,6 +75,11 @@ class _HomeShellViewState extends State<_HomeShellView> {
                   icon: Icon(Icons.monitor_heart_outlined),
                   activeIcon: Icon(Icons.monitor_heart_rounded),
                   label: 'Check',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.water_drop_outlined),
+                  activeIcon: Icon(Icons.water_drop_rounded),
+                  label: 'Water',
                 ),
                 BottomNavigationBarItem(
                   icon: Icon(Icons.history_rounded),
