@@ -82,8 +82,6 @@ class BodyResultScreen extends StatelessWidget {
                 ),
                 SizedBox(height: AppSpacing.lg.h),
                 _CategoryHeader(result: result),
-                SizedBox(height: AppSpacing.md.h),
-                BmiScaleBar(bmi: result.bmi),
                 SizedBox(height: AppSpacing.xl.h),
                 HealthScoreRing(score: result.healthScore),
                 if (result.targetWeight != null &&
@@ -181,7 +179,28 @@ class BodyResultScreen extends StatelessWidget {
                 SizedBox(height: AppSpacing.xl.h),
                 const ResultSectionTitle(title: 'Your macros'),
                 SizedBox(height: AppSpacing.md.h),
-                MacrosDonut(result: result),
+                _SegmentedMetricRow(
+                  segments: <_MetricSegmentData>[
+                    _MetricSegmentData(
+                      label: 'Protein',
+                      value: '${result.proteinGrams}',
+                      unit: 'g',
+                      accentColor: ColorManager.pinkColor,
+                    ),
+                    _MetricSegmentData(
+                      label: 'Carbs',
+                      value: '${result.carbsGrams}',
+                      unit: 'g',
+                      accentColor: ColorManager.cyanColor,
+                    ),
+                    _MetricSegmentData(
+                      label: 'Fat',
+                      value: '${result.fatGrams}',
+                      unit: 'g',
+                      accentColor: ColorManager.orangeColor,
+                    ),
+                  ],
+                ),
                 SizedBox(height: AppSpacing.xl.h),
                 const ResultSectionTitle(title: 'What to do next'),
                 SizedBox(height: AppSpacing.md.h),
@@ -543,13 +562,6 @@ class _GoalProgressCard extends StatelessWidget {
     return ((startAbs - currentAbs) / startAbs).clamp(0.0, 1.0);
   }
 
-  /// Weeks to target at a steady 500 kcal/day deficit or surplus,
-  /// using roughly 7700 kcal per kg of body weight.
-  int _etaWeeks(double kgToGoal) {
-    final double weeks = kgToGoal.abs() * 7700 / (500 * 7);
-    return weeks.ceil().clamp(1, 520).toInt();
-  }
-
   @override
   Widget build(BuildContext context) {
     final double diff = result.kgToGoal!;
@@ -612,14 +624,6 @@ class _GoalProgressCard extends StatelessWidget {
                   ColorManager.limeColor,
                 ),
               ),
-            ),
-          ],
-          if (diff.abs() >= 0.05) ...<Widget>[
-            SizedBox(height: AppSpacing.md.h),
-            Text(
-              'About ${_etaWeeks(diff)} weeks at this pace '
-              '(500 kcal a day).',
-              style: AppTextStyles.caption(context),
             ),
           ],
         ],
