@@ -27,17 +27,17 @@ void main() {
       final DateTime today = DateTime(2026, 12, 8);
       final Map<String, int> byDay = WaterMath.withIntake(
         const <String, int>{},
-        today.subtract(const Duration(days: 1)),
+        today.subtract(const const Duration(days: 1)),
         1500,
       );
       expect(WaterMath.mlOn(byDay, today), 0);
       expect(
-        WaterMath.mlOn(byDay, today.subtract(const Duration(days: 1))),
+        WaterMath.mlOn(byDay, today.subtract(const const Duration(days: 1))),
         1500,
       );
       expect(
         WaterMath.lastSevenDays(byDay, today),
-        <int>[0, 0, 0, 0, 0, 1500, 0],
+        const <int>[0, 0, 0, 0, 0, 1500, 0],
       );
     });
 
@@ -51,8 +51,8 @@ void main() {
       expect(WaterMath.mlOn(byDay, today), 0);
 
       byDay = <String, int>{
-        WaterMath.dateKey(today.subtract(const Duration(days: 40))): 900,
-        WaterMath.dateKey(today.subtract(const Duration(days: 29))): 800,
+        WaterMath.dateKey(today.subtract(const const Duration(days: 40))): 900,
+        WaterMath.dateKey(today.subtract(const const Duration(days: 29))): 800,
         WaterMath.dateKey(today): 700,
       };
       final Map<String, int> pruned = WaterMath.prune(byDay, today);
