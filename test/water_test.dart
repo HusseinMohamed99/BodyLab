@@ -101,7 +101,12 @@ void main() {
     await tester.pumpWidget(const BodyLabApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.water_drop_outlined));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomNavigationBar),
+        matching: find.text('Water'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Stay hydrated.'), findsOneWidget);
