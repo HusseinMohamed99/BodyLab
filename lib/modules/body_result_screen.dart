@@ -84,8 +84,6 @@ class BodyResultScreen extends StatelessWidget {
                 ),
                 SizedBox(height: AppSpacing.lg.h),
                 _CategoryHeader(result: result),
-                SizedBox(height: AppSpacing.md.h),
-                BmiScaleBar(bmi: result.bmi),
                 SizedBox(height: AppSpacing.xl.h),
                 HealthScoreRing(score: result.healthScore),
                 if (result.targetWeight != null &&
