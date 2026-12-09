@@ -172,7 +172,6 @@ class _HistoryStatsHeader extends StatelessWidget {
         border: Border.all(color: ColorManager.cardBorderColor),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
           _stat(context, '${stats.totalChecks}', 'Checks'),
           _stat(context, '${stats.bestHealthScore}', 'Best score'),
@@ -184,16 +183,21 @@ class _HistoryStatsHeader extends StatelessWidget {
   }
 
   Widget _stat(BuildContext context, String value, String label) {
-    return Column(
-      children: <Widget>[
-        Text(
-          value,
-          style: AppTextStyles.title(context)
-              .copyWith(color: ColorManager.limeColor),
+    return Expanded(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          children: <Widget>[
+            Text(
+              value,
+              style: AppTextStyles.title(context)
+                  .copyWith(color: ColorManager.limeColor),
+            ),
+            SizedBox(height: AppSpacing.xs.h),
+            Text(label, style: AppTextStyles.caption(context)),
+          ],
         ),
-        SizedBox(height: AppSpacing.xs.h),
-        Text(label, style: AppTextStyles.caption(context)),
-      ],
+      ),
     );
   }
 }

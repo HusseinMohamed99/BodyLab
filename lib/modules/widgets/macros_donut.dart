@@ -28,18 +28,21 @@ class MacrosDonut extends StatelessWidget {
                   size: Size(132.r, 132.r),
                   painter: const _MacrosDonutPainter(),
                 ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      '${result.tdee}',
-                      style: AppTextStyles.title(context),
-                    ),
-                    Text(
-                      'kcal / day',
-                      style: AppTextStyles.caption(context),
-                    ),
-                  ],
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        '${result.tdee}',
+                        style: AppTextStyles.title(context),
+                      ),
+                      Text(
+                        'kcal / day',
+                        style: AppTextStyles.caption(context),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

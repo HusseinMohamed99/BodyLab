@@ -164,6 +164,30 @@ class BodyResultScreen extends StatelessWidget {
                 SizedBox(height: AppSpacing.xl.h),
                 const ResultSectionTitle(title: 'Calorie goals'),
                 SizedBox(height: AppSpacing.md.h),
+                Row(
+                  children: <Widget>[
+                    _CalorieGoalCard(
+                      label: 'Lose',
+                      calories: result.loseCalories,
+                      color: ColorManager.cyanColor,
+                    ),
+                    SizedBox(width: AppSpacing.md.w),
+                    _CalorieGoalCard(
+                      label: 'Maintain',
+                      calories: result.maintainCalories,
+                      color: ColorManager.limeColor,
+                    ),
+                    SizedBox(width: AppSpacing.md.w),
+                    _CalorieGoalCard(
+                      label: 'Gain',
+                      calories: result.gainCalories,
+                      color: ColorManager.pinkColor,
+                    ),
+                  ],
+                ),
+                SizedBox(height: AppSpacing.xl.h),
+                const ResultSectionTitle(title: 'Your macros'),
+                SizedBox(height: AppSpacing.md.h),
                 MacrosDonut(result: result),
                 SizedBox(height: AppSpacing.xl.h),
                 const ResultSectionTitle(title: 'What to do next'),
@@ -382,6 +406,56 @@ class _CategoryHeader extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// One calorie-goal card (lose / maintain / gain) in the Calorie
+/// goals row. Values come from [BodyResult] getters so the 1200
+/// kcal floor on the lose goal is applied in one place.
+class _CalorieGoalCard extends StatelessWidget {
+  const _CalorieGoalCard({
+    required this.label,
+    required this.calories,
+    required this.color,
+  });
+
+  final String label;
+  final int calories;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm.w,
+          vertical: AppSpacing.md.h,
+        ),
+        decoration: BoxDecoration(
+          color: ColorManager.cardColor,
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+          border: Border.all(color: ColorManager.cardBorderColor),
+        ),
+        child: Column(
+          children: <Widget>[
+            Text(
+              label,
+              style: AppTextStyles.caption(context)
+                  .copyWith(color: color, fontWeight: FontWeight.w700),
+            ),
+            SizedBox(height: AppSpacing.xs.h),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$calories',
+                style: AppTextStyles.title(context),
+              ),
+            ),
+            Text('kcal', style: AppTextStyles.caption(context)),
+          ],
+        ),
       ),
     );
   }
