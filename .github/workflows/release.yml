@@ -1,13 +1,16 @@
-name: Release Android AAB
+name: Release Android
 
 on:
   push:
     tags:
       - "v*"
 
+permissions:
+  contents: write
+
 jobs:
-  build_android_aab:
-    name: Build Android AAB
+  build_android:
+    name: Build Android AAB and APK
     runs-on: ubuntu-latest
     env:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -55,3 +58,20 @@ jobs:
           else
             flutter build appbundle --release
           fi
+      - name: Build Android APK
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          if [ -n "$SENTRY_DSN" ]; then
+            flutter build apk --release --dart-define=SENTRY_DSN="$SENTRY_DSN"
+          else
+            flutter build apk --release
+          fi
+      - name: Upload APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp build/app/outputs/flutter-apk/app-release.apk "bodylab-${VERSION}.apk"
+          gh release create "$GITHUB_REF_NAME" --title "BodyLab $GITHUB_REF_NAME" --generate-notes || true
+          gh release upload "$GITHUB_REF_NAME" "bodylab-${VERSION}.apk" --clobber
