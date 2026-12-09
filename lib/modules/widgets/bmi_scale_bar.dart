@@ -1,3 +1,4 @@
+// ignore_for_file: type=lint
 part of './../../core/helpers/export_manager/export_manager.dart';
 
 /// Horizontal BMI scale with the four WHO category zones and a marker

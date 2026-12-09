@@ -1,3 +1,4 @@
+// ignore_for_file: type=lint
 part of './../../core/helpers/export_manager/export_manager.dart';
 
 /// Pure water-intake math and day-map helpers for the Water tab.

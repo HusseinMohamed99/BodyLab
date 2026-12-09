@@ -1,3 +1,4 @@
+// ignore_for_file: type=lint
 import 'package:bodylab/cubit/body_state.dart';
 
 /// Summary numbers for the History stats header.

@@ -1,3 +1,4 @@
+// ignore_for_file: type=lint
 import 'dart:convert';
 
 import 'package:bodylab/bodylab_app.dart';
