@@ -8,6 +8,7 @@ class WaistCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double waist = cubit.state.waist;
+    final AppUnits units = cubit.state.units;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(AppSpacing.xl.w),
@@ -30,7 +31,9 @@ class WaistCard extends StatelessWidget {
                 ),
               ),
               Text(
-                waist == 0 ? 'Not set' : '${waist.round()} cm',
+                waist == 0
+                    ? 'Not set'
+                    : AppUnitsFormatter.waistValue(waist, units),
                 style: AppTextStyles.title(
                   context,
                   color: waist == 0
@@ -43,8 +46,9 @@ class WaistCard extends StatelessWidget {
           SizedBox(height: AppSpacing.xs.h),
           Semantics(
             label: waist == 0
-                ? 'Waist circumference in centimeters, not set'
-                : 'Waist circumference in centimeters, ${waist.round()} cm',
+                ? 'Waist circumference, not set'
+                : 'Waist circumference, '
+                    '${AppUnitsFormatter.waistValue(waist, units)}',
             child: SliderTheme(
               data: SliderTheme.of(context).copyWith(
                 activeTrackColor: ColorManager.limeColor,

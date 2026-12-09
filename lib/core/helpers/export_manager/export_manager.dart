@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:bodylab/core/helpers/app_units_formatter.dart';
+import 'package:bodylab/core/helpers/history_stats_helper.dart';
 import 'package:bodylab/cubit/body_state.dart';
 import 'package:bodylab/generated/assets.dart';
 import 'package:flutter/material.dart';

@@ -11,6 +11,7 @@ class BodyCubit extends Cubit<BodyState> {
   static const String _historyKey = 'bodylab_history_v1';
   static const String _inputsKey = 'bodylab_inputs_v1';
   static const String _waterKey = 'bodylab_water_v1';
+  static const String _unitsKey = 'bodylab_units_v1';
 
   late final Future<void> _initFuture;
 
@@ -24,6 +25,22 @@ class BodyCubit extends Cubit<BodyState> {
 
   void setWaist(double waist) =>
       emit(state.copyWith(waist: waist.clamp(0, 150).toDouble()));
+
+  /// Switches the display unit system and persists the choice.
+  /// Internal values stay metric; only rendering converts.
+  Future<void> setUnits(AppUnits units) async {
+    await _initFuture;
+    if (isClosed) {
+      return;
+    }
+    emit(state.copyWith(units: units));
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_unitsKey, units.name);
+    } catch (_) {
+      // Saving is best-effort — the in-memory choice still works.
+    }
+  }
 
   void incrementAge() {
     if (state.age < 100) {
@@ -168,6 +185,9 @@ class BodyCubit extends Cubit<BodyState> {
       kgToGoal: state.targetWeight == null
           ? null
           : (state.weight - state.targetWeight!).toDouble(),
+      weightKg: state.weight,
+      waistCm: state.waist > 0 ? state.waist : null,
+      isMale: state.isMale,
     );
 
     final List<BodyResult> history = <BodyResult>[result, ...state.history];
@@ -190,6 +210,8 @@ class BodyCubit extends Cubit<BodyState> {
       final String? inputsRaw = prefs.getString(_inputsKey);
       final String? historyRaw = prefs.getString(_historyKey);
       final String? waterRaw = prefs.getString(_waterKey);
+      final AppUnits savedUnits =
+          AppUnits.fromName(prefs.getString(_unitsKey));
 
       Map<String, int> waterByDay = const <String, int>{};
       if (waterRaw != null && waterRaw.isNotEmpty) {
@@ -221,7 +243,15 @@ class BodyCubit extends Cubit<BodyState> {
 
       if (inputsRaw == null || inputsRaw.isEmpty) {
         if (!isClosed) {
-          emit(state.copyWith(history: history, waterByDay: waterByDay));
+          emit(
+            state.copyWith(
+              history: history,
+              waterByDay: waterByDay,
+              units: state.units == initial.units
+                  ? savedUnits
+                  : state.units,
+            ),
+          );
         }
         return;
       }
@@ -279,6 +309,9 @@ class BodyCubit extends Cubit<BodyState> {
               : current.waist,
           history: history,
           waterByDay: waterByDay,
+          units: current.units == initial.units
+              ? savedUnits
+              : current.units,
         ),
       );
     } catch (_) {

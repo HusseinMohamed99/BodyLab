@@ -47,9 +47,11 @@ class BodyResultScreen extends StatelessWidget {
           );
         }
 
-        final String idealWeightRange =
-            '${result.idealWeightMin.toStringAsFixed(1)} – '
-            '${result.idealWeightMax.toStringAsFixed(1)}';
+        final String idealWeightRange = AppUnitsFormatter.weightRange(
+          result.idealWeightMin,
+          result.idealWeightMax,
+          state.units,
+        );
         final String whtrUnit = result.whtr == null
             ? 'set waist on input'
             : (result.whtrCategory ?? _whtrLabel(result.whtr!));
@@ -82,12 +84,18 @@ class BodyResultScreen extends StatelessWidget {
                 ),
                 SizedBox(height: AppSpacing.lg.h),
                 _CategoryHeader(result: result),
+                SizedBox(height: AppSpacing.md.h),
+                BmiScaleBar(bmi: result.bmi),
                 SizedBox(height: AppSpacing.xl.h),
                 HealthScoreRing(score: result.healthScore),
                 if (result.targetWeight != null &&
                     result.kgToGoal != null) ...<Widget>[
                   SizedBox(height: AppSpacing.lg.h),
-                  _GoalProgressCard(result: result, history: state.history),
+                  _GoalProgressCard(
+                    result: result,
+                    history: state.history,
+                    units: state.units,
+                  ),
                 ],
                 SizedBox(height: AppSpacing.xl.h),
                 const ResultSectionTitle(title: 'Your numbers'),
@@ -117,7 +125,7 @@ class BodyResultScreen extends StatelessWidget {
                     StatTile(
                       label: 'Ideal weight',
                       value: idealWeightRange,
-                      unit: 'kg',
+                      unit: AppUnitsFormatter.weightUnit(state.units),
                       icon: Icons.monitor_weight_rounded,
                       color: ColorManager.cyanColor,
                     ),
@@ -125,7 +133,7 @@ class BodyResultScreen extends StatelessWidget {
                     StatTile(
                       label: 'Body fat',
                       value: '${result.bodyFat.toStringAsFixed(1)}%',
-                      unit: 'estimate',
+                      unit: result.bodyFatCategory ?? 'estimate',
                       icon: Icons.pie_chart_rounded,
                       color: ColorManager.orangeColor,
                     ),
@@ -510,10 +518,12 @@ class _GoalProgressCard extends StatelessWidget {
   const _GoalProgressCard({
     required this.result,
     required this.history,
+    required this.units,
   });
 
   final BodyResult result;
   final List<BodyResult> history;
+  final AppUnits units;
 
   double? _computeStoredProgress() {
     final int? target = result.targetWeight;
@@ -554,9 +564,13 @@ class _GoalProgressCard extends StatelessWidget {
     final String line = diff.abs() < 0.05
         ? 'You are at your goal.'
         : diff > 0
-            ? '${diff.toStringAsFixed(1)} kg to lose'
-            : '${diff.abs().toStringAsFixed(1)} kg to gain';
+            ? '${AppUnitsFormatter.weightDelta(diff, units)} to lose'
+            : '${AppUnitsFormatter.weightDelta(diff.abs(), units)} '
+                'to gain';
     final double? progress = _computeStoredProgress();
+    final String goalText =
+        '${AppUnitsFormatter.weightValue(result.targetWeight!, units)} '
+        '${AppUnitsFormatter.weightUnit(units)}';
 
     return Container(
       width: double.infinity,
@@ -582,7 +596,7 @@ class _GoalProgressCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Your goal: ${result.targetWeight} kg',
+                      'Your goal: $goalText',
                       style: AppTextStyles.title(context),
                     ),
                     SizedBox(height: AppSpacing.xs.h),
