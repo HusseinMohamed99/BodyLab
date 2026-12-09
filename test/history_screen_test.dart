@@ -100,16 +100,6 @@ void main() {
     expect(find.text('20/11'), findsOneWidget);
     expect(find.text('06/12 · Latest'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('22.4'),
-      150,
-      scrollable: find.descendant(
-        of: find.byType(HistoryScreen),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    await tester.pumpAndSettle();
-
     expect(find.text('22.4'), findsOneWidget);
     expect(find.text('Normal'), findsOneWidget);
     expect(find.text('2510 kcal / day  ·  100/100 score'), findsOneWidget);
@@ -153,15 +143,6 @@ void main() {
     await tester.tap(find.text('History'));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('22.4'),
-      150,
-      scrollable: find.descendant(
-        of: find.byType(HistoryScreen),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    await tester.pumpAndSettle();
     expect(find.text('22.4'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.delete_outline_rounded));
