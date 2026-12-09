@@ -1,3 +1,4 @@
+import 'package:bodylab/core/helpers/app_units_formatter.dart';
 import 'package:flutter/material.dart';
 
 enum ActivityLevel { sedentary, light, moderate, active, athlete }
@@ -71,6 +72,9 @@ class BodyResult {
     this.bmiDelta,
     this.targetWeight,
     this.kgToGoal,
+    this.weightKg,
+    this.waistCm,
+    this.isMale,
   });
 
   factory BodyResult.fromJson(Map<String, dynamic> json) {
@@ -95,6 +99,9 @@ class BodyResult {
       bmiDelta: (json['bmiDelta'] as num?)?.toDouble(),
       targetWeight: json['targetWeight'] as int?,
       kgToGoal: (json['kgToGoal'] as num?)?.toDouble(),
+      weightKg: json['weightKg'] as int?,
+      waistCm: (json['waistCm'] as num?)?.toDouble(),
+      isMale: json['isMale'] as bool?,
     );
   }
 
@@ -130,6 +137,56 @@ class BodyResult {
 
   /// Current weight minus target weight (positive = to lose).
   final double? kgToGoal;
+
+  /// Weight at check time in kg. Null on checks saved before this
+  /// field existed; history stats and CSV leave those blank rather
+  /// than guessing.
+  final int? weightKg;
+
+  /// Waist at check time in cm, null when not entered or on old
+  /// checks saved before this field existed.
+  final double? waistCm;
+
+  /// Sex at check time, needed for the body-fat category ranges.
+  /// Null on old checks, which then show no category label.
+  final bool? isMale;
+
+  /// Body-fat category from the standard ACE ranges (sex-specific).
+  /// Null when [isMale] is unknown (old saved checks).
+  String? get bodyFatCategory {
+    final bool? male = isMale;
+    if (male == null) {
+      return null;
+    }
+    if (male) {
+      if (bodyFat < 6) {
+        return 'Essential';
+      }
+      if (bodyFat < 14) {
+        return 'Athletic';
+      }
+      if (bodyFat < 18) {
+        return 'Fitness';
+      }
+      if (bodyFat < 25) {
+        return 'Average';
+      }
+      return 'Obese';
+    }
+    if (bodyFat < 14) {
+      return 'Essential';
+    }
+    if (bodyFat < 21) {
+      return 'Athletic';
+    }
+    if (bodyFat < 25) {
+      return 'Fitness';
+    }
+    if (bodyFat < 32) {
+      return 'Average';
+    }
+    return 'Obese';
+  }
 
   /// Daily calorie target for steady weight loss (floored at 1200 kcal).
   int get loseCalories => (tdee - 500).clamp(1200, 100000);
@@ -178,6 +235,9 @@ class BodyResult {
       'bmiDelta': bmiDelta,
       'targetWeight': targetWeight,
       'kgToGoal': kgToGoal,
+      'weightKg': weightKg,
+      'waistCm': waistCm,
+      'isMale': isMale,
     };
   }
 }
@@ -195,6 +255,8 @@ class BodyState {
     this.history = const [],
     this.isReady = false,
     this.isCalculating = false,
+    this.waterByDay = const <String, int>{},
+    this.units = AppUnits.metric,
   });
 
   final bool isMale;
@@ -220,6 +282,12 @@ class BodyState {
   /// screen shows a shimmer skeleton reveal while this is true.
   final bool isCalculating;
 
+  /// Water intake in milliliters per calendar day (`yyyy-MM-dd`).
+  final Map<String, int> waterByDay;
+
+  /// Display unit system; internal values always stay metric.
+  final AppUnits units;
+
   BodyState copyWith({
     bool? isMale,
     int? age,
@@ -233,6 +301,8 @@ class BodyState {
     List<BodyResult>? history,
     bool? isReady,
     bool? isCalculating,
+    Map<String, int>? waterByDay,
+    AppUnits? units,
   }) {
     return BodyState(
       isMale: isMale ?? this.isMale,
@@ -248,6 +318,8 @@ class BodyState {
       history: history ?? this.history,
       isReady: isReady ?? this.isReady,
       isCalculating: isCalculating ?? this.isCalculating,
+      waterByDay: waterByDay ?? this.waterByDay,
+      units: units ?? this.units,
     );
   }
 }

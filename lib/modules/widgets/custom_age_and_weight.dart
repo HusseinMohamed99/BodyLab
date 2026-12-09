@@ -22,8 +22,11 @@ class CustomAgeAndWeightWidget extends StatelessWidget {
         Expanded(
           child: ChangeAgeAndWeightWidget(
             title: 'WEIGHT',
-            value: '${cubit.state.weight}',
-            unit: 'kg',
+            value: AppUnitsFormatter.weightValue(
+              cubit.state.weight,
+              cubit.state.units,
+            ),
+            unit: AppUnitsFormatter.weightUnit(cubit.state.units),
             onIncrement: cubit.incrementWeight,
             onDecrement: cubit.decrementWeight,
           ),

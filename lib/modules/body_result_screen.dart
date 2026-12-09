@@ -47,9 +47,11 @@ class BodyResultScreen extends StatelessWidget {
           );
         }
 
-        final String idealWeightRange =
-            '${result.idealWeightMin.toStringAsFixed(1)} – '
-            '${result.idealWeightMax.toStringAsFixed(1)}';
+        final String idealWeightRange = AppUnitsFormatter.weightRange(
+          result.idealWeightMin,
+          result.idealWeightMax,
+          state.units,
+        );
         final String whtrUnit = result.whtr == null
             ? 'set waist on input'
             : (result.whtrCategory ?? _whtrLabel(result.whtr!));
@@ -82,12 +84,18 @@ class BodyResultScreen extends StatelessWidget {
                 ),
                 SizedBox(height: AppSpacing.lg.h),
                 _CategoryHeader(result: result),
+                SizedBox(height: AppSpacing.lg.h),
+                BmiScaleBar(bmi: result.bmi),
                 SizedBox(height: AppSpacing.xl.h),
                 HealthScoreRing(score: result.healthScore),
                 if (result.targetWeight != null &&
                     result.kgToGoal != null) ...<Widget>[
                   SizedBox(height: AppSpacing.lg.h),
-                  _GoalProgressCard(result: result, history: state.history),
+                  _GoalProgressCard(
+                    result: result,
+                    history: state.history,
+                    units: state.units,
+                  ),
                 ],
                 SizedBox(height: AppSpacing.xl.h),
                 const ResultSectionTitle(title: 'Your numbers'),
@@ -117,7 +125,7 @@ class BodyResultScreen extends StatelessWidget {
                     StatTile(
                       label: 'Ideal weight',
                       value: idealWeightRange,
-                      unit: 'kg',
+                      unit: AppUnitsFormatter.weightUnit(state.units),
                       icon: Icons.monitor_weight_rounded,
                       color: ColorManager.cyanColor,
                     ),
@@ -125,7 +133,7 @@ class BodyResultScreen extends StatelessWidget {
                     StatTile(
                       label: 'Body fat',
                       value: '${result.bodyFat.toStringAsFixed(1)}%',
-                      unit: 'estimate',
+                      unit: result.bodyFatCategory ?? 'estimate',
                       icon: Icons.pie_chart_rounded,
                       color: ColorManager.orangeColor,
                     ),
@@ -156,51 +164,31 @@ class BodyResultScreen extends StatelessWidget {
                 SizedBox(height: AppSpacing.xl.h),
                 const ResultSectionTitle(title: 'Calorie goals'),
                 SizedBox(height: AppSpacing.md.h),
-                _SegmentedMetricRow(
-                  segments: <_MetricSegmentData>[
-                    _MetricSegmentData(
+                Row(
+                  children: <Widget>[
+                    _CalorieGoalCard(
                       label: 'Lose',
-                      value: '${result.loseCalories}',
-                      unit: 'kcal',
+                      calories: result.loseCalories,
+                      color: ColorManager.cyanColor,
                     ),
-                    _MetricSegmentData(
+                    SizedBox(width: AppSpacing.md.w),
+                    _CalorieGoalCard(
                       label: 'Maintain',
-                      value: '${result.maintainCalories}',
-                      unit: 'kcal',
-                      highlighted: true,
+                      calories: result.maintainCalories,
+                      color: ColorManager.limeColor,
                     ),
-                    _MetricSegmentData(
+                    SizedBox(width: AppSpacing.md.w),
+                    _CalorieGoalCard(
                       label: 'Gain',
-                      value: '${result.gainCalories}',
-                      unit: 'kcal',
+                      calories: result.gainCalories,
+                      color: ColorManager.pinkColor,
                     ),
                   ],
                 ),
                 SizedBox(height: AppSpacing.xl.h),
                 const ResultSectionTitle(title: 'Your macros'),
                 SizedBox(height: AppSpacing.md.h),
-                _SegmentedMetricRow(
-                  segments: <_MetricSegmentData>[
-                    _MetricSegmentData(
-                      label: 'Protein',
-                      value: '${result.proteinGrams}',
-                      unit: 'g',
-                      accentColor: ColorManager.pinkColor,
-                    ),
-                    _MetricSegmentData(
-                      label: 'Carbs',
-                      value: '${result.carbsGrams}',
-                      unit: 'g',
-                      accentColor: ColorManager.cyanColor,
-                    ),
-                    _MetricSegmentData(
-                      label: 'Fat',
-                      value: '${result.fatGrams}',
-                      unit: 'g',
-                      accentColor: ColorManager.orangeColor,
-                    ),
-                  ],
-                ),
+                MacrosDonut(result: result),
                 SizedBox(height: AppSpacing.xl.h),
                 const ResultSectionTitle(title: 'What to do next'),
                 SizedBox(height: AppSpacing.md.h),
@@ -297,7 +285,7 @@ class BodyResultScreen extends StatelessWidget {
                         label: 'My history',
                         child: ElevatedButton(
                           onPressed: () {
-                            HomeShell.selectTab(1);
+                            HomeShell.selectTab(2);
                             Navigator.of(context).popUntil(
                               (Route<dynamic> route) => route.isFirst,
                             );
@@ -423,104 +411,50 @@ class _CategoryHeader extends StatelessWidget {
   }
 }
 
-class _MetricSegmentData {
-  const _MetricSegmentData({
+/// One calorie-goal card (lose / maintain / gain) in the Calorie
+/// goals row. Values come from [BodyResult] getters so the 1200
+/// kcal floor on the lose goal is applied in one place.
+class _CalorieGoalCard extends StatelessWidget {
+  const _CalorieGoalCard({
     required this.label,
-    required this.value,
-    required this.unit,
-    this.highlighted = false,
-    this.accentColor,
+    required this.calories,
+    required this.color,
   });
 
   final String label;
-  final String value;
-  final String unit;
-  final bool highlighted;
-  final Color? accentColor;
-}
-
-class _SegmentedMetricRow extends StatelessWidget {
-  const _SegmentedMetricRow({required this.segments});
-
-  final List<_MetricSegmentData> segments;
+  final int calories;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(AppRadius.lg.r),
-        border: Border.all(color: ColorManager.cardBorderColor),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: IntrinsicHeight(
-        child: Row(
-          children: List<Widget>.generate(segments.length * 2 - 1, (int i) {
-            if (i.isOdd) {
-              return const VerticalDivider(
-                width: 1,
-                thickness: 1,
-                color: ColorManager.dividerColor,
-              );
-            }
-            final _MetricSegmentData segment = segments[i ~/ 2];
-            final bool highlighted = segment.highlighted;
-            return Expanded(
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.lg.h,
-                  horizontal: AppSpacing.sm.w,
-                ),
-                color: highlighted
-                    ? ColorManager.limeColor
-                    : Colors.transparent,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    if (segment.accentColor != null) ...<Widget>[
-                      Container(
-                        width: 20.w,
-                        height: 3.h,
-                        decoration: BoxDecoration(
-                          color: segment.accentColor,
-                          borderRadius: BorderRadius.circular(AppRadius.sm.r),
-                        ),
-                      ),
-                      SizedBox(height: AppSpacing.xs.h),
-                    ],
-                    Text(
-                      segment.label,
-                      style: AppTextStyles.caption(
-                        context,
-                        color: highlighted
-                            ? ColorManager.blackColor
-                            : ColorManager.mutedColor,
-                      ).copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    SizedBox(height: AppSpacing.xs.h),
-                    Text(
-                      segment.value,
-                      style: AppTextStyles.title(
-                        context,
-                        color: highlighted
-                            ? ColorManager.blackColor
-                            : ColorManager.whiteColor,
-                      ),
-                    ),
-                    Text(
-                      segment.unit,
-                      style: AppTextStyles.caption(
-                        context,
-                        color: highlighted
-                            ? ColorManager.blackColor
-                            : ColorManager.mutedColor,
-                      ),
-                    ),
-                  ],
-                ),
+    return Expanded(
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm.w,
+          vertical: AppSpacing.md.h,
+        ),
+        decoration: BoxDecoration(
+          color: ColorManager.cardColor,
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+          border: Border.all(color: ColorManager.cardBorderColor),
+        ),
+        child: Column(
+          children: <Widget>[
+            Text(
+              label,
+              style: AppTextStyles.caption(context)
+                  .copyWith(color: color, fontWeight: FontWeight.w700),
+            ),
+            SizedBox(height: AppSpacing.xs.h),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$calories',
+                style: AppTextStyles.title(context),
               ),
-            );
-          }),
+            ),
+            Text('kcal', style: AppTextStyles.caption(context)),
+          ],
         ),
       ),
     );
@@ -531,10 +465,12 @@ class _GoalProgressCard extends StatelessWidget {
   const _GoalProgressCard({
     required this.result,
     required this.history,
+    required this.units,
   });
 
   final BodyResult result;
   final List<BodyResult> history;
+  final AppUnits units;
 
   double? _computeStoredProgress() {
     final int? target = result.targetWeight;
@@ -562,15 +498,26 @@ class _GoalProgressCard extends StatelessWidget {
     return ((startAbs - currentAbs) / startAbs).clamp(0.0, 1.0);
   }
 
+  /// Weeks to target at a steady 500 kcal/day deficit or surplus,
+  /// using roughly 7700 kcal per kg of body weight.
+  int _etaWeeks(double kgToGoal) {
+    final double weeks = kgToGoal.abs() * 7700 / (500 * 7);
+    return weeks.ceil().clamp(1, 520).toInt();
+  }
+
   @override
   Widget build(BuildContext context) {
     final double diff = result.kgToGoal!;
     final String line = diff.abs() < 0.05
         ? 'You are at your goal.'
         : diff > 0
-            ? '${diff.toStringAsFixed(1)} kg to lose'
-            : '${diff.abs().toStringAsFixed(1)} kg to gain';
+            ? '${AppUnitsFormatter.weightDelta(diff, units)} to lose'
+            : '${AppUnitsFormatter.weightDelta(diff.abs(), units)} '
+                'to gain';
     final double? progress = _computeStoredProgress();
+    final String goalText =
+        '${AppUnitsFormatter.weightValue(result.targetWeight!, units)} '
+        '${AppUnitsFormatter.weightUnit(units)}';
 
     return Container(
       width: double.infinity,
@@ -596,7 +543,7 @@ class _GoalProgressCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Your goal: ${result.targetWeight} kg',
+                      'Your goal: $goalText',
                       style: AppTextStyles.title(context),
                     ),
                     SizedBox(height: AppSpacing.xs.h),
@@ -624,6 +571,14 @@ class _GoalProgressCard extends StatelessWidget {
                   ColorManager.limeColor,
                 ),
               ),
+            ),
+          ],
+          if (diff.abs() >= 0.05) ...<Widget>[
+            SizedBox(height: AppSpacing.md.h),
+            Text(
+              'About ${_etaWeeks(diff)} weeks at this pace '
+              '(500 kcal a day).',
+              style: AppTextStyles.caption(context),
             ),
           ],
         ],

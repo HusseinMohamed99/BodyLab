@@ -10,6 +10,8 @@ class BodyCubit extends Cubit<BodyState> {
 
   static const String _historyKey = 'bodylab_history_v1';
   static const String _inputsKey = 'bodylab_inputs_v1';
+  static const String _waterKey = 'bodylab_water_v1';
+  static const String _unitsKey = 'bodylab_units_v1';
 
   late final Future<void> _initFuture;
 
@@ -23,6 +25,22 @@ class BodyCubit extends Cubit<BodyState> {
 
   void setWaist(double waist) =>
       emit(state.copyWith(waist: waist.clamp(0, 150).toDouble()));
+
+  /// Switches the display unit system and persists the choice.
+  /// Internal values stay metric; only rendering converts.
+  Future<void> setUnits(AppUnits units) async {
+    await _initFuture;
+    if (isClosed) {
+      return;
+    }
+    emit(state.copyWith(units: units));
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_unitsKey, units.name);
+    } catch (_) {
+      // Saving is best-effort — the in-memory choice still works.
+    }
+  }
 
   void incrementAge() {
     if (state.age < 100) {
@@ -73,6 +91,40 @@ class BodyCubit extends Cubit<BodyState> {
     }
     emit(state.copyWith(history: const []));
     await _save();
+  }
+
+  /// Logs [ml] more water for today (negative removes).
+  Future<void> addWater(int ml) async {
+    await _initFuture;
+    if (isClosed) {
+      return;
+    }
+    final DateTime today = DateTime.now();
+    final int next = WaterMath.mlOn(state.waterByDay, today) + ml;
+    emit(
+      state.copyWith(
+        waterByDay: WaterMath.withIntake(state.waterByDay, today, next),
+      ),
+    );
+    await _saveWater();
+  }
+
+  /// Sets today's intake to exactly [glasses] glasses.
+  Future<void> setWaterGlasses(int glasses) async {
+    await _initFuture;
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        waterByDay: WaterMath.withIntake(
+          state.waterByDay,
+          DateTime.now(),
+          glasses * WaterMath.glassMl,
+        ),
+      ),
+    );
+    await _saveWater();
   }
 
   Future<void> calculate() async {
@@ -133,6 +185,9 @@ class BodyCubit extends Cubit<BodyState> {
       kgToGoal: state.targetWeight == null
           ? null
           : (state.weight - state.targetWeight!).toDouble(),
+      weightKg: state.weight,
+      waistCm: state.waist > 0 ? state.waist : null,
+      isMale: state.isMale,
     );
 
     final List<BodyResult> history = <BodyResult>[result, ...state.history];
@@ -154,6 +209,22 @@ class BodyCubit extends Cubit<BodyState> {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final String? inputsRaw = prefs.getString(_inputsKey);
       final String? historyRaw = prefs.getString(_historyKey);
+      final String? waterRaw = prefs.getString(_waterKey);
+      final AppUnits savedUnits =
+          AppUnits.fromName(prefs.getString(_unitsKey));
+
+      Map<String, int> waterByDay = const <String, int>{};
+      if (waterRaw != null && waterRaw.isNotEmpty) {
+        final Map<String, dynamic> decoded =
+            jsonDecode(waterRaw) as Map<String, dynamic>;
+        waterByDay = WaterMath.prune(
+          decoded.map(
+            (String key, dynamic value) =>
+                MapEntry<String, int>(key, (value as num).toInt()),
+          ),
+          DateTime.now(),
+        );
+      }
 
       List<BodyResult> history = const [];
       if (historyRaw != null && historyRaw.isNotEmpty) {
@@ -171,8 +242,16 @@ class BodyCubit extends Cubit<BodyState> {
       }
 
       if (inputsRaw == null || inputsRaw.isEmpty) {
-        if (history.isNotEmpty && !isClosed) {
-          emit(state.copyWith(history: history));
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              history: history,
+              waterByDay: waterByDay,
+              units: state.units == initial.units
+                  ? savedUnits
+                  : state.units,
+            ),
+          );
         }
         return;
       }
@@ -229,6 +308,10 @@ class BodyCubit extends Cubit<BodyState> {
               ? savedWaist
               : current.waist,
           history: history,
+          waterByDay: waterByDay,
+          units: current.units == initial.units
+              ? savedUnits
+              : current.units,
         ),
       );
     } catch (_) {
@@ -261,6 +344,15 @@ class BodyCubit extends Cubit<BodyState> {
       );
     } catch (_) {
       // Saving is best-effort — the in-memory result still works.
+    }
+  }
+
+  Future<void> _saveWater() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_waterKey, jsonEncode(state.waterByDay));
+    } catch (_) {
+      // Saving is best-effort — the in-memory intake still works.
     }
   }
 

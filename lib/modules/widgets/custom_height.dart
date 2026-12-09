@@ -8,6 +8,7 @@ class CustomHeightWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double height = cubit.state.height;
+    final AppUnits units = cubit.state.units;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(AppSpacing.xl.w),
@@ -35,7 +36,7 @@ class CustomHeightWidget extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.lg.r),
                 ),
                 child: Text(
-                  'cm',
+                  units.isImperial ? 'ft/in' : 'cm',
                   style: AppTextStyles.caption(
                     context,
                     color: ColorManager.cyanColor,
@@ -51,12 +52,12 @@ class CustomHeightWidget extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                height.round().toString(),
+                AppUnitsFormatter.heightValue(height, units),
                 style: AppTextStyles.displayLarge(context),
               ),
               SizedBox(width: AppSpacing.xs.w),
               Text(
-                'cm',
+                units.isImperial ? '' : 'cm',
                 style: AppTextStyles.body(
                   context,
                   color: ColorManager.mutedColor,
@@ -66,7 +67,9 @@ class CustomHeightWidget extends StatelessWidget {
             ],
           ),
           Semantics(
-            label: 'Height in centimeters, ${height.round()} cm',
+            label: units.isImperial
+                ? 'Height, ${AppUnitsFormatter.heightValue(height, units)}'
+                : 'Height in centimeters, ${height.round()} cm',
             child: SliderTheme(
               data: SliderTheme.of(context).copyWith(
                 activeTrackColor: ColorManager.limeColor,
@@ -88,8 +91,14 @@ class CustomHeightWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('120', style: AppTextStyles.caption(context)),
-              Text('220', style: AppTextStyles.caption(context)),
+              Text(
+                AppUnitsFormatter.heightValue(120, units),
+                style: AppTextStyles.caption(context),
+              ),
+              Text(
+                AppUnitsFormatter.heightValue(220, units),
+                style: AppTextStyles.caption(context),
+              ),
             ],
           ),
         ],

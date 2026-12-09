@@ -55,6 +55,14 @@ class _BodyScreenState extends State<BodyScreen> {
                 color: ColorManager.limeColor,
               ).copyWith(letterSpacing: 3),
             ),
+            actions: <Widget>[
+              _UnitsToggle(
+                units: state.units,
+                onChanged: (AppUnits units) =>
+                    unawaited(cubit.setUnits(units)),
+              ),
+              SizedBox(width: AppSpacing.md.w),
+            ],
           ),
           body: !state.isReady
               ? const CheckSkeleton()
@@ -108,8 +116,11 @@ class _BodyScreenState extends State<BodyScreen> {
                     title: 'TARGET WEIGHT',
                     value: state.targetWeight == null
                         ? '—'
-                        : '${state.targetWeight}',
-                    unit: 'kg',
+                        : AppUnitsFormatter.weightValue(
+                            state.targetWeight!,
+                            state.units,
+                          ),
+                    unit: AppUnitsFormatter.weightUnit(state.units),
                     onIncrement: cubit.incrementTarget,
                     onDecrement: cubit.decrementTarget,
                   ),
@@ -145,6 +156,69 @@ class _BodyScreenState extends State<BodyScreen> {
             ),
         );
       },
+    );
+  }
+}
+
+
+/// Metric/imperial switch in the Check header. Display-only: state
+/// and formulas stay metric, conversion happens when rendering.
+class _UnitsToggle extends StatelessWidget {
+  const _UnitsToggle({required this.units, required this.onChanged});
+
+  final AppUnits units;
+  final ValueChanged<AppUnits> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: ColorManager.cardColor,
+        borderRadius: BorderRadius.circular(AppRadius.pill.r),
+        border: Border.all(color: ColorManager.cardBorderColor),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          _option(context, AppUnits.metric, 'kg'),
+          _option(context, AppUnits.imperial, 'lb'),
+        ],
+      ),
+    );
+  }
+
+  Widget _option(BuildContext context, AppUnits option, String label) {
+    final bool selected = units == option;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: option == AppUnits.metric
+          ? 'Use metric units'
+          : 'Use imperial units',
+      child: InkWell(
+        onTap: () => onChanged(option),
+        borderRadius: BorderRadius.circular(AppRadius.pill.r),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 40),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.md.w),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected
+                ? ColorManager.limeColor
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.pill.r),
+          ),
+          child: Text(
+            label,
+            style: AppTextStyles.caption(
+              context,
+              color: selected
+                  ? ColorManager.blackColor
+                  : ColorManager.mutedColor,
+            ).copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
     );
   }
 }
