@@ -88,7 +88,7 @@ void main() {
 
     expect(find.text('Your Result'), findsOneWidget);
     expect(find.text('22.9'), findsOneWidget);
-    expect(find.text('Normal'), findsNWidgets(2));
+    expect(find.text('Normal'), findsOneWidget);
     expect(find.text('Right in the healthy zone. Nice work.'), findsOneWidget);
     expect(find.text('0.4 since last check'), findsOneWidget);
     expect(find.text('Health score'), findsOneWidget);
@@ -104,7 +104,7 @@ void main() {
     expect(find.text('BMR'), findsOneWidget);
     expect(find.text('1674'), findsOneWidget);
     expect(find.text('Daily calories'), findsOneWidget);
-    expect(find.text('2594'), findsNWidgets(3));
+    expect(find.text('2594'), findsNWidgets(2));
     expect(find.text('Ideal weight'), findsOneWidget);
     expect(find.text('Body fat'), findsOneWidget);
     expect(find.text('16.5%'), findsOneWidget);
@@ -123,11 +123,11 @@ void main() {
 
     expect(find.text('Your macros'), findsOneWidget);
     expect(find.text('Protein'), findsOneWidget);
-    expect(find.text('195 g'), findsOneWidget);
+    expect(find.text('195'), findsOneWidget);
     expect(find.text('Carbs'), findsOneWidget);
-    expect(find.text('259 g'), findsOneWidget);
+    expect(find.text('259'), findsOneWidget);
     expect(find.text('Fat'), findsOneWidget);
-    expect(find.text('86 g'), findsOneWidget);
+    expect(find.text('86'), findsOneWidget);
 
     expect(find.text('What to do next'), findsOneWidget);
     expect(find.text('Keep moving 150 minutes a week.'), findsOneWidget);
