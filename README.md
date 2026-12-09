@@ -2,14 +2,24 @@
 
 [![forthebadge](https://forthebadge.com/images/badges/made-with-flutter.svg)](https://flutter.dev/)
 
-**Version:** 2.2.0+19
+**Version:** 2.3.0+20
 
 BodyLab is a fast, offline-first body-metrics app for Android and iOS. Enter your gender, height, age, weight, activity level, and optional waist & target weight once — and get a full report: BMI with an animated gauge, BMR, daily calories (TDEE), ideal weight range, body-fat estimate, water intake, macros, waist-to-height ratio, and an indicative health score. Everything is calculated and saved locally on your device (the latest 20 checks).
+
+## What's new in 2.3.0
+
+- **Shimmer loading** — skeleton placeholders while saved data loads and while your result calculates
+- **Status-bar fix** — dark status/navigation bars with light icons, consistent from splash to result
+- **Water tracker** — third tab with a daily goal from your weight (35 ml/kg), tap-to-log glasses, animated progress ring, per-day persistence and a last-7-days strip
+- **Result visuals** — macros donut chart, BMI scale bar showing where you sit, and a goal ETA ("about X weeks at this pace")
+- **Units toggle** — metric/imperial (kg↔lb, cm↔ft/in) persisted across launches; internal math stays metric
+- **History stats & export** — totals, best health score, BMI change since your first check, this month's count, and CSV export via share
+- **Body-fat category** — Essential/Athletic/Fitness/Average/Obese label from the standard sex-specific ranges
 
 ## What you get from one tap
 
 - **Splash & OnBoarding** — 1.2s animated Neon Lab splash screen followed by a 4-page first-run onboarding flow (`bodylab_onboarding_seen_v1`; skipped for returning users)
-- **Two-tab Home Shell** — bottom navigation switching between **Check** (inputs) and **History** with shared state
+- **Three-tab Home Shell** — bottom navigation switching between **Check** (inputs), **Water** (daily intake tracker), and **History** with shared state
 - **BMI** — animated custom-painted gauge and WHO category (`Underweight` / `Normal` / `Overweight` / `Obese`)
 - **BMR** — basal metabolic rate (Mifflin-St Jeor equation)
 - **Daily calories (TDEE)** — BMR × activity factor, plus `Lose` (1200 kcal floor), `Maintain`, and `Gain` targets
