@@ -1,4 +1,3 @@
-// ignore_for_file: type=lint
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
