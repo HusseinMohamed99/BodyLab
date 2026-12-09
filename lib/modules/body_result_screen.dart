@@ -84,8 +84,6 @@ class BodyResultScreen extends StatelessWidget {
                 ),
                 SizedBox(height: AppSpacing.lg.h),
                 _CategoryHeader(result: result),
-                SizedBox(height: AppSpacing.md.h),
-                BmiScaleBar(bmi: result.bmi),
                 SizedBox(height: AppSpacing.xl.h),
                 HealthScoreRing(score: result.healthScore),
                 if (result.targetWeight != null &&
@@ -187,7 +185,28 @@ class BodyResultScreen extends StatelessWidget {
                 SizedBox(height: AppSpacing.xl.h),
                 const ResultSectionTitle(title: 'Your macros'),
                 SizedBox(height: AppSpacing.md.h),
-                MacrosDonut(result: result),
+                _SegmentedMetricRow(
+                  segments: <_MetricSegmentData>[
+                    _MetricSegmentData(
+                      label: 'Protein',
+                      value: '${result.proteinGrams}',
+                      unit: 'g',
+                      accentColor: ColorManager.pinkColor,
+                    ),
+                    _MetricSegmentData(
+                      label: 'Carbs',
+                      value: '${result.carbsGrams}',
+                      unit: 'g',
+                      accentColor: ColorManager.cyanColor,
+                    ),
+                    _MetricSegmentData(
+                      label: 'Fat',
+                      value: '${result.fatGrams}',
+                      unit: 'g',
+                      accentColor: ColorManager.orangeColor,
+                    ),
+                  ],
+                ),
                 SizedBox(height: AppSpacing.xl.h),
                 const ResultSectionTitle(title: 'What to do next'),
                 SizedBox(height: AppSpacing.md.h),
