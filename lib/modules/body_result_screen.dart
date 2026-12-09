@@ -84,6 +84,8 @@ class BodyResultScreen extends StatelessWidget {
                 ),
                 SizedBox(height: AppSpacing.lg.h),
                 _CategoryHeader(result: result),
+                SizedBox(height: AppSpacing.lg.h),
+                BmiScaleBar(bmi: result.bmi),
                 SizedBox(height: AppSpacing.xl.h),
                 HealthScoreRing(score: result.healthScore),
                 if (result.targetWeight != null &&
@@ -380,110 +382,6 @@ class _CategoryHeader extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _MetricSegmentData {
-  const _MetricSegmentData({
-    required this.label,
-    required this.value,
-    required this.unit,
-    this.highlighted = false,
-    this.accentColor,
-  });
-
-  final String label;
-  final String value;
-  final String unit;
-  final bool highlighted;
-  final Color? accentColor;
-}
-
-class _SegmentedMetricRow extends StatelessWidget {
-  const _SegmentedMetricRow({required this.segments});
-
-  final List<_MetricSegmentData> segments;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(AppRadius.lg.r),
-        border: Border.all(color: ColorManager.cardBorderColor),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: IntrinsicHeight(
-        child: Row(
-          children: List<Widget>.generate(segments.length * 2 - 1, (int i) {
-            if (i.isOdd) {
-              return const VerticalDivider(
-                width: 1,
-                thickness: 1,
-                color: ColorManager.dividerColor,
-              );
-            }
-            final _MetricSegmentData segment = segments[i ~/ 2];
-            final bool highlighted = segment.highlighted;
-            return Expanded(
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.lg.h,
-                  horizontal: AppSpacing.sm.w,
-                ),
-                color: highlighted
-                    ? ColorManager.limeColor
-                    : Colors.transparent,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    if (segment.accentColor != null) ...<Widget>[
-                      Container(
-                        width: 20.w,
-                        height: 3.h,
-                        decoration: BoxDecoration(
-                          color: segment.accentColor,
-                          borderRadius: BorderRadius.circular(AppRadius.sm.r),
-                        ),
-                      ),
-                      SizedBox(height: AppSpacing.xs.h),
-                    ],
-                    Text(
-                      segment.label,
-                      style: AppTextStyles.caption(
-                        context,
-                        color: highlighted
-                            ? ColorManager.blackColor
-                            : ColorManager.mutedColor,
-                      ).copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    SizedBox(height: AppSpacing.xs.h),
-                    Text(
-                      segment.value,
-                      style: AppTextStyles.title(
-                        context,
-                        color: highlighted
-                            ? ColorManager.blackColor
-                            : ColorManager.whiteColor,
-                      ),
-                    ),
-                    Text(
-                      segment.unit,
-                      style: AppTextStyles.caption(
-                        context,
-                        color: highlighted
-                            ? ColorManager.blackColor
-                            : ColorManager.mutedColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
-        ),
       ),
     );
   }

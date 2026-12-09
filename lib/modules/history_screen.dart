@@ -115,15 +115,19 @@ class HistoryScreen extends StatelessWidget {
                     )
                   : ListView.separated(
                     padding: EdgeInsets.all(AppSpacing.lg.w),
-                    itemCount: history.length + (history.length >= 2 ? 1 : 0),
+                    itemCount:
+                        history.length + (history.length >= 2 ? 2 : 1),
                     separatorBuilder: (_, _) =>
                         SizedBox(height: AppSpacing.md.h),
                     itemBuilder: (BuildContext context, int index) {
-                      if (history.length >= 2 && index == 0) {
+                      if (index == 0) {
+                        return _HistoryStatsHeader(history: history);
+                      }
+                      if (history.length >= 2 && index == 1) {
                         return TrendChart(history: history);
                       }
                       final int itemIndex =
-                          history.length >= 2 ? index - 1 : index;
+                          history.length >= 2 ? index - 2 : index - 1;
                       final BodyResult item = history[itemIndex];
                       return _HistoryCheckTile(
                         item: item,
@@ -142,6 +146,55 @@ class HistoryScreen extends StatelessWidget {
     final String hour = date.hour.toString().padLeft(2, '0');
     final String minute = date.minute.toString().padLeft(2, '0');
     return '$day/$month $hour:$minute';
+  }
+}
+
+/// Stats summary shown above the trend chart: totals computed from
+/// the saved checks only, via [HistoryStatsHelper].
+class _HistoryStatsHeader extends StatelessWidget {
+  const _HistoryStatsHeader({required this.history});
+
+  final List<BodyResult> history;
+
+  @override
+  Widget build(BuildContext context) {
+    final HistoryStats stats =
+        HistoryStatsHelper.summarize(history, DateTime.now());
+    final double? change = stats.bmiChangeSinceFirst;
+    final String changeText = change == null
+        ? '—'
+        : '${change > 0 ? '+' : ''}${change.toStringAsFixed(1)}';
+    return Container(
+      padding: EdgeInsets.all(AppSpacing.lg.w),
+      decoration: BoxDecoration(
+        color: ColorManager.cardColor,
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        border: Border.all(color: ColorManager.cardBorderColor),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          _stat(context, '${stats.totalChecks}', 'Checks'),
+          _stat(context, '${stats.bestHealthScore}', 'Best score'),
+          _stat(context, changeText, 'BMI change'),
+          _stat(context, '${stats.checksThisMonth}', 'This month'),
+        ],
+      ),
+    );
+  }
+
+  Widget _stat(BuildContext context, String value, String label) {
+    return Column(
+      children: <Widget>[
+        Text(
+          value,
+          style: AppTextStyles.title(context)
+              .copyWith(color: ColorManager.limeColor),
+        ),
+        SizedBox(height: AppSpacing.xs.h),
+        Text(label, style: AppTextStyles.caption(context)),
+      ],
+    );
   }
 }
 
