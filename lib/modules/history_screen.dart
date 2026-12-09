@@ -115,19 +115,15 @@ class HistoryScreen extends StatelessWidget {
                     )
                   : ListView.separated(
                     padding: EdgeInsets.all(AppSpacing.lg.w),
-                    itemCount:
-                        history.length + 1 + (history.length >= 2 ? 1 : 0),
+                    itemCount: history.length + (history.length >= 2 ? 1 : 0),
                     separatorBuilder: (_, _) =>
                         SizedBox(height: AppSpacing.md.h),
                     itemBuilder: (BuildContext context, int index) {
-                      if (index == 0) {
-                        return _HistoryStatsHeader(history: history);
-                      }
-                      if (history.length >= 2 && index == 1) {
+                      if (history.length >= 2 && index == 0) {
                         return TrendChart(history: history);
                       }
                       final int itemIndex =
-                          index - 1 - (history.length >= 2 ? 1 : 0);
+                          history.length >= 2 ? index - 1 : index;
                       final BodyResult item = history[itemIndex];
                       return _HistoryCheckTile(
                         item: item,
@@ -325,64 +321,4 @@ void _exportCsv(BuildContext context, List<BodyResult> history) {
           : box.localToGlobal(Offset.zero) & box.size,
     ),
   );
-}
-
-/// At-a-glance aggregates over the saved checks: how many, the best
-/// health score, BMI movement since the first check, and this
-/// month's count. Values come from HistoryStatsHelper — real saved
-/// data only, dashes where a number would be invented.
-class _HistoryStatsHeader extends StatelessWidget {
-  const _HistoryStatsHeader({required this.history});
-
-  final List<BodyResult> history;
-
-  @override
-  Widget build(BuildContext context) {
-    final HistoryStats stats =
-        HistoryStatsHelper.summarize(history, DateTime.now());
-    final double? change = stats.bmiChangeSinceFirst;
-    final String changeText = change == null
-        ? '—'
-        : '${change > 0 ? '+' : ''}${change.toStringAsFixed(1)}';
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.lg.w),
-      decoration: BoxDecoration(
-        color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(AppRadius.lg.r),
-        border: Border.all(color: ColorManager.cardBorderColor),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _stat(context, '${stats.totalChecks}', 'Checks'),
-          _stat(context, '${stats.bestHealthScore}', 'Best score'),
-          _stat(context, changeText, 'BMI change'),
-          _stat(context, '${stats.checksThisMonth}', 'This month'),
-        ],
-      ),
-    );
-  }
-
-  Widget _stat(BuildContext context, String value, String label) {
-    return Expanded(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(value, style: AppTextStyles.title(context)),
-          ),
-          SizedBox(height: AppSpacing.xs.h),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.caption(context),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
