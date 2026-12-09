@@ -1,3 +1,4 @@
+// Water tracker math, persistence, and tab behavior.
 import 'dart:convert';
 
 import 'package:bodylab/bodylab_app.dart';
