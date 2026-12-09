@@ -14,7 +14,7 @@ const String _sentryDsn = String.fromEnvironment('SENTRY_DSN');
 const Map<String, Object> _remoteConfigDefaults = <String, Object>{
   'force_update_enabled': false,
   'min_supported_version': '2.1.0',
-  'latest_version': '2.1.0',
+  'latest_version': '2.3.0',
 };
 
 Future<void> _initRemoteConfig() async {
