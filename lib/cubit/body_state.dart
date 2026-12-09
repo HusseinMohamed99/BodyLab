@@ -1,4 +1,3 @@
-// ignore_for_file: type=lint
 import 'package:bodylab/core/helpers/app_units_formatter.dart';
 import 'package:flutter/material.dart';
 

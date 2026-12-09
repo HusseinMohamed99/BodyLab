@@ -1,4 +1,3 @@
-// ignore_for_file: type=lint
 // Water tracker math, persistence, and tab behavior.
 import 'dart:convert';
 

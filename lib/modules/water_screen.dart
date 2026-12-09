@@ -1,4 +1,3 @@
-// ignore_for_file: type=lint
 part of './../core/helpers/export_manager/export_manager.dart';
 
 /// Daily water tracker: goal from body weight (35 ml/kg), tap glasses

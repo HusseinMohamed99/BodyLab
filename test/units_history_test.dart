@@ -1,4 +1,3 @@
-// ignore_for_file: type=lint
 import 'package:bodylab/core/helpers/app_units_formatter.dart';
 import 'package:bodylab/core/helpers/history_stats_helper.dart';
 import 'package:bodylab/cubit/body_state.dart';

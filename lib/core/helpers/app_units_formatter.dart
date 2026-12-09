@@ -1,4 +1,3 @@
-// ignore_for_file: type=lint
 /// Unit system the user picked for display.
 ///
 /// Internal state and every formula stay metric (kg, cm); this enum

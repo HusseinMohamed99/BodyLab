@@ -1,4 +1,3 @@
-// ignore_for_file: type=lint
 part of './../../core/helpers/export_manager/export_manager.dart';
 
 /// Donut chart of the daily macro split (30% protein / 40% carbs /
