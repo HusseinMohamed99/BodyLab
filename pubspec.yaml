@@ -2,7 +2,7 @@ name: bodylab
 description: "BodyLab — know your body: BMI, BMR, daily calories, ideal weight and body-fat estimate in one offline Flutter app."
 publish_to: "none"
 
-version: 2.4.0+21
+version: 2.5.0+22
 
 environment:
   sdk: ^3.8.0
