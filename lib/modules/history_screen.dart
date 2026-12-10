@@ -109,32 +109,40 @@ class HistoryScreen extends StatelessWidget {
           ),
           body: !state.isReady
               ? const HistorySkeleton()
-              : history.isEmpty
-                  ? _HistoryEmptyState(
-                      onStartCheck: () => _jumpToCheckTab(context),
-                    )
-                  : ListView.separated(
-                    padding: EdgeInsets.all(AppSpacing.lg.w),
-                    itemCount:
-                        history.length + (history.length >= 2 ? 2 : 1),
-                    separatorBuilder: (_, _) =>
-                        SizedBox(height: AppSpacing.md.h),
-                    itemBuilder: (BuildContext context, int index) {
-                      if (index == 0) {
-                        return _HistoryStatsHeader(history: history);
-                      }
-                      if (history.length >= 2 && index == 1) {
-                        return TrendChart(history: history);
-                      }
-                      final int itemIndex =
-                          history.length >= 2 ? index - 2 : index - 1;
-                      final BodyResult item = history[itemIndex];
-                      return _HistoryCheckTile(
-                        item: item,
-                        formattedTime: _formatTime(item.date),
+              : ListView.separated(
+                  padding: EdgeInsets.all(AppSpacing.lg.w),
+                  // Weight log first, then the check sections: stats,
+                  // trend (2+ checks), and one tile per check — or the
+                  // empty state when there are no checks yet.
+                  itemCount: history.isEmpty
+                      ? 2
+                      : history.length + (history.length >= 2 ? 3 : 2),
+                  separatorBuilder: (_, _) =>
+                      SizedBox(height: AppSpacing.md.h),
+                  itemBuilder: (BuildContext context, int index) {
+                    if (index == 0) {
+                      return const WeightLogCard();
+                    }
+                    if (history.isEmpty) {
+                      return _HistoryEmptyState(
+                        onStartCheck: () => _jumpToCheckTab(context),
                       );
-                    },
-                  ),
+                    }
+                    if (index == 1) {
+                      return _HistoryStatsHeader(history: history);
+                    }
+                    if (history.length >= 2 && index == 2) {
+                      return TrendChart(history: history);
+                    }
+                    final int itemIndex =
+                        history.length >= 2 ? index - 3 : index - 2;
+                    final BodyResult item = history[itemIndex];
+                    return _HistoryCheckTile(
+                      item: item,
+                      formattedTime: _formatTime(item.date),
+                    );
+                  },
+                ),
         );
       },
     );
@@ -213,7 +221,10 @@ class _HistoryEmptyState extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         return SingleChildScrollView(
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            constraints: BoxConstraints(
+              minHeight:
+                  constraints.maxHeight.isFinite ? constraints.maxHeight : 0,
+            ),
             child: Padding(
               padding: EdgeInsets.all(AppSpacing.xxl.w),
               child: Center(

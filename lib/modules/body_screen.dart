@@ -56,6 +56,24 @@ class _BodyScreenState extends State<BodyScreen> {
               ).copyWith(letterSpacing: 3),
             ),
             actions: <Widget>[
+              IconButton(
+                tooltip: 'Settings',
+                icon: const Icon(
+                  Icons.settings_rounded,
+                  color: ColorManager.whiteColor,
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => BlocProvider<BodyCubit>.value(
+                        value: cubit,
+                        child: const SettingsScreen(),
+                      ),
+                    ),
+                  );
+                },
+              ),
               _UnitsToggle(
                 units: state.units,
                 onChanged: (AppUnits units) =>

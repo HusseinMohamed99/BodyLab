@@ -242,6 +242,33 @@ class BodyResult {
   }
 }
 
+/// One quick weight-log entry: a calendar day and the weight in kg
+/// (internal values stay metric; the UI converts for display).
+///
+/// Persisted by BodyCubit under `bodylab_weight_log_v1` as a JSON
+/// list, newest first, capped at 100 entries. One entry per calendar
+/// day — logging again on the same day replaces that day's weight.
+class WeightLogEntry {
+  const WeightLogEntry({required this.date, required this.weightKg});
+
+  factory WeightLogEntry.fromJson(Map<String, dynamic> json) {
+    return WeightLogEntry(
+      date: DateTime.parse(json['date'] as String),
+      weightKg: (json['weightKg'] as num).toDouble(),
+    );
+  }
+
+  final DateTime date;
+  final double weightKg;
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'date': date.toIso8601String(),
+      'weightKg': weightKg,
+    };
+  }
+}
+
 class BodyState {
   const BodyState({
     this.isMale = true,
@@ -257,6 +284,7 @@ class BodyState {
     this.isCalculating = false,
     this.waterByDay = const <String, int>{},
     this.units = AppUnits.metric,
+    this.weightLog = const <WeightLogEntry>[],
   });
 
   final bool isMale;
@@ -288,6 +316,9 @@ class BodyState {
   /// Display unit system; internal values always stay metric.
   final AppUnits units;
 
+  /// Quick weight-log entries, newest first (cap 100).
+  final List<WeightLogEntry> weightLog;
+
   BodyState copyWith({
     bool? isMale,
     int? age,
@@ -303,6 +334,8 @@ class BodyState {
     bool? isCalculating,
     Map<String, int>? waterByDay,
     AppUnits? units,
+    List<WeightLogEntry>? weightLog,
+    bool clearResult = false,
   }) {
     return BodyState(
       isMale: isMale ?? this.isMale,
@@ -314,12 +347,13 @@ class BodyState {
           ? null
           : (targetWeight ?? this.targetWeight),
       waist: waist ?? this.waist,
-      result: result ?? this.result,
+      result: clearResult ? null : (result ?? this.result),
       history: history ?? this.history,
       isReady: isReady ?? this.isReady,
       isCalculating: isCalculating ?? this.isCalculating,
       waterByDay: waterByDay ?? this.waterByDay,
       units: units ?? this.units,
+      weightLog: weightLog ?? this.weightLog,
     );
   }
 }
