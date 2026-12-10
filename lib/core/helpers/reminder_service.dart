@@ -148,7 +148,7 @@ class LocalReminderScheduler implements ReminderScheduler {
           .resolvePlatformSpecificImplementation<
             IOSFlutterLocalNotificationsPlugin
           >()
-          ?.requestPermissions(badge: false);
+          ?.requestPermissions();
       return android ?? ios ?? true;
     } catch (_) {
       return false;
