@@ -5,323 +5,333 @@ class BodyResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<BodyCubit, BodyState>(
-      builder: (BuildContext context, BodyState state) {
-        if (state.isCalculating) {
+    return LanguageScope(
+      builder: (BuildContext context) => BlocBuilder<BodyCubit, BodyState>(
+        builder: (BuildContext context, BodyState state) {
+          if (state.isCalculating) {
+            return Scaffold(
+              appBar: AppBar(
+                leading: IconButton(
+                  tooltip: context.strings.back,
+                  icon: Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Icons.arrow_forward_ios_rounded
+                        : Icons.arrow_back_ios_new_rounded,
+                    color: ColorManager.whiteColor,
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                ),
+                title: Text(
+                  context.strings.yourResult,
+                  style: AppTextStyles.title(context),
+                ),
+              ),
+              body: const ResultSkeleton(),
+            );
+          }
+          final BodyResult? result = state.result;
+          if (result == null) {
+            return Scaffold(
+              appBar: AppBar(
+                title: Text(
+                  context.strings.yourResult,
+                  style: AppTextStyles.title(context),
+                ),
+              ),
+              body: Center(
+                child: Text(
+                  context.strings.noResultYet,
+                  style: AppTextStyles.body(
+                    context,
+                    color: ColorManager.mutedColor,
+                  ),
+                ),
+              ),
+            );
+          }
+
+          final String idealWeightRange = AppUnitsFormatter.weightRange(
+            result.idealWeightMin,
+            result.idealWeightMax,
+            state.units,
+          );
+          final String whtrUnit = result.whtr == null
+              ? context.strings.setWaistOnInput
+              : context.strings.whtrCategory(
+                  result.whtrCategory ?? _whtrLabel(result.whtr!),
+                );
+
           return Scaffold(
             appBar: AppBar(
               leading: IconButton(
-                tooltip: 'Back',
-                icon: const Icon(
-                  Icons.arrow_back_ios_new_rounded,
+                tooltip: context.strings.back,
+                icon: Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.arrow_forward_ios_rounded
+                      : Icons.arrow_back_ios_new_rounded,
                   color: ColorManager.whiteColor,
                 ),
                 onPressed: () => Navigator.pop(context),
               ),
               title: Text(
-                'Your Result',
+                context.strings.yourResult,
                 style: AppTextStyles.title(context),
               ),
             ),
-            body: const ResultSkeleton(),
-          );
-        }
-        final BodyResult? result = state.result;
-        if (result == null) {
-          return Scaffold(
-            appBar: AppBar(
-              title: Text(
-                'Your Result',
-                style: AppTextStyles.title(context),
+            body: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg.w,
+                vertical: AppSpacing.sm.h,
               ),
-            ),
-            body: Center(
-              child: Text(
-                'No result yet — calculate first.',
-                style: AppTextStyles.body(
-                  context,
-                  color: ColorManager.mutedColor,
-                ),
-              ),
-            ),
-          );
-        }
-
-        final String idealWeightRange = AppUnitsFormatter.weightRange(
-          result.idealWeightMin,
-          result.idealWeightMax,
-          state.units,
-        );
-        final String whtrUnit = result.whtr == null
-            ? 'set waist on input'
-            : (result.whtrCategory ?? _whtrLabel(result.whtr!));
-
-        return Scaffold(
-          appBar: AppBar(
-            leading: IconButton(
-              tooltip: 'Back',
-              icon: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: ColorManager.whiteColor,
-              ),
-              onPressed: () => Navigator.pop(context),
-            ),
-            title: Text(
-              'Your Result',
-              style: AppTextStyles.title(context),
-            ),
-          ),
-          body: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg.w,
-              vertical: AppSpacing.sm.h,
-            ),
-            child: Column(
-              children: <Widget>[
-                BodyGauge(
-                  bmi: result.bmi,
-                  categoryColor: result.categoryColor,
-                ),
-                SizedBox(height: AppSpacing.lg.h),
-                _CategoryHeader(result: result),
-                SizedBox(height: AppSpacing.lg.h),
-                BmiScaleBar(bmi: result.bmi),
-                SizedBox(height: AppSpacing.xl.h),
-                HealthScoreRing(score: result.healthScore),
-                if (result.targetWeight != null &&
-                    result.kgToGoal != null) ...<Widget>[
-                  SizedBox(height: AppSpacing.lg.h),
-                  _GoalProgressCard(
-                    result: result,
-                    history: state.history,
-                    units: state.units,
+              child: Column(
+                children: <Widget>[
+                  BodyGauge(
+                    bmi: result.bmi,
+                    categoryColor: result.categoryColor,
                   ),
-                ],
-                SizedBox(height: AppSpacing.xl.h),
-                const ResultSectionTitle(title: 'Your numbers'),
-                SizedBox(height: AppSpacing.md.h),
-                Row(
-                  children: <Widget>[
-                    StatTile(
-                      label: 'BMR',
-                      value: '${result.bmr}',
-                      unit: 'kcal / day',
-                      icon: Icons.local_fire_department_rounded,
-                      color: ColorManager.pinkColor,
-                    ),
-                    SizedBox(width: AppSpacing.md.w),
-                    StatTile(
-                      label: 'Daily calories',
-                      value: '${result.tdee}',
-                      unit: 'kcal / day',
-                      icon: Icons.restaurant_rounded,
-                      color: ColorManager.limeColor,
+                  SizedBox(height: AppSpacing.lg.h),
+                  _CategoryHeader(result: result),
+                  SizedBox(height: AppSpacing.lg.h),
+                  BmiScaleBar(bmi: result.bmi),
+                  SizedBox(height: AppSpacing.xl.h),
+                  HealthScoreRing(score: result.healthScore),
+                  if (result.targetWeight != null &&
+                      result.kgToGoal != null) ...<Widget>[
+                    SizedBox(height: AppSpacing.lg.h),
+                    _GoalProgressCard(
+                      result: result,
+                      history: state.history,
+                      units: state.units,
                     ),
                   ],
-                ),
-                SizedBox(height: AppSpacing.md.h),
-                Row(
-                  children: <Widget>[
-                    StatTile(
-                      label: 'Ideal weight',
-                      value: idealWeightRange,
-                      unit: AppUnitsFormatter.weightUnit(state.units),
-                      icon: Icons.monitor_weight_rounded,
-                      color: ColorManager.cyanColor,
-                    ),
-                    SizedBox(width: AppSpacing.md.w),
-                    StatTile(
-                      label: 'Body fat',
-                      value: '${result.bodyFat.toStringAsFixed(1)}%',
-                      unit: result.bodyFatCategory ?? 'estimate',
-                      icon: Icons.pie_chart_rounded,
-                      color: ColorManager.orangeColor,
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.md.h),
-                Row(
-                  children: <Widget>[
-                    StatTile(
-                      label: 'Water',
-                      value: result.waterLiters.toStringAsFixed(1),
-                      unit: 'liters / day',
-                      icon: Icons.water_drop_rounded,
-                      color: ColorManager.cyanColor,
-                    ),
-                    SizedBox(width: AppSpacing.md.w),
-                    StatTile(
-                      label: 'Waist-to-height',
-                      value: result.whtr == null
-                          ? '—'
-                          : result.whtr!.toStringAsFixed(2),
-                      unit: whtrUnit,
-                      icon: Icons.straighten_rounded,
-                      color: ColorManager.orangeColor,
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.xl.h),
-                const ResultSectionTitle(title: 'Calorie goals'),
-                SizedBox(height: AppSpacing.md.h),
-                Row(
-                  children: <Widget>[
-                    _CalorieGoalCard(
-                      label: 'Lose',
-                      calories: result.loseCalories,
-                      color: ColorManager.cyanColor,
-                    ),
-                    SizedBox(width: AppSpacing.md.w),
-                    _CalorieGoalCard(
-                      label: 'Maintain',
-                      calories: result.maintainCalories,
-                      color: ColorManager.limeColor,
-                    ),
-                    SizedBox(width: AppSpacing.md.w),
-                    _CalorieGoalCard(
-                      label: 'Gain',
-                      calories: result.gainCalories,
-                      color: ColorManager.pinkColor,
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.xl.h),
-                const ResultSectionTitle(title: 'Your macros'),
-                SizedBox(height: AppSpacing.md.h),
-                MacrosDonut(result: result),
-                SizedBox(height: AppSpacing.xl.h),
-                const ResultSectionTitle(title: 'What to do next'),
-                SizedBox(height: AppSpacing.md.h),
-                _TipsChecklistCard(
-                  tips: result.tips,
-                  accentColor: result.categoryColor,
-                ),
-                SizedBox(height: AppSpacing.lg.h),
-                Text(
-                  'Estimates only — not medical advice.',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.caption(context),
-                ),
-                SizedBox(height: AppSpacing.lg.h),
-                SizedBox(
-                  width: double.infinity,
-                  child: Semantics(
-                    button: true,
-                    label: 'Share my result',
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        // iPad needs an anchor rect or Share crashes with a
-                        // UIPopoverPresentationController exception.
-                        final RenderBox? box =
-                            context.findRenderObject() as RenderBox?;
-                        Share.share(
-                          _shareText(result),
-                          sharePositionOrigin: box == null
-                              ? Rect.zero
-                              : box.localToGlobal(Offset.zero) & box.size,
-                        );
-                      },
-                      icon: const Icon(
-                        Icons.share_rounded,
+                  SizedBox(height: AppSpacing.xl.h),
+                  ResultSectionTitle(title: context.strings.yourNumbers),
+                  SizedBox(height: AppSpacing.md.h),
+                  Row(
+                    children: <Widget>[
+                      StatTile(
+                        label: context.strings.bmr,
+                        value: '${result.bmr}',
+                        unit: context.strings.kcalPerDay,
+                        icon: Icons.local_fire_department_rounded,
+                        color: ColorManager.pinkColor,
+                      ),
+                      SizedBox(width: AppSpacing.md.w),
+                      StatTile(
+                        label: context.strings.dailyCalories,
+                        value: '${result.tdee}',
+                        unit: context.strings.kcalPerDay,
+                        icon: Icons.restaurant_rounded,
                         color: ColorManager.limeColor,
                       ),
-                      label: Text(
-                        'Share my result',
-                        style: AppTextStyles.title(
-                          context,
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.md.h),
+                  Row(
+                    children: <Widget>[
+                      StatTile(
+                        label: context.strings.idealWeight,
+                        value: idealWeightRange,
+                        unit: AppUnitsFormatter.weightUnit(state.units),
+                        icon: Icons.monitor_weight_rounded,
+                        color: ColorManager.cyanColor,
+                      ),
+                      SizedBox(width: AppSpacing.md.w),
+                      StatTile(
+                        label: context.strings.bodyFat,
+                        value: '${result.bodyFat.toStringAsFixed(1)}%',
+                        unit: context.strings.bodyFatCategory(
+                          result.bodyFatCategory,
+                        ),
+                        icon: Icons.pie_chart_rounded,
+                        color: ColorManager.orangeColor,
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.md.h),
+                  Row(
+                    children: <Widget>[
+                      StatTile(
+                        label: context.strings.water,
+                        value: result.waterLiters.toStringAsFixed(1),
+                        unit: context.strings.litersPerDay,
+                        icon: Icons.water_drop_rounded,
+                        color: ColorManager.cyanColor,
+                      ),
+                      SizedBox(width: AppSpacing.md.w),
+                      StatTile(
+                        label: context.strings.waistToHeight,
+                        value: result.whtr == null
+                            ? '—'
+                            : result.whtr!.toStringAsFixed(2),
+                        unit: whtrUnit,
+                        icon: Icons.straighten_rounded,
+                        color: ColorManager.orangeColor,
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.xl.h),
+                  ResultSectionTitle(title: context.strings.calorieGoals),
+                  SizedBox(height: AppSpacing.md.h),
+                  Row(
+                    children: <Widget>[
+                      _CalorieGoalCard(
+                        label: context.strings.lose,
+                        calories: result.loseCalories,
+                        color: ColorManager.cyanColor,
+                      ),
+                      SizedBox(width: AppSpacing.md.w),
+                      _CalorieGoalCard(
+                        label: context.strings.maintain,
+                        calories: result.maintainCalories,
+                        color: ColorManager.limeColor,
+                      ),
+                      SizedBox(width: AppSpacing.md.w),
+                      _CalorieGoalCard(
+                        label: context.strings.gain,
+                        calories: result.gainCalories,
+                        color: ColorManager.pinkColor,
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.xl.h),
+                  ResultSectionTitle(title: context.strings.yourMacros),
+                  SizedBox(height: AppSpacing.md.h),
+                  MacrosDonut(result: result),
+                  SizedBox(height: AppSpacing.xl.h),
+                  ResultSectionTitle(title: context.strings.whatToDoNext),
+                  SizedBox(height: AppSpacing.md.h),
+                  _TipsChecklistCard(
+                    tips: result.tips,
+                    accentColor: result.categoryColor,
+                  ),
+                  SizedBox(height: AppSpacing.lg.h),
+                  Text(
+                    context.strings.estimatesOnly,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.caption(context),
+                  ),
+                  SizedBox(height: AppSpacing.lg.h),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Semantics(
+                      button: true,
+                      label: context.strings.shareMyResult,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          // iPad needs an anchor rect or Share crashes with a
+                          // UIPopoverPresentationController exception.
+                          final RenderBox? box =
+                              context.findRenderObject() as RenderBox?;
+                          Share.share(
+                            _shareText(result),
+                            sharePositionOrigin: box == null
+                                ? Rect.zero
+                                : box.localToGlobal(Offset.zero) & box.size,
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.share_rounded,
                           color: ColorManager.limeColor,
                         ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                        side: const BorderSide(color: ColorManager.limeColor),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.md.r),
+                        label: Text(
+                          context.strings.shareMyResult,
+                          style: AppTextStyles.title(
+                            context,
+                            color: ColorManager.limeColor,
+                          ),
                         ),
-                        padding: EdgeInsets.symmetric(
-                          vertical: AppSpacing.md.h,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          side: const BorderSide(color: ColorManager.limeColor),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.md.r),
+                          ),
+                          padding: EdgeInsets.symmetric(
+                            vertical: AppSpacing.md.h,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                SizedBox(height: AppSpacing.md.h),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Semantics(
-                        button: true,
-                        label: 'Check again',
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(context),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(48, 48),
-                            side: const BorderSide(
-                              color: ColorManager.cardBorderColor,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.md.r,
+                  SizedBox(height: AppSpacing.md.h),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          label: context.strings.checkAgain,
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(context),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              side: const BorderSide(
+                                color: ColorManager.cardBorderColor,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.md.r,
+                                ),
+                              ),
+                              padding: EdgeInsets.symmetric(
+                                vertical: AppSpacing.md.h,
                               ),
                             ),
-                            padding: EdgeInsets.symmetric(
-                              vertical: AppSpacing.md.h,
-                            ),
-                          ),
-                          child: Text(
-                            'Check again',
-                            style: AppTextStyles.title(
-                              context,
-                              color: ColorManager.whiteColor,
+                            child: Text(
+                              context.strings.checkAgain,
+                              style: AppTextStyles.title(
+                                context,
+                                color: ColorManager.whiteColor,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    SizedBox(width: AppSpacing.md.w),
-                    Expanded(
-                      child: Semantics(
-                        button: true,
-                        label: 'My history',
-                        child: ElevatedButton(
-                          onPressed: () {
-                            HomeShell.selectTab(2);
-                            Navigator.of(context).popUntil(
-                              (Route<dynamic> route) => route.isFirst,
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(48, 48),
-                            backgroundColor: ColorManager.limeColor,
-                            foregroundColor: ColorManager.blackColor,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.md.r,
+                      SizedBox(width: AppSpacing.md.w),
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          label: context.strings.myHistory,
+                          child: ElevatedButton(
+                            onPressed: () {
+                              HomeShell.selectTab(2);
+                              Navigator.of(context).popUntil(
+                                (Route<dynamic> route) => route.isFirst,
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              backgroundColor: ColorManager.limeColor,
+                              foregroundColor: ColorManager.blackColor,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.md.r,
+                                ),
+                              ),
+                              padding: EdgeInsets.symmetric(
+                                vertical: AppSpacing.md.h,
                               ),
                             ),
-                            padding: EdgeInsets.symmetric(
-                              vertical: AppSpacing.md.h,
-                            ),
-                          ),
-                          child: Text(
-                            'My history',
-                            style: AppTextStyles.title(
-                              context,
-                              color: ColorManager.blackColor,
+                            child: Text(
+                              context.strings.myHistory,
+                              style: AppTextStyles.title(
+                                context,
+                                color: ColorManager.blackColor,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.xl.h),
-              ],
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.xl.h),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -354,21 +364,15 @@ class _CategoryHeader extends StatelessWidget {
               border: Border.all(color: result.categoryColor, width: 1.5),
             ),
             child: Text(
-              result.category,
-              style: AppTextStyles.title(
-                context,
-                color: result.categoryColor,
-              ),
+              context.strings.category(result.category),
+              style: AppTextStyles.title(context, color: result.categoryColor),
             ),
           ),
           SizedBox(height: AppSpacing.md.h),
           Text(
-            result.interpretation,
+            context.strings.interpretation(result.interpretation),
             textAlign: TextAlign.center,
-            style: AppTextStyles.body(
-              context,
-              color: ColorManager.mutedColor,
-            ),
+            style: AppTextStyles.body(context, color: ColorManager.mutedColor),
           ),
           if (result.bmiDelta != null) ...<Widget>[
             SizedBox(height: AppSpacing.md.h),
@@ -394,8 +398,9 @@ class _CategoryHeader extends StatelessWidget {
                   ),
                   SizedBox(width: AppSpacing.xs.w),
                   Text(
-                    '${result.bmiDelta!.abs().toStringAsFixed(1)}'
-                    ' since last check',
+                    context.strings.sinceLastCheck(
+                      result.bmiDelta!.abs().toStringAsFixed(1),
+                    ),
                     style: AppTextStyles.caption(
                       context,
                       color: ColorManager.mutedColor,
@@ -442,18 +447,16 @@ class _CalorieGoalCard extends StatelessWidget {
           children: <Widget>[
             Text(
               label,
-              style: AppTextStyles.caption(context)
-                  .copyWith(color: color, fontWeight: FontWeight.w700),
+              style: AppTextStyles.caption(
+                context,
+              ).copyWith(color: color, fontWeight: FontWeight.w700),
             ),
             SizedBox(height: AppSpacing.xs.h),
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(
-                '$calories',
-                style: AppTextStyles.title(context),
-              ),
+              child: Text('$calories', style: AppTextStyles.title(context)),
             ),
-            Text('kcal', style: AppTextStyles.caption(context)),
+            Text(context.strings.kcal, style: AppTextStyles.caption(context)),
           ],
         ),
       ),
@@ -509,11 +512,12 @@ class _GoalProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final double diff = result.kgToGoal!;
     final String line = diff.abs() < 0.05
-        ? 'You are at your goal.'
+        ? context.strings.atYourGoal
         : diff > 0
-            ? '${AppUnitsFormatter.weightDelta(diff, units)} to lose'
-            : '${AppUnitsFormatter.weightDelta(diff.abs(), units)} '
-                'to gain';
+        ? context.strings.toLose(AppUnitsFormatter.weightDelta(diff, units))
+        : context.strings.toGain(
+            AppUnitsFormatter.weightDelta(diff.abs(), units),
+          );
     final double? progress = _computeStoredProgress();
     final String goalText =
         '${AppUnitsFormatter.weightValue(result.targetWeight!, units)} '
@@ -543,7 +547,7 @@ class _GoalProgressCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Your goal: $goalText',
+                      context.strings.yourGoal(goalText),
                       style: AppTextStyles.title(context),
                     ),
                     SizedBox(height: AppSpacing.xs.h),
@@ -576,8 +580,7 @@ class _GoalProgressCard extends StatelessWidget {
           if (diff.abs() >= 0.05) ...<Widget>[
             SizedBox(height: AppSpacing.md.h),
             Text(
-              'About ${_etaWeeks(diff)} weeks at this pace '
-              '(500 kcal a day).',
+              context.strings.etaWeeks(_etaWeeks(diff)),
               style: AppTextStyles.caption(context),
             ),
           ],
@@ -588,10 +591,7 @@ class _GoalProgressCard extends StatelessWidget {
 }
 
 class _TipsChecklistCard extends StatelessWidget {
-  const _TipsChecklistCard({
-    required this.tips,
-    required this.accentColor,
-  });
+  const _TipsChecklistCard({required this.tips, required this.accentColor});
 
   final List<String> tips;
   final Color accentColor;
@@ -623,7 +623,7 @@ class _TipsChecklistCard extends StatelessWidget {
                 SizedBox(width: AppSpacing.sm.w),
                 Expanded(
                   child: Text(
-                    tips[index],
+                    context.strings.tip(tips[index]),
                     style: AppTextStyles.body(context),
                   ),
                 ),
@@ -647,17 +647,14 @@ String _whtrLabel(double whtr) {
 }
 
 String _shareText(BodyResult result) {
-  final StringBuffer buffer = StringBuffer()
-    ..writeln('My BodyLab report:')
-    ..writeln('BMI: ${result.bmi.toStringAsFixed(1)} (${result.category})')
-    ..writeln('BMR: ${result.bmr} kcal/day')
-    ..writeln('Daily calories: ${result.tdee} kcal')
-    ..writeln(
-      'Ideal weight: ${result.idealWeightMin.toStringAsFixed(1)} - '
-      '${result.idealWeightMax.toStringAsFixed(1)} kg',
-    )
-    ..writeln('Body fat: ~${result.bodyFat.toStringAsFixed(1)}%')
-    ..writeln('Health score: ${result.healthScore}/100')
-    ..write('Calculated with BodyLab');
-  return buffer.toString();
+  return AppStrings.current.shareReport(
+    bmi: result.bmi.toStringAsFixed(1),
+    category: result.category,
+    bmr: result.bmr,
+    tdee: result.tdee,
+    idealMin: result.idealWeightMin.toStringAsFixed(1),
+    idealMax: result.idealWeightMax.toStringAsFixed(1),
+    bodyFat: result.bodyFat.toStringAsFixed(1),
+    healthScore: result.healthScore,
+  );
 }

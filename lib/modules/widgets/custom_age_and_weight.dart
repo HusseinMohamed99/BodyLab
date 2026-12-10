@@ -11,9 +11,9 @@ class CustomAgeAndWeightWidget extends StatelessWidget {
       children: [
         Expanded(
           child: ChangeAgeAndWeightWidget(
-            title: 'AGE',
+            title: context.strings.age,
             value: '${cubit.state.age}',
-            unit: 'yrs',
+            unit: context.strings.yearsUnit,
             onIncrement: cubit.incrementAge,
             onDecrement: cubit.decrementAge,
           ),
@@ -21,7 +21,7 @@ class CustomAgeAndWeightWidget extends StatelessWidget {
         SizedBox(width: AppSpacing.md.w),
         Expanded(
           child: ChangeAgeAndWeightWidget(
-            title: 'WEIGHT',
+            title: context.strings.weight,
             value: AppUnitsFormatter.weightValue(
               cubit.state.weight,
               cubit.state.units,

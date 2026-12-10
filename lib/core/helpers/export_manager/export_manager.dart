@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:bodylab/core/helpers/app_strings.dart';
 import 'package:bodylab/core/helpers/app_units_formatter.dart';
 import 'package:bodylab/core/helpers/backup_helper.dart';
 import 'package:bodylab/core/helpers/history_stats_helper.dart';

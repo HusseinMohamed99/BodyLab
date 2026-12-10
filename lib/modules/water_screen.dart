@@ -8,164 +8,170 @@ class WaterScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<BodyCubit, BodyState>(
-      builder: (BuildContext context, BodyState state) {
-        final BodyCubit cubit = BodyCubit.get(context);
-        final DateTime today = DateTime.now();
-        final int goalMl = WaterMath.goalMl(state.weight);
-        final int todayMl = WaterMath.mlOn(state.waterByDay, today);
-        final int goalGlasses = WaterMath.goalGlasses(state.weight);
-        final int filledGlasses = (todayMl / WaterMath.glassMl).round();
-        final double progress =
-            goalMl == 0 ? 0 : (todayMl / goalMl).clamp(0.0, 1.0).toDouble();
-        final int percent = goalMl == 0 ? 0 : (todayMl * 100 / goalMl)
-            .round();
-        final List<int> week =
-            WaterMath.lastSevenDays(state.waterByDay, today);
+    return LanguageScope(
+      builder: (BuildContext context) => BlocBuilder<BodyCubit, BodyState>(
+        builder: (BuildContext context, BodyState state) {
+          final BodyCubit cubit = BodyCubit.get(context);
+          final DateTime today = DateTime.now();
+          final int goalMl = WaterMath.goalMl(state.weight);
+          final int todayMl = WaterMath.mlOn(state.waterByDay, today);
+          final int goalGlasses = WaterMath.goalGlasses(state.weight);
+          final int filledGlasses = (todayMl / WaterMath.glassMl).round();
+          final double progress = goalMl == 0
+              ? 0
+              : (todayMl / goalMl).clamp(0.0, 1.0).toDouble();
+          final int percent = goalMl == 0
+              ? 0
+              : (todayMl * 100 / goalMl).round();
+          final List<int> week = WaterMath.lastSevenDays(
+            state.waterByDay,
+            today,
+          );
 
-        return Scaffold(
-          appBar: AppBar(
-            automaticallyImplyLeading: false,
-            title: Text(
-              'Water',
-              style: AppTextStyles.title(context),
+          return Scaffold(
+            appBar: AppBar(
+              automaticallyImplyLeading: false,
+              title: Text(
+                context.strings.waterTitle,
+                style: AppTextStyles.title(context),
+              ),
             ),
-          ),
-          body: !state.isReady
-              ? const HistorySkeleton()
-              : SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg.w,
-                    vertical: AppSpacing.sm.h,
-                  ),
-                  child: Column(
-                    children: <Widget>[
-                      Text(
-                        'Stay hydrated.',
-                        style: AppTextStyles.headline(context),
-                      ),
-                      SizedBox(height: AppSpacing.xs.h),
-                      Text(
-                        'Your goal is based on your weight: '
-                        '35 ml per kg.',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.body(
-                          context,
-                          color: ColorManager.mutedColor,
+            body: !state.isReady
+                ? const HistorySkeleton()
+                : SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg.w,
+                      vertical: AppSpacing.sm.h,
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        Text(
+                          context.strings.stayHydrated,
+                          style: AppTextStyles.headline(context),
                         ),
-                      ),
-                      SizedBox(height: AppSpacing.xl.h),
-                      _WaterRing(
-                        progress: progress,
-                        todayMl: todayMl,
-                        goalMl: goalMl,
-                        percent: percent,
-                      ),
-                      SizedBox(height: AppSpacing.xl.h),
-                      Wrap(
-                        spacing: AppSpacing.sm.w,
-                        runSpacing: AppSpacing.sm.h,
-                        alignment: WrapAlignment.center,
-                        children: List<Widget>.generate(goalGlasses, (
-                          int index,
-                        ) {
-                          final bool filled = index < filledGlasses;
-                          return Semantics(
-                            button: true,
-                            label: 'Set water to ${index + 1} glasses',
-                            child: InkWell(
-                              onTap: () {
-                                unawaited(
-                                  HapticFeedback.selectionClick(),
-                                );
-                                unawaited(
-                                  cubit.setWaterGlasses(
-                                    filled && index == filledGlasses - 1
-                                        ? index
-                                        : index + 1,
+                        SizedBox(height: AppSpacing.xs.h),
+                        Text(
+                          context.strings.waterGoalHint,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.body(
+                            context,
+                            color: ColorManager.mutedColor,
+                          ),
+                        ),
+                        SizedBox(height: AppSpacing.xl.h),
+                        _WaterRing(
+                          progress: progress,
+                          todayMl: todayMl,
+                          goalMl: goalMl,
+                          percent: percent,
+                        ),
+                        SizedBox(height: AppSpacing.xl.h),
+                        Wrap(
+                          spacing: AppSpacing.sm.w,
+                          runSpacing: AppSpacing.sm.h,
+                          alignment: WrapAlignment.center,
+                          children: List<Widget>.generate(goalGlasses, (
+                            int index,
+                          ) {
+                            final bool filled = index < filledGlasses;
+                            return Semantics(
+                              button: true,
+                              label: context.strings.setWaterGlasses(index + 1),
+                              child: InkWell(
+                                onTap: () {
+                                  unawaited(HapticFeedback.selectionClick());
+                                  unawaited(
+                                    cubit.setWaterGlasses(
+                                      filled && index == filledGlasses - 1
+                                          ? index
+                                          : index + 1,
+                                    ),
+                                  );
+                                },
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.md.r,
+                                ),
+                                child: Container(
+                                  width: 52.r,
+                                  height: 64.r,
+                                  decoration: BoxDecoration(
+                                    color: filled
+                                        ? ColorManager.cyanColor.withValues(
+                                            alpha: 0.22,
+                                          )
+                                        : ColorManager.cardColor,
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.md.r,
+                                    ),
+                                    border: Border.all(
+                                      color: filled
+                                          ? ColorManager.cyanColor
+                                          : ColorManager.cardBorderColor,
+                                    ),
                                   ),
-                                );
-                              },
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.md.r,
-                              ),
-                              child: Container(
-                                width: 52.r,
-                                height: 64.r,
-                                decoration: BoxDecoration(
-                                  color: filled
-                                      ? ColorManager.cyanColor.withValues(
-                                          alpha: 0.22,
-                                        )
-                                      : ColorManager.cardColor,
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.md.r,
-                                  ),
-                                  border: Border.all(
+                                  child: Icon(
+                                    filled
+                                        ? Icons.water_drop_rounded
+                                        : Icons.water_drop_outlined,
                                     color: filled
                                         ? ColorManager.cyanColor
-                                        : ColorManager.cardBorderColor,
+                                        : ColorManager.mutedColor,
+                                    size: 26.r,
                                   ),
                                 ),
-                                child: Icon(
-                                  filled
-                                      ? Icons.water_drop_rounded
-                                      : Icons.water_drop_outlined,
-                                  color: filled
-                                      ? ColorManager.cyanColor
-                                      : ColorManager.mutedColor,
-                                  size: 26.r,
-                                ),
                               ),
-                            ),
-                          );
-                        }),
-                      ),
-                      SizedBox(height: AppSpacing.md.h),
-                      Text(
-                        '$filledGlasses of $goalGlasses glasses '
-                        '(${WaterMath.glassMl} ml each)',
-                        style: AppTextStyles.caption(context),
-                      ),
-                      SizedBox(height: AppSpacing.lg.h),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          _WaterStepButton(
-                            icon: Icons.remove_rounded,
-                            label: 'Remove a glass of water',
-                            onTap: () =>
-                                unawaited(cubit.addWater(-WaterMath.glassMl)),
-                          ),
-                          SizedBox(width: AppSpacing.xl.w),
-                          _WaterStepButton(
-                            icon: Icons.add_rounded,
-                            label: 'Add a glass of water',
-                            filled: true,
-                            onTap: () =>
-                                unawaited(cubit.addWater(WaterMath.glassMl)),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: AppSpacing.xl.h),
-                      const ResultSectionTitle(title: 'Last 7 days'),
-                      SizedBox(height: AppSpacing.md.h),
-                      _WaterWeekStrip(daysMl: week, goalMl: goalMl),
-                      SizedBox(height: AppSpacing.md.h),
-                      _WaterStreakCard(
-                        current: WaterStreak.current(
-                          state.waterByDay,
-                          goalMl,
-                          today,
+                            );
+                          }),
                         ),
-                        best: WaterStreak.best(state.waterByDay, goalMl),
-                      ),
-                      SizedBox(height: AppSpacing.lg.h),
-                    ],
+                        SizedBox(height: AppSpacing.md.h),
+                        Text(
+                          context.strings.glassesLine(
+                            filledGlasses,
+                            goalGlasses,
+                            WaterMath.glassMl,
+                          ),
+                          style: AppTextStyles.caption(context),
+                        ),
+                        SizedBox(height: AppSpacing.lg.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            _WaterStepButton(
+                              icon: Icons.remove_rounded,
+                              label: context.strings.removeGlass,
+                              onTap: () =>
+                                  unawaited(cubit.addWater(-WaterMath.glassMl)),
+                            ),
+                            SizedBox(width: AppSpacing.xl.w),
+                            _WaterStepButton(
+                              icon: Icons.add_rounded,
+                              label: context.strings.addGlass,
+                              filled: true,
+                              onTap: () =>
+                                  unawaited(cubit.addWater(WaterMath.glassMl)),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: AppSpacing.xl.h),
+                        ResultSectionTitle(title: context.strings.last7Days),
+                        SizedBox(height: AppSpacing.md.h),
+                        _WaterWeekStrip(daysMl: week, goalMl: goalMl),
+                        SizedBox(height: AppSpacing.md.h),
+                        _WaterStreakCard(
+                          current: WaterStreak.current(
+                            state.waterByDay,
+                            goalMl,
+                            today,
+                          ),
+                          best: WaterStreak.best(state.waterByDay, goalMl),
+                        ),
+                        SizedBox(height: AppSpacing.lg.h),
+                      ],
+                    ),
                   ),
-                ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -200,24 +206,27 @@ class _WaterRing extends StatelessWidget {
                 size: Size(220.r, 220.r),
                 painter: _WaterRingPainter(progress: value),
               ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(
-                    Icons.water_drop_rounded,
-                    color: ColorManager.cyanColor,
-                    size: 30.r,
-                  ),
-                  SizedBox(height: AppSpacing.xs.h),
-                  Text(
-                    '$todayMl ml',
-                    style: AppTextStyles.headline(context),
-                  ),
-                  Text(
-                    'of $goalMl ml · $percent%',
-                    style: AppTextStyles.caption(context),
-                  ),
-                ],
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      Icons.water_drop_rounded,
+                      color: ColorManager.cyanColor,
+                      size: 30.r,
+                    ),
+                    SizedBox(height: AppSpacing.xs.h),
+                    Text(
+                      context.strings.mlValue(todayMl),
+                      style: AppTextStyles.headline(context),
+                    ),
+                    Text(
+                      context.strings.ofGoalMl(goalMl, percent),
+                      style: AppTextStyles.caption(context),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -291,9 +300,7 @@ class _WaterStepButton extends StatelessWidget {
           width: 60.r,
           height: 60.r,
           decoration: BoxDecoration(
-            color: filled
-                ? ColorManager.cyanColor
-                : ColorManager.cardColor,
+            color: filled ? ColorManager.cyanColor : ColorManager.cardColor,
             shape: BoxShape.circle,
             border: Border.all(
               color: filled
@@ -303,9 +310,7 @@ class _WaterStepButton extends StatelessWidget {
           ),
           child: Icon(
             icon,
-            color: filled
-                ? ColorManager.blackColor
-                : ColorManager.whiteColor,
+            color: filled ? ColorManager.blackColor : ColorManager.whiteColor,
             size: 28.r,
           ),
         ),
@@ -319,16 +324,6 @@ class _WaterWeekStrip extends StatelessWidget {
 
   final List<int> daysMl;
   final int goalMl;
-
-  static const List<String> _dayLetters = <String>[
-    'M',
-    'T',
-    'W',
-    'T',
-    'F',
-    'S',
-    'S',
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -365,16 +360,14 @@ class _WaterWeekStrip extends StatelessWidget {
                         color: isToday
                             ? ColorManager.cyanColor
                             : ColorManager.cyanColor.withValues(alpha: 0.45),
-                        borderRadius: BorderRadius.circular(
-                          AppRadius.sm.r,
-                        ),
+                        borderRadius: BorderRadius.circular(AppRadius.sm.r),
                       ),
                     ),
                   ),
                 ),
                 SizedBox(height: AppSpacing.sm.h),
                 Text(
-                  _dayLetters[day.weekday - 1],
+                  context.strings.dayLetters[day.weekday - 1],
                   style: AppTextStyles.caption(
                     context,
                     color: isToday
@@ -424,14 +417,15 @@ class _WaterStreakCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  current == 0 ? 'No streak yet' : '$current-day streak',
+                  current == 0
+                      ? context.strings.noStreakYet
+                      : context.strings.streakTitle(current),
                   style: AppTextStyles.title(context),
                 ),
                 Text(
                   current == 0
-                      ? 'Hit your water goal today to start one.'
-                      : 'Keep it burning — goal hit $current '
-                          '${current == 1 ? 'day' : 'days'} in a row.',
+                      ? context.strings.streakHintEmpty
+                      : context.strings.streakHint(current),
                   style: AppTextStyles.caption(context),
                 ),
               ],
@@ -446,7 +440,10 @@ class _WaterStreakCard extends StatelessWidget {
                   color: ColorManager.orangeColor,
                 ),
               ),
-              Text('Best streak', style: AppTextStyles.caption(context)),
+              Text(
+                context.strings.bestStreak,
+                style: AppTextStyles.caption(context),
+              ),
             ],
           ),
         ],

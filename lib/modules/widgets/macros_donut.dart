@@ -38,7 +38,7 @@ class MacrosDonut extends StatelessWidget {
                         style: AppTextStyles.title(context),
                       ),
                       Text(
-                        'kcal / day',
+                        context.strings.kcalPerDay,
                         style: AppTextStyles.caption(context),
                       ),
                     ],
@@ -53,21 +53,21 @@ class MacrosDonut extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 _MacroLegendRow(
-                  label: 'Protein',
+                  label: context.strings.protein,
                   grams: result.proteinGrams,
                   percent: 30,
                   color: ColorManager.pinkColor,
                 ),
                 SizedBox(height: AppSpacing.md.h),
                 _MacroLegendRow(
-                  label: 'Carbs',
+                  label: context.strings.carbs,
                   grams: result.carbsGrams,
                   percent: 40,
                   color: ColorManager.cyanColor,
                 ),
                 SizedBox(height: AppSpacing.md.h),
                 _MacroLegendRow(
-                  label: 'Fat',
+                  label: context.strings.fat,
                   grams: result.fatGrams,
                   percent: 30,
                   color: ColorManager.orangeColor,
@@ -110,21 +110,12 @@ class _MacroLegendRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: AppTextStyles.body(
-              context,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTextStyles.body(context, fontWeight: FontWeight.w600),
           ),
         ),
-        Text(
-          '$grams g',
-          style: AppTextStyles.title(context),
-        ),
+        Text('$grams g', style: AppTextStyles.title(context)),
         SizedBox(width: AppSpacing.sm.w),
-        Text(
-          '$percent%',
-          style: AppTextStyles.caption(context),
-        ),
+        Text('$percent%', style: AppTextStyles.caption(context)),
       ],
     );
   }

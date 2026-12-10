@@ -11,12 +11,21 @@ TextStyle buildTextStyle({
   String? fontFamily,
   double? height,
 }) {
+  final bool isArabic = LanguageController.current.isArabic;
   return TextStyle(
     color: color ?? ColorManager.whiteColor,
     fontSize: fontSize.sp,
     fontWeight: fontWeight ?? FontWeight.w600,
-    letterSpacing: letterSpacing,
+    // Letter spacing disconnects Arabic script; never apply it there.
+    letterSpacing: isArabic ? null : letterSpacing,
     fontFamily: fontFamily,
+    // Space Grotesk has no Arabic glyphs: fall back to the platform
+    // Arabic font instead of tofu boxes.
+    fontFamilyFallback: const <String>[
+      'Noto Sans Arabic',
+      'Roboto',
+      'sans-serif',
+    ],
     height: height,
   );
 }

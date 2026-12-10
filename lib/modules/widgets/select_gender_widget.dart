@@ -19,46 +19,46 @@ class SelectGenderWidget extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: 'Select $title gender',
+      label: context.strings.selectGender(title),
       child: GestureDetector(
         onTap: () {
           unawaited(HapticFeedback.selectionClick());
           onTap();
         },
         child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(
-          vertical: AppSpacing.lg.h,
-          horizontal: AppSpacing.md.w,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? ColorManager.limeColor.withValues(alpha: 0.12)
-              : ColorManager.cardColor,
-          borderRadius: BorderRadius.circular(AppRadius.xl.r),
-          border: Border.all(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(
+            vertical: AppSpacing.lg.h,
+            horizontal: AppSpacing.md.w,
+          ),
+          decoration: BoxDecoration(
             color: isSelected
-                ? ColorManager.limeColor
-                : ColorManager.cardBorderColor,
-            width: isSelected ? 2 : 1,
+                ? ColorManager.limeColor.withValues(alpha: 0.12)
+                : ColorManager.cardColor,
+            borderRadius: BorderRadius.circular(AppRadius.xl.r),
+            border: Border.all(
+              color: isSelected
+                  ? ColorManager.limeColor
+                  : ColorManager.cardBorderColor,
+              width: isSelected ? 2 : 1,
+            ),
+          ),
+          child: Column(
+            children: [
+              Image.asset(image, width: 76.w, height: 76.h),
+              SizedBox(height: AppSpacing.sm.h),
+              Text(
+                title,
+                style: AppTextStyles.title(
+                  context,
+                  color: isSelected
+                      ? ColorManager.limeColor
+                      : ColorManager.whiteColor,
+                ),
+              ),
+            ],
           ),
         ),
-        child: Column(
-          children: [
-            Image.asset(image, width: 76.w, height: 76.h),
-            SizedBox(height: AppSpacing.sm.h),
-            Text(
-              title,
-              style: AppTextStyles.title(
-                context,
-                color: isSelected
-                    ? ColorManager.limeColor
-                    : ColorManager.whiteColor,
-              ),
-            ),
-          ],
-        ),
-      ),
       ),
     );
   }

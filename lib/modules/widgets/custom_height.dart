@@ -23,7 +23,7 @@ class CustomHeightWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'HEIGHT',
+                context.strings.height,
                 style: AppTextStyles.overline(context),
               ),
               Container(
@@ -68,8 +68,10 @@ class CustomHeightWidget extends StatelessWidget {
           ),
           Semantics(
             label: units.isImperial
-                ? 'Height, ${AppUnitsFormatter.heightValue(height, units)}'
-                : 'Height in centimeters, ${height.round()} cm',
+                ? context.strings.heightSemantics(
+                    AppUnitsFormatter.heightValue(height, units),
+                  )
+                : context.strings.heightCmSemantics(height.round()),
             child: SliderTheme(
               data: SliderTheme.of(context).copyWith(
                 activeTrackColor: ColorManager.limeColor,

@@ -13,7 +13,7 @@ class CustomGenderWidget extends StatelessWidget {
           child: SelectGenderWidget(
             isSelected: cubit.state.isMale,
             image: Assets.imagesMale,
-            title: 'Male',
+            title: context.strings.male,
             onTap: () => cubit.changeGender(true),
           ),
         ),
@@ -22,7 +22,7 @@ class CustomGenderWidget extends StatelessWidget {
           child: SelectGenderWidget(
             isSelected: !cubit.state.isMale,
             image: Assets.imagesFemale,
-            title: 'Female',
+            title: context.strings.female,
             onTap: () => cubit.changeGender(false),
           ),
         ),

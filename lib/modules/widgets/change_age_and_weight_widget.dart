@@ -27,10 +27,7 @@ class ChangeAgeAndWeightWidget extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(
-            title,
-            style: AppTextStyles.overline(context),
-          ),
+          Text(title, style: AppTextStyles.overline(context)),
           SizedBox(height: AppSpacing.xs.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -48,10 +45,7 @@ class ChangeAgeAndWeightWidget extends StatelessWidget {
                 ),
               ),
               SizedBox(width: AppSpacing.xs.w),
-              Text(
-                unit,
-                style: AppTextStyles.caption(context),
-              ),
+              Text(unit, style: AppTextStyles.caption(context)),
             ],
           ),
           SizedBox(height: AppSpacing.sm.h),
@@ -60,12 +54,12 @@ class ChangeAgeAndWeightWidget extends StatelessWidget {
             children: [
               _RoundButton(
                 icon: Icons.remove,
-                semanticLabel: 'Decrease $title',
+                semanticLabel: context.strings.decrease(title),
                 onTap: onDecrement,
               ),
               _RoundButton(
                 icon: Icons.add,
-                semanticLabel: 'Increase $title',
+                semanticLabel: context.strings.increase(title),
                 onTap: onIncrement,
               ),
             ],

@@ -9,8 +9,9 @@ class TrendChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<BodyResult> chronological = history.reversed.toList();
-    final List<double> values =
-        chronological.map((BodyResult e) => e.bmi).toList();
+    final List<double> values = chronological
+        .map((BodyResult e) => e.bmi)
+        .toList();
     final String startDate = chronological.isEmpty
         ? ''
         : _formatShortDate(chronological.first.date);
@@ -33,11 +34,11 @@ class TrendChart extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Text(
-                'BMI trend',
+                context.strings.bmiTrend,
                 style: AppTextStyles.title(context),
               ),
               Text(
-                '${values.length} checks',
+                context.strings.checksCount(values.length),
                 style: AppTextStyles.caption(
                   context,
                   color: ColorManager.limeColor,
@@ -47,16 +48,14 @@ class TrendChart extends StatelessWidget {
           ),
           SizedBox(height: AppSpacing.xs.h),
           Text(
-            'Healthy zone 18.5 – 24.9',
+            context.strings.healthyZone,
             style: AppTextStyles.caption(context),
           ),
           SizedBox(height: AppSpacing.md.h),
           SizedBox(
             height: 140.h,
             width: double.infinity,
-            child: CustomPaint(
-              painter: _TrendChartPainter(values: values),
-            ),
+            child: CustomPaint(painter: _TrendChartPainter(values: values)),
           ),
           if (chronological.isNotEmpty) ...<Widget>[
             SizedBox(height: AppSpacing.sm.h),
@@ -65,7 +64,7 @@ class TrendChart extends StatelessWidget {
               children: <Widget>[
                 Text(startDate, style: AppTextStyles.caption(context)),
                 Text(
-                  '$endDate · Latest',
+                  context.strings.latestDate(endDate),
                   style: AppTextStyles.caption(
                     context,
                     color: ColorManager.limeColor,
@@ -124,13 +123,12 @@ class _TrendChartPainter extends CustomPainter {
 
     const double padX = 8;
     final double usableWidth = max(0, size.width - padX * 2);
-    final double stepX =
-        values.length == 1 ? 0 : usableWidth / (values.length - 1);
+    final double stepX = values.length == 1
+        ? 0
+        : usableWidth / (values.length - 1);
     final List<Offset> points = <Offset>[];
     for (int i = 0; i < values.length; i++) {
-      final double x = values.length == 1
-          ? size.width / 2
-          : padX + i * stepX;
+      final double x = values.length == 1 ? size.width / 2 : padX + i * stepX;
       points.add(Offset(x, _y(values[i], size.height)));
     }
 
@@ -183,16 +181,8 @@ class _TrendChartPainter extends CustomPainter {
       9,
       Paint()..color = ColorManager.limeColor.withValues(alpha: 0.22),
     );
-    canvas.drawCircle(
-      latest,
-      5,
-      Paint()..color = ColorManager.limeColor,
-    );
-    canvas.drawCircle(
-      latest,
-      2,
-      Paint()..color = ColorManager.backgroundColor,
-    );
+    canvas.drawCircle(latest, 5, Paint()..color = ColorManager.limeColor);
+    canvas.drawCircle(latest, 2, Paint()..color = ColorManager.backgroundColor);
   }
 
   @override
