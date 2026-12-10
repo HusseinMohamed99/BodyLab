@@ -16,13 +16,8 @@ Widget _wrapWithApp(BodyCubit cubit, Widget child) {
     splitScreenMode: true,
     builder: (BuildContext context, Widget? _) {
       return MaterialApp(
-        theme: ThemeData(
-          scaffoldBackgroundColor: ColorManager.backgroundColor,
-        ),
-        home: BlocProvider<BodyCubit>.value(
-          value: cubit,
-          child: child,
-        ),
+        theme: ThemeData(scaffoldBackgroundColor: ColorManager.backgroundColor),
+        home: BlocProvider<BodyCubit>.value(value: cubit, child: child),
       );
     },
   );
@@ -63,94 +58,98 @@ BodyResult _sampleResult({
 }
 
 void main() {
-  testWidgets('BodyResultScreen renders all sections for a known saved result',
-      (WidgetTester tester) async {
-    final BodyResult seeded = _sampleResult();
-    final BodyResult olderCheck = _sampleResult(kgToGoal: 5.0);
+  testWidgets(
+    'BodyResultScreen renders all sections for a known saved result',
+    (WidgetTester tester) async {
+      final BodyResult seeded = _sampleResult();
+      final BodyResult olderCheck = _sampleResult(kgToGoal: 5.0);
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'bodylab_onboarding_seen_v1': true,
+        'bodylab_privacy_seen_v1': true,
+        'bodylab_history_v1': jsonEncode(<Map<String, dynamic>>[
+          seeded.toJson(),
+          olderCheck.toJson(),
+        ]),
+      });
+
+      final BodyCubit cubit = BodyCubit();
+      addTearDown(cubit.close);
+      // Allow async _loadSaved to complete, then set active result.
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      cubit.emit(cubit.state.copyWith(result: seeded));
+
+      await tester.pumpWidget(_wrapWithApp(cubit, const BodyResultScreen()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Your Result'), findsOneWidget);
+      expect(find.text('22.9'), findsOneWidget);
+      expect(find.text('Normal'), findsNWidgets(2));
+      expect(
+        find.text('Right in the healthy zone. Nice work.'),
+        findsOneWidget,
+      );
+      expect(find.text('0.4 since last check'), findsOneWidget);
+      expect(find.text('Health score'), findsOneWidget);
+      expect(find.text('Your goal: 68 kg'), findsOneWidget);
+      expect(find.text('2.0 kg to lose'), findsOneWidget);
+      expect(
+        find.text('About 5 weeks at this pace (500 kcal a day).'),
+        findsOneWidget,
+      );
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+      expect(find.text('Your numbers'), findsOneWidget);
+      expect(find.text('BMR'), findsOneWidget);
+      expect(find.text('1674'), findsOneWidget);
+      expect(find.text('Daily calories'), findsOneWidget);
+      expect(find.text('2594'), findsNWidgets(3));
+      expect(find.text('Ideal weight'), findsOneWidget);
+      expect(find.text('Body fat'), findsOneWidget);
+      expect(find.text('16.5%'), findsOneWidget);
+      expect(find.text('Water'), findsOneWidget);
+      expect(find.text('2.5'), findsOneWidget);
+      expect(find.text('Waist-to-height'), findsOneWidget);
+      expect(find.text('0.46'), findsOneWidget);
+      expect(find.text('healthy'), findsOneWidget);
+
+      expect(find.text('Calorie goals'), findsOneWidget);
+      expect(find.text('Lose'), findsOneWidget);
+      expect(find.text('2094'), findsOneWidget);
+      expect(find.text('Maintain'), findsOneWidget);
+      expect(find.text('Gain'), findsOneWidget);
+      expect(find.text('3094'), findsOneWidget);
+
+      expect(find.text('Your macros'), findsOneWidget);
+      expect(find.text('Protein'), findsOneWidget);
+      expect(find.text('195 g'), findsOneWidget);
+      expect(find.text('Carbs'), findsOneWidget);
+      expect(find.text('259 g'), findsOneWidget);
+      expect(find.text('Fat'), findsOneWidget);
+      expect(find.text('86 g'), findsOneWidget);
+
+      expect(find.text('What to do next'), findsOneWidget);
+      expect(find.text('Keep moving 150 minutes a week.'), findsOneWidget);
+      expect(find.text('Estimates only — not medical advice.'), findsOneWidget);
+      expect(find.text('Share my result'), findsOneWidget);
+      expect(find.text('Check again'), findsOneWidget);
+      expect(find.text('My history'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Lose calorie goal never goes below 1200 kcal', (
+    WidgetTester tester,
+  ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'bodylab_onboarding_seen_v1': true,
-      'bodylab_history_v1': jsonEncode(<Map<String, dynamic>>[
-        seeded.toJson(),
-        olderCheck.toJson(),
-      ]),
-    });
-
-    final BodyCubit cubit = BodyCubit();
-    addTearDown(cubit.close);
-    // Allow async _loadSaved to complete, then set active result.
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
-    cubit.emit(cubit.state.copyWith(result: seeded));
-
-    await tester.pumpWidget(_wrapWithApp(cubit, const BodyResultScreen()));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Your Result'), findsOneWidget);
-    expect(find.text('22.9'), findsOneWidget);
-    expect(find.text('Normal'), findsNWidgets(2));
-    expect(find.text('Right in the healthy zone. Nice work.'), findsOneWidget);
-    expect(find.text('0.4 since last check'), findsOneWidget);
-    expect(find.text('Health score'), findsOneWidget);
-    expect(find.text('Your goal: 68 kg'), findsOneWidget);
-    expect(find.text('2.0 kg to lose'), findsOneWidget);
-    expect(
-      find.text('About 5 weeks at this pace (500 kcal a day).'),
-      findsOneWidget,
-    );
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
-
-    expect(find.text('Your numbers'), findsOneWidget);
-    expect(find.text('BMR'), findsOneWidget);
-    expect(find.text('1674'), findsOneWidget);
-    expect(find.text('Daily calories'), findsOneWidget);
-    expect(find.text('2594'), findsNWidgets(3));
-    expect(find.text('Ideal weight'), findsOneWidget);
-    expect(find.text('Body fat'), findsOneWidget);
-    expect(find.text('16.5%'), findsOneWidget);
-    expect(find.text('Water'), findsOneWidget);
-    expect(find.text('2.5'), findsOneWidget);
-    expect(find.text('Waist-to-height'), findsOneWidget);
-    expect(find.text('0.46'), findsOneWidget);
-    expect(find.text('healthy'), findsOneWidget);
-
-    expect(find.text('Calorie goals'), findsOneWidget);
-    expect(find.text('Lose'), findsOneWidget);
-    expect(find.text('2094'), findsOneWidget);
-    expect(find.text('Maintain'), findsOneWidget);
-    expect(find.text('Gain'), findsOneWidget);
-    expect(find.text('3094'), findsOneWidget);
-
-    expect(find.text('Your macros'), findsOneWidget);
-    expect(find.text('Protein'), findsOneWidget);
-    expect(find.text('195 g'), findsOneWidget);
-    expect(find.text('Carbs'), findsOneWidget);
-    expect(find.text('259 g'), findsOneWidget);
-    expect(find.text('Fat'), findsOneWidget);
-    expect(find.text('86 g'), findsOneWidget);
-
-    expect(find.text('What to do next'), findsOneWidget);
-    expect(find.text('Keep moving 150 minutes a week.'), findsOneWidget);
-    expect(find.text('Estimates only — not medical advice.'), findsOneWidget);
-    expect(find.text('Share my result'), findsOneWidget);
-    expect(find.text('Check again'), findsOneWidget);
-    expect(find.text('My history'), findsOneWidget);
-  });
-
-  testWidgets('Lose calorie goal never goes below 1200 kcal',
-      (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{
-      'bodylab_onboarding_seen_v1': true,
+      'bodylab_privacy_seen_v1': true,
     });
     final BodyCubit cubit = BodyCubit();
     addTearDown(cubit.close);
     cubit.emit(
       cubit.state.copyWith(
-        result: _sampleResult(
-          tdee: 950,
-          targetWeight: null,
-          kgToGoal: null,
-        ),
+        result: _sampleResult(tdee: 950, targetWeight: null, kgToGoal: null),
       ),
     );
 
@@ -164,10 +163,12 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
-  testWidgets('Tapping My history opens History tab of HomeShell',
-      (WidgetTester tester) async {
+  testWidgets('Tapping My history opens History tab of HomeShell', (
+    WidgetTester tester,
+  ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'bodylab_onboarding_seen_v1': true,
+      'bodylab_privacy_seen_v1': true,
     });
     await tester.pumpWidget(const BodyLabApp());
     await tester.pumpAndSettle();

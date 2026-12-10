@@ -79,9 +79,9 @@ void main() {
       expect(cubit.state.weightLog.first.weightKg, 80);
 
       final SharedPreferences prefs = await SharedPreferences.getInstance();
-      final List<dynamic> saved =
-          jsonDecode(prefs.getString('bodylab_weight_log_v1')!)
-              as List<dynamic>;
+      final List<dynamic> saved = jsonDecode(
+        prefs.getString('bodylab_weight_log_v1')!,
+      ) as List<dynamic>;
       expect(saved.length, 2);
       // Existing keys are not rewritten by weight logging.
       expect(prefs.getString('bodylab_history_v1'), '[]');
@@ -155,9 +155,9 @@ void main() {
           WeightLogEntry(date: DateTime(2026, 12, 10), weightKg: 80),
         ],
       );
-      final Map<String, dynamic> backup =
-          jsonDecode(BackupHelper.buildJson(state, DateTime(2026, 12, 10, 12)))
-              as Map<String, dynamic>;
+      final Map<String, dynamic> backup = jsonDecode(
+        BackupHelper.buildJson(state, DateTime(2026, 12, 10, 12)),
+      ) as Map<String, dynamic>;
       expect(backup['app'], 'BodyLab');
       expect(backup['backupVersion'], BackupHelper.formatVersion);
       expect(backup['units'], 'imperial');
@@ -177,6 +177,7 @@ void main() {
     test('clearAllData wipes data, keeps onboarding and units', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'bodylab_onboarding_seen_v1': true,
+        'bodylab_privacy_seen_v1': true,
         'bodylab_inputs_v1': '{"weight":80}',
         'bodylab_history_v1': '[]',
         'bodylab_water_v1': '{"2026-12-10":1500}',
@@ -211,6 +212,7 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'bodylab_onboarding_seen_v1': true,
+      'bodylab_privacy_seen_v1': true,
     });
     await tester.pumpWidget(const BodyLabApp());
     await tester.pumpAndSettle();
@@ -234,6 +236,7 @@ void main() {
   testWidgets('History shows the weight log card', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'bodylab_onboarding_seen_v1': true,
+      'bodylab_privacy_seen_v1': true,
       'bodylab_weight_log_v1': jsonEncode(<Map<String, dynamic>>[
         <String, dynamic>{
           'date': DateTime(2026, 12, 10).toIso8601String(),

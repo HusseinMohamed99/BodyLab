@@ -76,6 +76,7 @@ void main() {
     ) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'bodylab_onboarding_seen_v1': true,
+        'bodylab_privacy_seen_v1': true,
       });
       LanguageController.notifier.value = AppLanguage.en;
       final BodyCubit cubit = BodyCubit();
@@ -149,6 +150,7 @@ void main() {
     ) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'bodylab_onboarding_seen_v1': true,
+        'bodylab_privacy_seen_v1': true,
       });
       LanguageController.notifier.value = AppLanguage.en;
       await tester.pumpWidget(const BodyLabApp());
@@ -165,6 +167,7 @@ void main() {
     ) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'bodylab_onboarding_seen_v1': true,
+        'bodylab_privacy_seen_v1': true,
       });
       LanguageController.notifier.value = AppLanguage.en;
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;

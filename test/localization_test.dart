@@ -10,6 +10,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'bodylab_onboarding_seen_v1': true,
+      'bodylab_privacy_seen_v1': true,
     });
     LanguageController.notifier.value = AppLanguage.en;
   });
