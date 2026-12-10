@@ -10,7 +10,7 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   /// Keep in sync with `version:` in pubspec.yaml.
-  static const String appVersion = '2.5.1';
+  static const String appVersion = '2.5.2';
 
   static const String privacyPolicyUrl =
       'https://github.com/HusseinMohamed99/BodyLab/blob/main/'
