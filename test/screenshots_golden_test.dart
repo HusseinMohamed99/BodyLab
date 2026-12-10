@@ -14,7 +14,6 @@
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:bodylab/bodylab_app.dart';
 import 'package:bodylab/core/helpers/app_strings.dart';
@@ -71,7 +70,7 @@ BodyResult _check({
   required DateTime date,
   double? bmiDelta,
 }) {
-  final int tdee = 2594;
+  const int tdee = 2594;
   return BodyResult(
     bmi: bmi,
     bmr: 1674,
