@@ -784,7 +784,11 @@ class _RemindersSectionState extends State<_RemindersSection> {
           Switch(
             value: enabled,
             onChanged: onToggle,
-            activeThumbColor: ColorManager.limeColor,
+            thumbColor: WidgetStateProperty.resolveWith(
+              (Set<WidgetState> states) => states.contains(WidgetState.selected)
+                  ? ColorManager.limeColor
+                  : null,
+            ),
           ),
         ],
       ),
