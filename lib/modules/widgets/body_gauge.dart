@@ -8,60 +8,66 @@ class BodyGauge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg.w,
-        vertical: AppSpacing.md.h,
-      ),
-      decoration: BoxDecoration(
-        color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(AppRadius.xl.r),
-        border: Border.all(color: ColorManager.cardBorderColor),
-      ),
-      child: SizedBox(
-        height: 248.h,
-        width: double.infinity,
-        child: Stack(
-          alignment: Alignment.center,
-          children: <Widget>[
-            TweenAnimationBuilder<double>(
-              tween: Tween<double>(
-                begin: 10,
-                end: bmi.clamp(10, 40).toDouble(),
-              ),
-              duration: const Duration(milliseconds: 900),
-              curve: Curves.easeOutCubic,
-              builder: (BuildContext context, double value, Widget? _) {
-                return CustomPaint(
-                  size: Size(double.infinity, 248.h),
-                  painter: _GaugePainter(
-                    value: value,
-                    categoryColor: categoryColor,
+    return Semantics(
+      container: true,
+      label: context.strings.bmiGaugeSemantics(bmi.toStringAsFixed(1)),
+      child: ExcludeSemantics(
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg.w,
+            vertical: AppSpacing.md.h,
+          ),
+          decoration: BoxDecoration(
+            color: ColorManager.cardColor,
+            borderRadius: BorderRadius.circular(AppRadius.xl.r),
+            border: Border.all(color: ColorManager.cardBorderColor),
+          ),
+          child: SizedBox(
+            height: 248.h,
+            width: double.infinity,
+            child: Stack(
+              alignment: Alignment.center,
+              children: <Widget>[
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(
+                    begin: 10,
+                    end: bmi.clamp(10, 40).toDouble(),
                   ),
-                );
-              },
+                  duration: const Duration(milliseconds: 900),
+                  curve: Curves.easeOutCubic,
+                  builder: (BuildContext context, double value, Widget? _) {
+                    return CustomPaint(
+                      size: Size(double.infinity, 248.h),
+                      painter: _GaugePainter(
+                        value: value,
+                        categoryColor: categoryColor,
+                      ),
+                    );
+                  },
+                ),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        bmi.toStringAsFixed(1),
+                        style: AppTextStyles.displayLarge(context),
+                      ),
+                      SizedBox(height: AppSpacing.xs.h),
+                      Text(
+                        'BMI',
+                        style: AppTextStyles.overline(
+                          context,
+                        ).copyWith(letterSpacing: 4),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    bmi.toStringAsFixed(1),
-                    style: AppTextStyles.displayLarge(context),
-                  ),
-                  SizedBox(height: AppSpacing.xs.h),
-                  Text(
-                    'BMI',
-                    style: AppTextStyles.overline(
-                      context,
-                    ).copyWith(letterSpacing: 4),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -170,68 +176,78 @@ class HealthScoreRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(AppSpacing.xl.w),
-      decoration: BoxDecoration(
-        color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(AppRadius.xl.r),
-        border: Border.all(color: ColorManager.cardBorderColor),
-      ),
-      child: Row(
-        children: <Widget>[
-          SizedBox(
-            width: 104.r,
-            height: 104.r,
-            child: Stack(
-              alignment: Alignment.center,
-              children: <Widget>[
-                TweenAnimationBuilder<double>(
-                  tween: Tween<double>(begin: 0, end: score / 100),
-                  duration: const Duration(milliseconds: 900),
-                  curve: Curves.easeOutCubic,
-                  builder: (BuildContext context, double progress, Widget? _) {
-                    return CustomPaint(
-                      size: Size(104.r, 104.r),
-                      painter: _RingPainter(progress: progress, color: _color),
-                    );
-                  },
-                ),
-                Text(
-                  '$score',
-                  style: buildTextStyle(
-                    fontSize: 32,
-                    context: context,
-                    fontWeight: FontWeight.w700,
-                    fontFamily: displayFontFamily,
-                  ),
-                ),
-              ],
-            ),
+    return Semantics(
+      container: true,
+      label: context.strings.healthScoreSemantics(score),
+      child: ExcludeSemantics(
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(AppSpacing.xl.w),
+          decoration: BoxDecoration(
+            color: ColorManager.cardColor,
+            borderRadius: BorderRadius.circular(AppRadius.xl.r),
+            border: Border.all(color: ColorManager.cardBorderColor),
           ),
-          SizedBox(width: AppSpacing.lg.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  context.strings.healthScoreOverline,
-                  style: AppTextStyles.overline(context),
+          child: Row(
+            children: <Widget>[
+              SizedBox(
+                width: 104.r,
+                height: 104.r,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: <Widget>[
+                    TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0, end: score / 100),
+                      duration: const Duration(milliseconds: 900),
+                      curve: Curves.easeOutCubic,
+                      builder:
+                          (BuildContext context, double progress, Widget? _) {
+                            return CustomPaint(
+                              size: Size(104.r, 104.r),
+                              painter: _RingPainter(
+                                progress: progress,
+                                color: _color,
+                              ),
+                            );
+                          },
+                    ),
+                    Text(
+                      '$score',
+                      style: buildTextStyle(
+                        fontSize: 32,
+                        context: context,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: displayFontFamily,
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: AppSpacing.xs.h),
-                Text(
-                  context.strings.healthScore,
-                  style: AppTextStyles.title(context),
+              ),
+              SizedBox(width: AppSpacing.lg.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      context.strings.healthScoreOverline,
+                      style: AppTextStyles.overline(context),
+                    ),
+                    SizedBox(height: AppSpacing.xs.h),
+                    Text(
+                      context.strings.healthScore,
+                      style: AppTextStyles.title(context),
+                    ),
+                    SizedBox(height: AppSpacing.xs.h),
+                    Text(
+                      context.strings.healthScoreDescription,
+                      style: AppTextStyles.caption(context),
+                    ),
+                  ],
                 ),
-                SizedBox(height: AppSpacing.xs.h),
-                Text(
-                  context.strings.healthScoreDescription,
-                  style: AppTextStyles.caption(context),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

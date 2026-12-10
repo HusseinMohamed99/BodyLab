@@ -16,6 +16,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
 
+part './../share_helper.dart';
 part './../../../core/utils/water_math.dart';
 part './../../../core/utils/water_streak.dart';
 part './../../../core/utils/weight_log_math.dart';

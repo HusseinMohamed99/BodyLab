@@ -55,6 +55,12 @@ class HistoryScreen extends StatelessWidget {
       return;
     }
     await BodyCubit.get(context).clearHistory();
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.strings.historyCleared)));
   }
 
   void _jumpToCheckTab(BuildContext context) {
@@ -383,14 +389,11 @@ class _HistoryCheckTile extends StatelessWidget {
 /// Shares the saved checks as CSV text. Uses the same iPad anchor
 /// pattern as the result share so the popover never crashes.
 void _exportCsv(BuildContext context, List<BodyResult> history) {
-  final RenderBox? box = context.findRenderObject() as RenderBox?;
   unawaited(
-    Share.share(
+    shareTextSafely(
+      context,
       HistoryStatsHelper.toCsv(history),
       subject: context.strings.csvSubject,
-      sharePositionOrigin: box == null
-          ? Rect.zero
-          : box.localToGlobal(Offset.zero) & box.size,
     ),
   );
 }

@@ -55,39 +55,42 @@ class CustomButtonCalculatorWidget extends StatelessWidget {
             child: InkWell(
               onTap: isDisabled ? null : onPressed,
               borderRadius: BorderRadius.circular(AppRadius.lg.r),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  if (isLoading) ...<Widget>[
-                    SizedBox(
-                      width: 18.w,
-                      height: 18.w,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    if (isLoading) ...<Widget>[
+                      SizedBox(
+                        width: 18.w,
+                        height: 18.w,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: contentColor,
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.md.w),
+                    ],
+                    Text(
+                      isLoading
+                          ? context.strings.calculatingButton
+                          : context.strings.calculateButton,
+                      style: AppTextStyles.title(
+                        context,
+                        color: contentColor,
+                      ).copyWith(letterSpacing: 1),
+                    ),
+                    if (!isLoading) ...<Widget>[
+                      SizedBox(width: AppSpacing.sm.w),
+                      Icon(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? Icons.arrow_back_rounded
+                            : Icons.arrow_forward_rounded,
                         color: contentColor,
                       ),
-                    ),
-                    SizedBox(width: AppSpacing.md.w),
+                    ],
                   ],
-                  Text(
-                    isLoading
-                        ? context.strings.calculatingButton
-                        : context.strings.calculateButton,
-                    style: AppTextStyles.title(
-                      context,
-                      color: contentColor,
-                    ).copyWith(letterSpacing: 1),
-                  ),
-                  if (!isLoading) ...<Widget>[
-                    SizedBox(width: AppSpacing.sm.w),
-                    Icon(
-                      Directionality.of(context) == TextDirection.rtl
-                          ? Icons.arrow_back_rounded
-                          : Icons.arrow_forward_rounded,
-                      color: contentColor,
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),

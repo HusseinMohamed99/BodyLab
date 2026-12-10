@@ -9,73 +9,84 @@ class MacrosDonut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.lg.w),
-      decoration: BoxDecoration(
-        color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(AppRadius.lg.r),
-        border: Border.all(color: ColorManager.cardBorderColor),
+    return Semantics(
+      container: true,
+      label: context.strings.macrosSemantics(
+        result.proteinGrams,
+        result.carbsGrams,
+        result.fatGrams,
+        result.tdee,
       ),
-      child: Row(
-        children: <Widget>[
-          SizedBox(
-            width: 132.r,
-            height: 132.r,
-            child: Stack(
-              alignment: Alignment.center,
-              children: <Widget>[
-                CustomPaint(
-                  size: Size(132.r, 132.r),
-                  painter: const _MacrosDonutPainter(),
-                ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        '${result.tdee}',
-                        style: AppTextStyles.title(context),
-                      ),
-                      Text(
-                        context.strings.kcalPerDay,
-                        style: AppTextStyles.caption(context),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+      child: ExcludeSemantics(
+        child: Container(
+          padding: EdgeInsets.all(AppSpacing.lg.w),
+          decoration: BoxDecoration(
+            color: ColorManager.cardColor,
+            borderRadius: BorderRadius.circular(AppRadius.lg.r),
+            border: Border.all(color: ColorManager.cardBorderColor),
           ),
-          SizedBox(width: AppSpacing.xl.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                _MacroLegendRow(
-                  label: context.strings.protein,
-                  grams: result.proteinGrams,
-                  percent: 30,
-                  color: ColorManager.pinkColor,
+          child: Row(
+            children: <Widget>[
+              SizedBox(
+                width: 132.r,
+                height: 132.r,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: <Widget>[
+                    CustomPaint(
+                      size: Size(132.r, 132.r),
+                      painter: const _MacrosDonutPainter(),
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            '${result.tdee}',
+                            style: AppTextStyles.title(context),
+                          ),
+                          Text(
+                            context.strings.kcalPerDay,
+                            style: AppTextStyles.caption(context),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: AppSpacing.md.h),
-                _MacroLegendRow(
-                  label: context.strings.carbs,
-                  grams: result.carbsGrams,
-                  percent: 40,
-                  color: ColorManager.cyanColor,
+              ),
+              SizedBox(width: AppSpacing.xl.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _MacroLegendRow(
+                      label: context.strings.protein,
+                      grams: result.proteinGrams,
+                      percent: 30,
+                      color: ColorManager.pinkColor,
+                    ),
+                    SizedBox(height: AppSpacing.md.h),
+                    _MacroLegendRow(
+                      label: context.strings.carbs,
+                      grams: result.carbsGrams,
+                      percent: 40,
+                      color: ColorManager.cyanColor,
+                    ),
+                    SizedBox(height: AppSpacing.md.h),
+                    _MacroLegendRow(
+                      label: context.strings.fat,
+                      grams: result.fatGrams,
+                      percent: 30,
+                      color: ColorManager.orangeColor,
+                    ),
+                  ],
                 ),
-                SizedBox(height: AppSpacing.md.h),
-                _MacroLegendRow(
-                  label: context.strings.fat,
-                  grams: result.fatGrams,
-                  percent: 30,
-                  color: ColorManager.orangeColor,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
