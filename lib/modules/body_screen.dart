@@ -218,7 +218,7 @@ class _UnitsToggle extends StatelessWidget {
         onTap: () => onChanged(option),
         borderRadius: BorderRadius.circular(AppRadius.pill.r),
         child: Container(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 40),
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.md.w),
           alignment: Alignment.center,
           decoration: BoxDecoration(

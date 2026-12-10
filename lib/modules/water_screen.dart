@@ -191,47 +191,53 @@ class _WaterRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: progress),
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeOutCubic,
-      builder: (BuildContext context, double value, Widget? child) {
-        return SizedBox(
-          width: 220.r,
-          height: 220.r,
-          child: Stack(
-            alignment: Alignment.center,
-            children: <Widget>[
-              CustomPaint(
-                size: Size(220.r, 220.r),
-                painter: _WaterRingPainter(progress: value),
+    return Semantics(
+      container: true,
+      label: context.strings.waterRingSemantics(todayMl, goalMl, percent),
+      child: ExcludeSemantics(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: progress),
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeOutCubic,
+          builder: (BuildContext context, double value, Widget? child) {
+            return SizedBox(
+              width: 220.r,
+              height: 220.r,
+              child: Stack(
+                alignment: Alignment.center,
+                children: <Widget>[
+                  CustomPaint(
+                    size: Size(220.r, 220.r),
+                    painter: _WaterRingPainter(progress: value),
+                  ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          Icons.water_drop_rounded,
+                          color: ColorManager.cyanColor,
+                          size: 30.r,
+                        ),
+                        SizedBox(height: AppSpacing.xs.h),
+                        Text(
+                          context.strings.mlValue(todayMl),
+                          style: AppTextStyles.headline(context),
+                        ),
+                        Text(
+                          context.strings.ofGoalMl(goalMl, percent),
+                          style: AppTextStyles.caption(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      Icons.water_drop_rounded,
-                      color: ColorManager.cyanColor,
-                      size: 30.r,
-                    ),
-                    SizedBox(height: AppSpacing.xs.h),
-                    Text(
-                      context.strings.mlValue(todayMl),
-                      style: AppTextStyles.headline(context),
-                    ),
-                    Text(
-                      context.strings.ofGoalMl(goalMl, percent),
-                      style: AppTextStyles.caption(context),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+            );
+          },
+        ),
+      ),
     );
   }
 }

@@ -140,14 +140,11 @@ class SettingsScreen extends StatelessWidget {
   }
 
   void _exportBackup(BuildContext context, BodyState state) {
-    final RenderBox? box = context.findRenderObject() as RenderBox?;
     unawaited(
-      Share.share(
+      shareTextSafely(
+        context,
         BackupHelper.buildJson(state, DateTime.now()),
         subject: context.strings.backupSubject,
-        sharePositionOrigin: box == null
-            ? Rect.zero
-            : box.localToGlobal(Offset.zero) & box.size,
       ),
     );
   }

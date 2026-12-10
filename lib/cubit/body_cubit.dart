@@ -216,8 +216,7 @@ class BodyCubit extends Cubit<BodyState> {
     // badge survives an app restart.
     final double? previousBmi =
         state.result?.bmi ?? state.history.firstOrNull?.bmi;
-    final double? whtr =
-        state.waist > 0 ? state.waist / state.height : null;
+    final double? whtr = state.waist > 0 ? state.waist / state.height : null;
 
     final BodyResult result = BodyResult(
       bmi: bmi,
@@ -257,6 +256,13 @@ class BodyCubit extends Cubit<BodyState> {
     await _save();
   }
 
+  /// Wrong-typed saved values (e.g. a string where a number belongs)
+  /// read as null so the field falls back instead of throwing.
+  static int? _savedInt(Object? value) => value is num ? value.toInt() : null;
+
+  static double? _savedDouble(Object? value) =>
+      value is num ? value.toDouble() : null;
+
   Future<void> _loadSaved() async {
     // Snapshot the state this cubit started with, synchronously, before
     // the first await: if the user edits anything while the saved data
@@ -268,96 +274,119 @@ class BodyCubit extends Cubit<BodyState> {
       final String? historyRaw = prefs.getString(_historyKey);
       final String? waterRaw = prefs.getString(_waterKey);
       final String? weightLogRaw = prefs.getString(_weightLogKey);
-      final AppUnits savedUnits =
-          AppUnits.fromName(prefs.getString(_unitsKey));
+      final AppUnits savedUnits = AppUnits.fromName(prefs.getString(_unitsKey));
 
+      // Each saved section parses in isolation: one corrupted key
+      // (bad JSON, wrong types) falls back to its empty default and
+      // never takes the other sections down with it.
       Map<String, int> waterByDay = const <String, int>{};
       if (waterRaw != null && waterRaw.isNotEmpty) {
-        final Map<String, dynamic> decoded =
-            jsonDecode(waterRaw) as Map<String, dynamic>;
-        waterByDay = WaterMath.prune(
-          decoded.map(
-            (String key, dynamic value) =>
-                MapEntry<String, int>(key, (value as num).toInt()),
-          ),
-          DateTime.now(),
-        );
+        try {
+          final Map<String, dynamic> decoded =
+              jsonDecode(waterRaw) as Map<String, dynamic>;
+          waterByDay = WaterMath.prune(
+            decoded.map(
+              (String key, dynamic value) =>
+                  MapEntry<String, int>(key, (value as num).toInt()),
+            ),
+            DateTime.now(),
+          );
+        } catch (_) {
+          waterByDay = const <String, int>{};
+        }
       }
 
       List<WeightLogEntry> weightLog = const <WeightLogEntry>[];
       if (weightLogRaw != null && weightLogRaw.isNotEmpty) {
-        final List<dynamic> decoded =
-            jsonDecode(weightLogRaw) as List<dynamic>;
-        weightLog = decoded
-            .map((e) {
-              try {
-                return WeightLogEntry.fromJson(e as Map<String, dynamic>);
-              } catch (_) {
-                return null;
-              }
-            })
-            .whereType<WeightLogEntry>()
-            .toList();
-        if (weightLog.length > WeightLogMath.maxEntries) {
-          weightLog = weightLog.sublist(0, WeightLogMath.maxEntries);
+        try {
+          final List<dynamic> decoded =
+              jsonDecode(weightLogRaw) as List<dynamic>;
+          weightLog = decoded
+              .map((e) {
+                try {
+                  return WeightLogEntry.fromJson(e as Map<String, dynamic>);
+                } catch (_) {
+                  return null;
+                }
+              })
+              .whereType<WeightLogEntry>()
+              .toList();
+          if (weightLog.length > WeightLogMath.maxEntries) {
+            weightLog = weightLog.sublist(0, WeightLogMath.maxEntries);
+          }
+        } catch (_) {
+          weightLog = const <WeightLogEntry>[];
         }
       }
 
       List<BodyResult> history = const [];
       if (historyRaw != null && historyRaw.isNotEmpty) {
-        final List<dynamic> decoded = jsonDecode(historyRaw) as List<dynamic>;
-        history = decoded
-            .map((e) {
-              try {
-                return BodyResult.fromJson(e as Map<String, dynamic>);
-              } catch (_) {
-                return null;
-              }
-            })
-            .whereType<BodyResult>()
-            .toList();
+        try {
+          final List<dynamic> decoded = jsonDecode(historyRaw) as List<dynamic>;
+          history = decoded
+              .map((e) {
+                try {
+                  return BodyResult.fromJson(e as Map<String, dynamic>);
+                } catch (_) {
+                  return null;
+                }
+              })
+              .whereType<BodyResult>()
+              .toList();
+        } catch (_) {
+          history = const [];
+        }
       }
 
-      if (inputsRaw == null || inputsRaw.isEmpty) {
+      Map<String, dynamic>? inputs;
+      if (inputsRaw != null && inputsRaw.isNotEmpty) {
+        try {
+          inputs = jsonDecode(inputsRaw) as Map<String, dynamic>;
+        } catch (_) {
+          inputs = null;
+        }
+      }
+      if (inputs == null) {
         if (!isClosed) {
           emit(
             state.copyWith(
               history: history,
               waterByDay: waterByDay,
               weightLog: weightLog,
-              units: state.units == initial.units
-                  ? savedUnits
-                  : state.units,
+              units: state.units == initial.units ? savedUnits : state.units,
             ),
           );
         }
         return;
       }
 
-      final Map<String, dynamic> inputs =
-          jsonDecode(inputsRaw) as Map<String, dynamic>;
       // Clamp every saved value to the input widgets' valid ranges so a
       // corrupt or out-of-range saved value can never crash a Slider
       // (height 120–220, waist 0–150) or divide by zero.
-      final bool savedIsMale = inputs['isMale'] as bool? ?? initial.isMale;
-      final int savedAge =
-          (inputs['age'] as int? ?? initial.age).clamp(10, 100).toInt();
-      final int savedWeight =
-          (inputs['weight'] as int? ?? initial.weight).clamp(30, 250).toInt();
+      final bool savedIsMale = inputs['isMale'] is bool
+          ? inputs['isMale'] as bool
+          : initial.isMale;
+      final int savedAge = (_savedInt(inputs['age']) ?? initial.age)
+          .clamp(10, 100)
+          .toInt();
+      final int savedWeight = (_savedInt(inputs['weight']) ?? initial.weight)
+          .clamp(30, 250)
+          .toInt();
       final double savedHeight =
-          ((inputs['height'] as num?)?.toDouble() ?? initial.height)
+          (_savedDouble(inputs['height']) ?? initial.height)
               .clamp(120, 220)
               .toDouble();
-      final ActivityLevel savedActivity = ActivityLevel.values[
-          (inputs['activity'] as int? ?? initial.activity.index)
+      final ActivityLevel savedActivity =
+          ActivityLevel.values[((inputs['activity'] as num?)?.toInt() ??
+                  initial.activity.index)
               .clamp(0, ActivityLevel.values.length - 1)];
-      final int? savedTargetWeight = inputs['targetWeight'] as int?;
-      final int? clampedTargetWeight =
-          savedTargetWeight?.clamp(30, 250).toInt();
-      final double savedWaist =
-          ((inputs['waist'] as num?)?.toDouble() ?? 0)
-              .clamp(0, 150)
-              .toDouble();
+      final int? savedTargetWeight = _savedInt(inputs['targetWeight']);
+      final int? clampedTargetWeight = savedTargetWeight
+          ?.clamp(30, 250)
+          .toInt();
+      final double savedWaist = (_savedDouble(inputs['waist']) ?? 0)
+          .clamp(0, 150)
+          .toDouble();
       if (isClosed) {
         return;
       }
@@ -382,15 +411,11 @@ class BodyCubit extends Cubit<BodyState> {
           targetWeight: current.targetWeight == initial.targetWeight
               ? clampedTargetWeight
               : current.targetWeight,
-          waist: current.waist == initial.waist
-              ? savedWaist
-              : current.waist,
+          waist: current.waist == initial.waist ? savedWaist : current.waist,
           history: history,
           waterByDay: waterByDay,
           weightLog: weightLog,
-          units: current.units == initial.units
-              ? savedUnits
-              : current.units,
+          units: current.units == initial.units ? savedUnits : current.units,
         ),
       );
     } catch (_) {
@@ -449,8 +474,7 @@ class BodyCubit extends Cubit<BodyState> {
 
   double _bmr() {
     // Mifflin-St Jeor equation.
-    final double base =
-        10 * state.weight + 6.25 * state.height - 5 * state.age;
+    final double base = 10 * state.weight + 6.25 * state.height - 5 * state.age;
     return state.isMale ? base + 5 : base - 161;
   }
 
@@ -465,8 +489,8 @@ class BodyCubit extends Cubit<BodyState> {
     final double distance = bmi < 18.5
         ? 18.5 - bmi
         : bmi > 24.9
-            ? bmi - 24.9
-            : 0;
+        ? bmi - 24.9
+        : 0;
     return (100 - distance * 5).clamp(25, 100).round();
   }
 

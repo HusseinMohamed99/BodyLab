@@ -14,10 +14,19 @@ class BodyLabApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
+        // Respect the system text size up to 1.3x: layouts are
+        // verified at that scale in tests, and beyond it the fixed
+        // ScreenUtil design sizes overflow the cards. The clamp
+        // keeps large-text users served without breaking layout.
+        final TextScaler systemScaler = MediaQuery.textScalerOf(context);
+        final double clampedScale = systemScaler
+            .scale(1)
+            .clamp(1.0, 1.3)
+            .toDouble();
         return MediaQuery(
           data: MediaQuery.of(
             context,
-          ).copyWith(textScaler: const TextScaler.linear(1.0)),
+          ).copyWith(textScaler: TextScaler.linear(clampedScale)),
           // Rebuilds the whole tree (pushed routes included) when the
           // language changes, and flips directionality for Arabic.
           child: ValueListenableBuilder<AppLanguage>(

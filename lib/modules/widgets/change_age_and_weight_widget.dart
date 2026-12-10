@@ -29,24 +29,27 @@ class ChangeAgeAndWeightWidget extends StatelessWidget {
         children: [
           Text(title, style: AppTextStyles.overline(context)),
           SizedBox(height: AppSpacing.xs.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                value,
-                style: buildTextStyle(
-                  fontSize: 40,
-                  context: context,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: displayFontFamily,
-                  height: 1.1,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  value,
+                  style: buildTextStyle(
+                    fontSize: 40,
+                    context: context,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: displayFontFamily,
+                    height: 1.1,
+                  ),
                 ),
-              ),
-              SizedBox(width: AppSpacing.xs.w),
-              Text(unit, style: AppTextStyles.caption(context)),
-            ],
+                SizedBox(width: AppSpacing.xs.w),
+                Text(unit, style: AppTextStyles.caption(context)),
+              ],
+            ),
           ),
           SizedBox(height: AppSpacing.sm.h),
           Row(

@@ -135,6 +135,32 @@ class AppStrings {
       _ar ? 'الطول، $value' : 'Height, $value';
   String heightCmSemantics(int cm) =>
       _ar ? 'الطول بالسنتيمتر، $cm سم' : 'Height in centimeters, $cm cm';
+  String bmiGaugeSemantics(String bmi) =>
+      _ar ? 'مؤشر كتلة الجسم $bmi' : 'Body mass index gauge, BMI $bmi';
+  String healthScoreSemantics(int score) =>
+      _ar ? 'نتيجة الصحة $score من 100' : 'Health score $score out of 100';
+  String macrosSemantics(int protein, int carbs, int fat, int kcal) => _ar
+      ? 'توزيع المغذيات: بروتين $protein جرام، '
+            'كربوهيدرات $carbs جرام، دهون $fat جرام، '
+            'من $kcal سعر حراري يوميًا'
+      : 'Macro split: protein $protein grams, '
+            'carbs $carbs grams, fat $fat grams, '
+            'of $kcal kilocalories per day';
+  String bmiScaleSemantics(String bmi) => _ar
+      ? 'مقياس مؤشر كتلة الجسم، قيمتك $bmi بين النطاقات الأربعة'
+      : 'BMI scale bar, your BMI $bmi across the four category zones';
+  String trendSemantics(int count, String first, String last) => _ar
+      ? 'رسم اتجاه مؤشر كتلة الجسم عبر $count فحوصات، من $first إلى $last'
+      : 'BMI trend chart over $count checks, from $first to $last';
+  String waterRingSemantics(int todayMl, int goalMl, int percent) => _ar
+      ? 'تقدم شرب الماء: $todayMl من $goalMl ملليلتر، $percent بالمئة من الهدف'
+      : 'Water progress: $todayMl of $goalMl milliliters, '
+            '$percent percent of goal';
+  String get shareFailed => _ar
+      ? 'تعذّرت المشاركة. حاول مرة أخرى.'
+      : 'Sharing failed. Please try again.';
+  String get historyCleared =>
+      _ar ? 'تم مسح سجل الفحوصات.' : 'Check history cleared.';
   String get waistOptional => _ar ? 'محيط الخصر (اختياري)' : 'WAIST (OPTIONAL)';
   String get notSet => _ar ? 'غير محدد' : 'Not set';
   String get waistHint => _ar

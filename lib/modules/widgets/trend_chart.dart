@@ -19,61 +19,71 @@ class TrendChart extends StatelessWidget {
         ? ''
         : _formatShortDate(chronological.last.date);
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(AppSpacing.lg.w),
-      decoration: BoxDecoration(
-        color: ColorManager.cardColor,
-        borderRadius: BorderRadius.circular(AppRadius.xl.r),
-        border: Border.all(color: ColorManager.cardBorderColor),
+    return Semantics(
+      container: true,
+      label: context.strings.trendSemantics(
+        values.length,
+        values.isEmpty ? '' : values.first.toStringAsFixed(1),
+        values.isEmpty ? '' : values.last.toStringAsFixed(1),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: ExcludeSemantics(
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(AppSpacing.lg.w),
+          decoration: BoxDecoration(
+            color: ColorManager.cardColor,
+            borderRadius: BorderRadius.circular(AppRadius.xl.r),
+            border: Border.all(color: ColorManager.cardBorderColor),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                context.strings.bmiTrend,
-                style: AppTextStyles.title(context),
-              ),
-              Text(
-                context.strings.checksCount(values.length),
-                style: AppTextStyles.caption(
-                  context,
-                  color: ColorManager.limeColor,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.xs.h),
-          Text(
-            context.strings.healthyZone,
-            style: AppTextStyles.caption(context),
-          ),
-          SizedBox(height: AppSpacing.md.h),
-          SizedBox(
-            height: 140.h,
-            width: double.infinity,
-            child: CustomPaint(painter: _TrendChartPainter(values: values)),
-          ),
-          if (chronological.isNotEmpty) ...<Widget>[
-            SizedBox(height: AppSpacing.sm.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text(startDate, style: AppTextStyles.caption(context)),
-                Text(
-                  context.strings.latestDate(endDate),
-                  style: AppTextStyles.caption(
-                    context,
-                    color: ColorManager.limeColor,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Text(
+                    context.strings.bmiTrend,
+                    style: AppTextStyles.title(context),
                   ),
+                  Text(
+                    context.strings.checksCount(values.length),
+                    style: AppTextStyles.caption(
+                      context,
+                      color: ColorManager.limeColor,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: AppSpacing.xs.h),
+              Text(
+                context.strings.healthyZone,
+                style: AppTextStyles.caption(context),
+              ),
+              SizedBox(height: AppSpacing.md.h),
+              SizedBox(
+                height: 140.h,
+                width: double.infinity,
+                child: CustomPaint(painter: _TrendChartPainter(values: values)),
+              ),
+              if (chronological.isNotEmpty) ...<Widget>[
+                SizedBox(height: AppSpacing.sm.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text(startDate, style: AppTextStyles.caption(context)),
+                    Text(
+                      context.strings.latestDate(endDate),
+                      style: AppTextStyles.caption(
+                        context,
+                        color: ColorManager.limeColor,
+                      ),
+                    ),
+                  ],
                 ),
               ],
-            ),
-          ],
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

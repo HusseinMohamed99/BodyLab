@@ -219,15 +219,8 @@ class BodyResultScreen extends StatelessWidget {
                       label: context.strings.shareMyResult,
                       child: OutlinedButton.icon(
                         onPressed: () {
-                          // iPad needs an anchor rect or Share crashes with a
-                          // UIPopoverPresentationController exception.
-                          final RenderBox? box =
-                              context.findRenderObject() as RenderBox?;
-                          Share.share(
-                            _shareText(result),
-                            sharePositionOrigin: box == null
-                                ? Rect.zero
-                                : box.localToGlobal(Offset.zero) & box.size,
+                          unawaited(
+                            shareTextSafely(context, _shareText(result)),
                           );
                         },
                         icon: const Icon(
