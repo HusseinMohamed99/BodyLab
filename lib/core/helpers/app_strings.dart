@@ -504,6 +504,44 @@ class AppStrings {
       ? 'شارك نسخة احتياطية JSON من مدخلاتك وفحوصاتك ومائك وسجل وزنك.'
       : 'Share a JSON backup of your inputs, checks, '
             'water and weight log.';
+  String get importBackup => _ar ? 'استيراد نسخة احتياطية' : 'Import backup';
+  String get importBackupSubtitle => _ar
+      ? 'استعد نسخة BodyLab الاحتياطية JSON. تحل محل البيانات الحالية.'
+      : 'Restore a BodyLab JSON backup. It replaces your current data.';
+  String get importBackupQuestion =>
+      _ar ? 'استيراد هذه النسخة الاحتياطية؟' : 'Import this backup?';
+  String get importBackupBody => _ar
+      ? 'ستحل النسخة الاحتياطية محل مدخلاتك وفحوصاتك ومائك وسجل وزنك '
+            'الحالية. لا يمكنك التراجع.'
+      : 'The backup will replace your current inputs, checks, water '
+            'and weight log. You cannot undo it.';
+  String get importAction => _ar ? 'استيراد' : 'Import';
+  String get backupImported =>
+      _ar ? 'تم استيراد النسخة الاحتياطية' : 'Backup imported';
+  String get backupInvalid => _ar
+      ? 'هذا الملف ليس نسخة BodyLab احتياطية صالحة. لم يتغير شيء.'
+      : 'That file is not a valid BodyLab backup. Nothing changed.';
+  String get reminders => _ar ? 'التذكيرات' : 'Reminders';
+  String get waterReminder =>
+      _ar ? 'تذكير الماء اليومي' : 'Daily water reminder';
+  String get weightReminder =>
+      _ar ? 'تذكير الوزن الأسبوعي' : 'Weekly weight reminder';
+  String get remindersLocalOnly => _ar
+      ? 'تذكيرات محلية على هذا الجهاز فقط — لا شيء يغادر هاتفك.'
+      : 'Local reminders on this device only — nothing leaves your phone.';
+  String get reminderPermissionDenied => _ar
+      ? 'إذن الإشعارات مرفوض، لذا لا يمكن جدولة التذكيرات.'
+      : 'Notification permission denied, so reminders cannot be scheduled.';
+  String get waterReminderTitle => _ar ? 'حان وقت الماء' : 'Time for water';
+  String get waterReminderBody => _ar
+      ? 'اشرب كوبًا وسجّله في BodyLab.'
+      : 'Drink a glass and log it in BodyLab.';
+  String get weightReminderTitle => _ar ? 'سجّل وزنك' : 'Log your weight';
+  String get weightReminderBody => _ar
+      ? 'تسجيل أسبوعي سريع يبقي تقدمك واضحًا.'
+      : 'A quick weekly log keeps your progress clear.';
+  String reminderAt(String time) => _ar ? 'الساعة $time' : 'At $time';
+  String get changeTime => _ar ? 'تغيير الوقت' : 'Change time';
   String get clearAllData => _ar ? 'مسح جميع البيانات' : 'Clear all data';
   String get clearAllDataSubtitle => _ar
       ? 'حذف المدخلات والفحوصات والماء وسجل الوزن من هذا الجهاز.'

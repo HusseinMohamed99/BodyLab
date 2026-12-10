@@ -184,6 +184,46 @@ class BodyCubit extends Cubit<BodyState> {
     }
   }
 
+  /// Restores a validated backup wholesale: inputs, history, water,
+  /// weight log, units and language replace the current data and are
+  /// persisted. [data] only exists when BackupHelper.tryParse fully
+  /// validated the file, so this never half-applies.
+  Future<void> restoreBackup(BackupData data) async {
+    await _initFuture;
+    if (isClosed) {
+      return;
+    }
+    emit(
+      BodyState(
+        isMale: data.isMale,
+        age: data.age,
+        weight: data.weight,
+        height: data.height,
+        activity: data.activity,
+        targetWeight: data.targetWeight,
+        waist: data.waist,
+        history: data.history,
+        isReady: true,
+        waterByDay: data.waterByDay,
+        units: data.units,
+        weightLog: data.weightLog,
+      ),
+    );
+    await _save();
+    await _saveWater();
+    await _saveWeightLog();
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_unitsKey, data.units.name);
+    } catch (_) {
+      // Best-effort — in-memory restore already applied.
+    }
+    final AppLanguage? language = data.language;
+    if (language != null) {
+      await LanguageController.setLanguage(language);
+    }
+  }
+
   Future<void> calculate() async {
     if (!isClosed) {
       emit(state.copyWith(isCalculating: true));
