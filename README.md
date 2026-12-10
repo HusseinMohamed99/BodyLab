@@ -2,22 +2,22 @@
 
 [![forthebadge](https://forthebadge.com/images/badges/made-with-flutter.svg)](https://flutter.dev/)
 
-**Version:** 2.3.0+20
+**Version:** 2.4.0+21
 
 🌐 **Landing page:** https://husseinmohamed99.github.io/BodyLab/
 📥 **Download (Android APK, 56.8 MB):** https://github.com/HusseinMohamed99/BodyLab/releases/download/v2.3.0/bodylab-2.3.0.apk
 
 BodyLab is a fast, offline-first body-metrics app for Android and iOS. Enter your gender, height, age, weight, activity level, and optional waist & target weight once — and get a full report: BMI with an animated gauge, BMR, daily calories (TDEE), ideal weight range, body-fat estimate, water intake, macros, waist-to-height ratio, and an indicative health score. Everything is calculated and saved locally on your device (the latest 20 checks).
 
-## What's new in 2.3.0
+## What's new in 2.4.0
 
-- **Shimmer loading** — skeleton placeholders while saved data loads and while your result calculates
-- **Status-bar fix** — dark status/navigation bars with light icons, consistent from splash to result
-- **Water tracker** — third tab with a daily goal from your weight (35 ml/kg), tap-to-log glasses, animated progress ring, per-day persistence and a last-7-days strip
-- **Result visuals** — macros donut chart, BMI scale bar showing where you sit, and a goal ETA ("about X weeks at this pace")
-- **Units toggle** — metric/imperial (kg↔lb, cm↔ft/in) persisted across launches; internal math stays metric
-- **History stats & export** — totals, best health score, BMI change since your first check, this month's count, and CSV export via share
-- **Body-fat category** — Essential/Athletic/Fitness/Average/Obese label from the standard sex-specific ranges
+- **Arabic / English bilingual** — full Arabic translation with RTL layout, switchable in Settings
+- **Quick weight log** — log today's weight in one tap and watch goal progress update
+- **Water streak** — consecutive days hitting your water goal, shown on the Water tab
+- **Settings + backup export** — language, units, and a full backup export you can share or save
+- **Accessibility** — screen-reader semantics across the app and text scaling up to 1.3×
+- **Corrupted-data recovery** — damaged saved data no longer crashes the app; it recovers cleanly with feedback
+- **84 tests** — expanded unit and widget coverage across calculations, water, units, history, and settings
 
 ## What you get from one tap
 
