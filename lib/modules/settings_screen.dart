@@ -20,113 +20,122 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<BodyCubit, BodyState>(
-      builder: (BuildContext context, BodyState state) {
-        final BodyCubit cubit = BodyCubit.get(context);
-        return Scaffold(
-          appBar: AppBar(
-            leading: IconButton(
-              tooltip: 'Back',
-              icon: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: ColorManager.whiteColor,
+    return LanguageScope(
+      builder: (BuildContext context) => BlocBuilder<BodyCubit, BodyState>(
+        builder: (BuildContext context, BodyState state) {
+          final BodyCubit cubit = BodyCubit.get(context);
+          return Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
+                tooltip: context.strings.back,
+                icon: Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.arrow_forward_ios_rounded
+                      : Icons.arrow_back_ios_new_rounded,
+                  color: ColorManager.whiteColor,
+                ),
+                onPressed: () => Navigator.pop(context),
               ),
-              onPressed: () => Navigator.pop(context),
+              title: Text(
+                context.strings.settings,
+                style: AppTextStyles.title(context),
+              ),
             ),
-            title: Text('Settings', style: AppTextStyles.title(context)),
-          ),
-          body: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg.w,
-              vertical: AppSpacing.sm.h,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const ResultSectionTitle(title: 'Units'),
-                SizedBox(height: AppSpacing.md.h),
-                _SettingsCard(
-                  children: <Widget>[
-                    _UnitsRow(
-                      units: state.units,
-                      onChanged: (AppUnits units) =>
-                          unawaited(cubit.setUnits(units)),
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.xl.h),
-                const ResultSectionTitle(title: 'Your data'),
-                SizedBox(height: AppSpacing.md.h),
-                _SettingsCard(
-                  children: <Widget>[
-                    _SettingsTile(
-                      icon: Icons.ios_share_rounded,
-                      iconColor: ColorManager.cyanColor,
-                      title: 'Export backup',
-                      subtitle:
-                          'Share a JSON backup of your inputs, checks, '
-                          'water and weight log.',
-                      onTap: () => _exportBackup(context, state),
-                    ),
-                    const _SettingsDivider(),
-                    _SettingsTile(
-                      icon: Icons.delete_forever_rounded,
-                      iconColor: ColorManager.errorColor,
-                      title: 'Clear all data',
-                      subtitle:
-                          'Delete inputs, checks, water and weight log '
-                          'from this device.',
-                      titleColor: ColorManager.errorColor,
-                      onTap: () => _confirmClearAll(context),
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.xl.h),
-                const ResultSectionTitle(title: 'About'),
-                SizedBox(height: AppSpacing.md.h),
-                _SettingsCard(
-                  children: <Widget>[
-                    const _SettingsTile(
-                      icon: Icons.monitor_heart_rounded,
-                      iconColor: ColorManager.limeColor,
-                      title: 'BodyLab',
-                      subtitle: 'Version $appVersion · Know your body.',
-                    ),
-                    const _SettingsDivider(),
-                    _SettingsTile(
-                      icon: Icons.privacy_tip_rounded,
-                      iconColor: ColorManager.cyanColor,
-                      title: 'Privacy policy',
-                      subtitle: 'Tap to copy the link.',
-                      onTap: () => _copyLink(
-                        context,
-                        privacyPolicyUrl,
-                        'Privacy policy link copied',
+            body: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg.w,
+                vertical: AppSpacing.sm.h,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  ResultSectionTitle(title: context.strings.languageTitle),
+                  SizedBox(height: AppSpacing.md.h),
+                  const _SettingsCard(children: <Widget>[_LanguageRow()]),
+                  SizedBox(height: AppSpacing.xl.h),
+                  ResultSectionTitle(title: context.strings.units),
+                  SizedBox(height: AppSpacing.md.h),
+                  _SettingsCard(
+                    children: <Widget>[
+                      _UnitsRow(
+                        units: state.units,
+                        onChanged: (AppUnits units) =>
+                            unawaited(cubit.setUnits(units)),
                       ),
-                    ),
-                    const _SettingsDivider(),
-                    _SettingsTile(
-                      icon: Icons.support_agent_rounded,
-                      iconColor: ColorManager.pinkColor,
-                      title: 'Support',
-                      subtitle: 'Tap to copy the link.',
-                      onTap: () =>
-                          _copyLink(context, supportUrl, 'Support link copied'),
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.lg.h),
-                Text(
-                  'Estimates only — not medical advice. Your data stays '
-                  'on this device unless you export it.',
-                  style: AppTextStyles.caption(context),
-                ),
-                SizedBox(height: AppSpacing.lg.h),
-              ],
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.xl.h),
+                  ResultSectionTitle(title: context.strings.yourData),
+                  SizedBox(height: AppSpacing.md.h),
+                  _SettingsCard(
+                    children: <Widget>[
+                      _SettingsTile(
+                        icon: Icons.ios_share_rounded,
+                        iconColor: ColorManager.cyanColor,
+                        title: context.strings.exportBackup,
+                        subtitle: context.strings.exportBackupSubtitle,
+                        onTap: () => _exportBackup(context, state),
+                      ),
+                      const _SettingsDivider(),
+                      _SettingsTile(
+                        icon: Icons.delete_forever_rounded,
+                        iconColor: ColorManager.errorColor,
+                        title: context.strings.clearAllData,
+                        subtitle: context.strings.clearAllDataSubtitle,
+                        titleColor: ColorManager.errorColor,
+                        onTap: () => _confirmClearAll(context),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.xl.h),
+                  ResultSectionTitle(title: context.strings.about),
+                  SizedBox(height: AppSpacing.md.h),
+                  _SettingsCard(
+                    children: <Widget>[
+                      _SettingsTile(
+                        icon: Icons.monitor_heart_rounded,
+                        iconColor: ColorManager.limeColor,
+                        title: 'BodyLab',
+                        subtitle: context.strings.versionLine(appVersion),
+                      ),
+                      const _SettingsDivider(),
+                      _SettingsTile(
+                        icon: Icons.privacy_tip_rounded,
+                        iconColor: ColorManager.cyanColor,
+                        title: context.strings.privacyPolicy,
+                        subtitle: context.strings.tapToCopyLink,
+                        onTap: () => _copyLink(
+                          context,
+                          privacyPolicyUrl,
+                          context.strings.privacyLinkCopied,
+                        ),
+                      ),
+                      const _SettingsDivider(),
+                      _SettingsTile(
+                        icon: Icons.support_agent_rounded,
+                        iconColor: ColorManager.pinkColor,
+                        title: context.strings.support,
+                        subtitle: context.strings.tapToCopyLink,
+                        onTap: () => _copyLink(
+                          context,
+                          supportUrl,
+                          context.strings.supportLinkCopied,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.lg.h),
+                  Text(
+                    context.strings.settingsFooter,
+                    style: AppTextStyles.caption(context),
+                  ),
+                  SizedBox(height: AppSpacing.lg.h),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -135,7 +144,7 @@ class SettingsScreen extends StatelessWidget {
     unawaited(
       Share.share(
         BackupHelper.buildJson(state, DateTime.now()),
-        subject: 'BodyLab backup (JSON)',
+        subject: context.strings.backupSubject,
         sharePositionOrigin: box == null
             ? Rect.zero
             : box.localToGlobal(Offset.zero) & box.size,
@@ -167,13 +176,11 @@ class SettingsScreen extends StatelessWidget {
           side: const BorderSide(color: ColorManager.cardBorderColor),
         ),
         title: Text(
-          'Clear all data?',
+          context.strings.clearAllQuestion,
           style: AppTextStyles.title(dialogContext),
         ),
         content: Text(
-          'This deletes your inputs, saved checks, water intake and '
-          'weight log from this device. You cannot undo it. Export a '
-          'backup first if you want to keep a copy.',
+          context.strings.clearAllBody,
           style: AppTextStyles.body(
             dialogContext,
             color: ColorManager.mutedColor,
@@ -184,7 +191,7 @@ class SettingsScreen extends StatelessWidget {
             style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(
-              'Cancel',
+              context.strings.cancel,
               style: AppTextStyles.body(
                 dialogContext,
                 color: ColorManager.mutedColor,
@@ -196,7 +203,7 @@ class SettingsScreen extends StatelessWidget {
             style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
-              'Clear all',
+              context.strings.clearAll,
               style: AppTextStyles.body(
                 dialogContext,
                 color: ColorManager.errorColor,
@@ -216,7 +223,7 @@ class SettingsScreen extends StatelessWidget {
     }
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('All data cleared')));
+    ).showSnackBar(SnackBar(content: Text(context.strings.allDataCleared)));
   }
 }
 
@@ -302,7 +309,9 @@ class _SettingsTile extends StatelessWidget {
               ),
               if (onTap != null)
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
                   color: ColorManager.mutedColor,
                   size: 22.r,
                 ),
@@ -338,7 +347,7 @@ class _UnitsRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Unit system',
+                  context.strings.unitSystem,
                   style: AppTextStyles.body(
                     context,
                     fontWeight: FontWeight.w700,
@@ -347,8 +356,8 @@ class _UnitsRow extends StatelessWidget {
                 SizedBox(height: AppSpacing.xs.h),
                 Text(
                   units.isImperial
-                      ? 'Pounds and inches (lb / in)'
-                      : 'Kilograms and centimeters (kg / cm)',
+                      ? context.strings.poundsInches
+                      : context.strings.kilogramsCentimeters,
                   style: AppTextStyles.caption(context),
                 ),
               ],
@@ -379,10 +388,103 @@ class _UnitsRow extends StatelessWidget {
       button: true,
       selected: selected,
       label: option == AppUnits.metric
-          ? 'Use metric units'
-          : 'Use imperial units',
+          ? context.strings.useMetricUnits
+          : context.strings.useImperialUnits,
       child: InkWell(
         onTap: () => onChanged(option),
+        borderRadius: BorderRadius.circular(AppRadius.pill.r),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 40),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.md.w),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? ColorManager.limeColor : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.pill.r),
+          ),
+          child: Text(
+            label,
+            style: AppTextStyles.caption(
+              context,
+              color: selected
+                  ? ColorManager.blackColor
+                  : ColorManager.mutedColor,
+            ).copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Arabic/English choice. Switching rebuilds the whole app in the
+/// new language and direction (see [LanguageController]).
+class _LanguageRow extends StatelessWidget {
+  const _LanguageRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLanguage language = LanguageController.current;
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.lg.w),
+      child: Row(
+        children: <Widget>[
+          Icon(
+            Icons.language_rounded,
+            color: ColorManager.cyanColor,
+            size: 24.r,
+          ),
+          SizedBox(width: AppSpacing.md.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  context.strings.languageTitle,
+                  style: AppTextStyles.body(
+                    context,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                SizedBox(height: AppSpacing.xs.h),
+                Text(
+                  context.strings.languageName,
+                  style: AppTextStyles.caption(context),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              color: ColorManager.surfaceElevatedColor,
+              borderRadius: BorderRadius.circular(AppRadius.pill.r),
+              border: Border.all(color: ColorManager.cardBorderColor),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                _option(context, language, AppLanguage.ar, 'العربية'),
+                _option(context, language, AppLanguage.en, 'English'),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _option(
+    BuildContext context,
+    AppLanguage current,
+    AppLanguage option,
+    String label,
+  ) {
+    final bool selected = current == option;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: () => unawaited(LanguageController.setLanguage(option)),
         borderRadius: BorderRadius.circular(AppRadius.pill.r),
         child: Container(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 40),

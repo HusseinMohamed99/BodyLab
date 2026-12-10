@@ -38,59 +38,61 @@ class _HomeShellViewState extends State<_HomeShellView> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<int>(
-      valueListenable: HomeShell.tabNotifier,
-      builder: (BuildContext context, int currentIndex, Widget? child) {
-        return Scaffold(
-          body: IndexedStack(
-            index: currentIndex,
-            children: const <Widget>[
-              BodyScreen(),
-              WaterScreen(),
-              HistoryScreen(),
-            ],
-          ),
-          bottomNavigationBar: Container(
-            decoration: const BoxDecoration(
-              color: ColorManager.surfaceSubtleColor,
-              border: Border(
-                top: BorderSide(color: ColorManager.cardBorderColor),
-              ),
-            ),
-            child: BottomNavigationBar(
-              currentIndex: currentIndex,
-              onTap: HomeShell.selectTab,
-              backgroundColor: ColorManager.surfaceSubtleColor,
-              selectedItemColor: ColorManager.limeColor,
-              unselectedItemColor: ColorManager.mutedColor,
-              selectedLabelStyle: AppTextStyles.caption(
-                context,
-                color: ColorManager.limeColor,
-              ).copyWith(fontWeight: FontWeight.w700),
-              unselectedLabelStyle: AppTextStyles.caption(context),
-              type: BottomNavigationBarType.fixed,
-              elevation: 0,
-              items: const <BottomNavigationBarItem>[
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.monitor_heart_outlined),
-                  activeIcon: Icon(Icons.monitor_heart_rounded),
-                  label: 'Check',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.water_drop_outlined),
-                  activeIcon: Icon(Icons.water_drop_rounded),
-                  label: 'Water',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.history_rounded),
-                  activeIcon: Icon(Icons.history_rounded),
-                  label: 'History',
-                ),
+    return LanguageScope(
+      builder: (BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: HomeShell.tabNotifier,
+        builder: (BuildContext context, int currentIndex, Widget? child) {
+          return Scaffold(
+            body: IndexedStack(
+              index: currentIndex,
+              children: const <Widget>[
+                BodyScreen(),
+                WaterScreen(),
+                HistoryScreen(),
               ],
             ),
-          ),
-        );
-      },
+            bottomNavigationBar: Container(
+              decoration: const BoxDecoration(
+                color: ColorManager.surfaceSubtleColor,
+                border: Border(
+                  top: BorderSide(color: ColorManager.cardBorderColor),
+                ),
+              ),
+              child: BottomNavigationBar(
+                currentIndex: currentIndex,
+                onTap: HomeShell.selectTab,
+                backgroundColor: ColorManager.surfaceSubtleColor,
+                selectedItemColor: ColorManager.limeColor,
+                unselectedItemColor: ColorManager.mutedColor,
+                selectedLabelStyle: AppTextStyles.caption(
+                  context,
+                  color: ColorManager.limeColor,
+                ).copyWith(fontWeight: FontWeight.w700),
+                unselectedLabelStyle: AppTextStyles.caption(context),
+                type: BottomNavigationBarType.fixed,
+                elevation: 0,
+                items: <BottomNavigationBarItem>[
+                  BottomNavigationBarItem(
+                    icon: const Icon(Icons.monitor_heart_outlined),
+                    activeIcon: const Icon(Icons.monitor_heart_rounded),
+                    label: context.strings.checkTab,
+                  ),
+                  BottomNavigationBarItem(
+                    icon: const Icon(Icons.water_drop_outlined),
+                    activeIcon: const Icon(Icons.water_drop_rounded),
+                    label: context.strings.waterTab,
+                  ),
+                  BottomNavigationBarItem(
+                    icon: const Icon(Icons.history_rounded),
+                    activeIcon: const Icon(Icons.history_rounded),
+                    label: context.strings.historyTab,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

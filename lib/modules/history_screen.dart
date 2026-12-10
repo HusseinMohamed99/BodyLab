@@ -13,11 +13,11 @@ class HistoryScreen extends StatelessWidget {
           side: const BorderSide(color: ColorManager.cardBorderColor),
         ),
         title: Text(
-          'Clear history?',
+          context.strings.clearHistoryQuestion,
           style: AppTextStyles.title(dialogContext),
         ),
         content: Text(
-          'This deletes all saved checks. You cannot undo it.',
+          context.strings.clearHistoryBody,
           style: AppTextStyles.body(
             dialogContext,
             color: ColorManager.mutedColor,
@@ -28,7 +28,7 @@ class HistoryScreen extends StatelessWidget {
             style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(
-              'Cancel',
+              context.strings.cancel,
               style: AppTextStyles.body(
                 dialogContext,
                 color: ColorManager.mutedColor,
@@ -40,7 +40,7 @@ class HistoryScreen extends StatelessWidget {
             style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
-              'Clear',
+              context.strings.clear,
               style: AppTextStyles.body(
                 dialogContext,
                 color: ColorManager.errorColor,
@@ -66,85 +66,88 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<BodyCubit, BodyState>(
-      builder: (BuildContext context, BodyState state) {
-        final List<BodyResult> history = state.history;
-        return Scaffold(
-          appBar: AppBar(
-            automaticallyImplyLeading: false,
-            leading: Navigator.canPop(context)
-                ? IconButton(
-                    tooltip: 'Back',
+    return LanguageScope(
+      builder: (BuildContext context) => BlocBuilder<BodyCubit, BodyState>(
+        builder: (BuildContext context, BodyState state) {
+          final List<BodyResult> history = state.history;
+          return Scaffold(
+            appBar: AppBar(
+              automaticallyImplyLeading: false,
+              leading: Navigator.canPop(context)
+                  ? IconButton(
+                      tooltip: context.strings.back,
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: ColorManager.whiteColor,
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                    )
+                  : null,
+              title: Text(
+                context.strings.myHistoryTitle,
+                style: AppTextStyles.title(context),
+              ),
+              actions: <Widget>[
+                if (history.isNotEmpty)
+                  IconButton(
+                    tooltip: context.strings.exportCsvTooltip,
+                    onPressed: () => _exportCsv(context, history),
                     icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
+                      Icons.ios_share_rounded,
                       color: ColorManager.whiteColor,
                     ),
-                    onPressed: () => Navigator.pop(context),
-                  )
-                : null,
-            title: Text(
-              'My History',
-              style: AppTextStyles.title(context),
+                  ),
+                if (history.isNotEmpty)
+                  IconButton(
+                    tooltip: context.strings.clearHistoryTooltip,
+                    onPressed: () => _confirmClearHistory(context),
+                    icon: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: ColorManager.whiteColor,
+                    ),
+                  ),
+              ],
             ),
-            actions: <Widget>[
-              if (history.isNotEmpty)
-                IconButton(
-                  tooltip: 'Export history as CSV',
-                  onPressed: () => _exportCsv(context, history),
-                  icon: const Icon(
-                    Icons.ios_share_rounded,
-                    color: ColorManager.whiteColor,
-                  ),
-                ),
-              if (history.isNotEmpty)
-                IconButton(
-                  tooltip: 'Clear history',
-                  onPressed: () => _confirmClearHistory(context),
-                  icon: const Icon(
-                    Icons.delete_outline_rounded,
-                    color: ColorManager.whiteColor,
-                  ),
-                ),
-            ],
-          ),
-          body: !state.isReady
-              ? const HistorySkeleton()
-              : ListView.separated(
-                  padding: EdgeInsets.all(AppSpacing.lg.w),
-                  // Weight log first, then the check sections: stats,
-                  // trend (2+ checks), and one tile per check — or the
-                  // empty state when there are no checks yet.
-                  itemCount: history.isEmpty
-                      ? 2
-                      : history.length + (history.length >= 2 ? 3 : 2),
-                  separatorBuilder: (_, _) =>
-                      SizedBox(height: AppSpacing.md.h),
-                  itemBuilder: (BuildContext context, int index) {
-                    if (index == 0) {
-                      return const WeightLogCard();
-                    }
-                    if (history.isEmpty) {
-                      return _HistoryEmptyState(
-                        onStartCheck: () => _jumpToCheckTab(context),
+            body: !state.isReady
+                ? const HistorySkeleton()
+                : ListView.separated(
+                    padding: EdgeInsets.all(AppSpacing.lg.w),
+                    // Weight log first, then the check sections: stats,
+                    // trend (2+ checks), and one tile per check — or the
+                    // empty state when there are no checks yet.
+                    itemCount: history.isEmpty
+                        ? 2
+                        : history.length + (history.length >= 2 ? 3 : 2),
+                    separatorBuilder: (_, _) =>
+                        SizedBox(height: AppSpacing.md.h),
+                    itemBuilder: (BuildContext context, int index) {
+                      if (index == 0) {
+                        return const WeightLogCard();
+                      }
+                      if (history.isEmpty) {
+                        return _HistoryEmptyState(
+                          onStartCheck: () => _jumpToCheckTab(context),
+                        );
+                      }
+                      if (index == 1) {
+                        return _HistoryStatsHeader(history: history);
+                      }
+                      if (history.length >= 2 && index == 2) {
+                        return TrendChart(history: history);
+                      }
+                      final int itemIndex = history.length >= 2
+                          ? index - 3
+                          : index - 2;
+                      final BodyResult item = history[itemIndex];
+                      return _HistoryCheckTile(
+                        item: item,
+                        formattedTime: _formatTime(item.date),
                       );
-                    }
-                    if (index == 1) {
-                      return _HistoryStatsHeader(history: history);
-                    }
-                    if (history.length >= 2 && index == 2) {
-                      return TrendChart(history: history);
-                    }
-                    final int itemIndex =
-                        history.length >= 2 ? index - 3 : index - 2;
-                    final BodyResult item = history[itemIndex];
-                    return _HistoryCheckTile(
-                      item: item,
-                      formattedTime: _formatTime(item.date),
-                    );
-                  },
-                ),
-        );
-      },
+                    },
+                  ),
+          );
+        },
+      ),
     );
   }
 
@@ -166,8 +169,10 @@ class _HistoryStatsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final HistoryStats stats =
-        HistoryStatsHelper.summarize(history, DateTime.now());
+    final HistoryStats stats = HistoryStatsHelper.summarize(
+      history,
+      DateTime.now(),
+    );
     final double? change = stats.bmiChangeSinceFirst;
     final String changeText = change == null
         ? '—'
@@ -181,10 +186,18 @@ class _HistoryStatsHeader extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          _stat(context, '${stats.totalChecks}', 'Checks'),
-          _stat(context, '${stats.bestHealthScore}', 'Best score'),
-          _stat(context, changeText, 'BMI change'),
-          _stat(context, '${stats.checksThisMonth}', 'This month'),
+          _stat(context, '${stats.totalChecks}', context.strings.statChecks),
+          _stat(
+            context,
+            '${stats.bestHealthScore}',
+            context.strings.statBestScore,
+          ),
+          _stat(context, changeText, context.strings.statBmiChange),
+          _stat(
+            context,
+            '${stats.checksThisMonth}',
+            context.strings.statThisMonth,
+          ),
         ],
       ),
     );
@@ -198,8 +211,9 @@ class _HistoryStatsHeader extends StatelessWidget {
           children: <Widget>[
             Text(
               value,
-              style: AppTextStyles.title(context)
-                  .copyWith(color: ColorManager.limeColor),
+              style: AppTextStyles.title(
+                context,
+              ).copyWith(color: ColorManager.limeColor),
             ),
             SizedBox(height: AppSpacing.xs.h),
             Text(label, style: AppTextStyles.caption(context)),
@@ -222,8 +236,9 @@ class _HistoryEmptyState extends StatelessWidget {
         return SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight:
-                  constraints.maxHeight.isFinite ? constraints.maxHeight : 0,
+              minHeight: constraints.maxHeight.isFinite
+                  ? constraints.maxHeight
+                  : 0,
             ),
             child: Padding(
               padding: EdgeInsets.all(AppSpacing.xxl.w),
@@ -237,9 +252,7 @@ class _HistoryEmptyState extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: ColorManager.cardColor,
                         borderRadius: BorderRadius.circular(AppRadius.xl.r),
-                        border: Border.all(
-                          color: ColorManager.cardBorderColor,
-                        ),
+                        border: Border.all(color: ColorManager.cardBorderColor),
                       ),
                       child: Icon(
                         Icons.history_rounded,
@@ -249,14 +262,13 @@ class _HistoryEmptyState extends StatelessWidget {
                     ),
                     SizedBox(height: AppSpacing.lg.h),
                     Text(
-                      'No checks yet',
+                      context.strings.noChecksYet,
                       style: AppTextStyles.headline(context),
                       textAlign: TextAlign.center,
                     ),
                     SizedBox(height: AppSpacing.sm.h),
                     Text(
-                      'Calculate your body once and your check-ins will '
-                      'show up here.',
+                      context.strings.noChecksBody,
                       textAlign: TextAlign.center,
                       style: AppTextStyles.body(
                         context,
@@ -266,12 +278,12 @@ class _HistoryEmptyState extends StatelessWidget {
                     SizedBox(height: AppSpacing.xl.h),
                     Semantics(
                       button: true,
-                      label: 'Go to Check tab',
+                      label: context.strings.goToCheckSemantics,
                       child: ElevatedButton.icon(
                         onPressed: onStartCheck,
                         icon: const Icon(Icons.monitor_heart_rounded),
                         label: Text(
-                          'Go to Check',
+                          context.strings.goToCheck,
                           style: AppTextStyles.title(
                             context,
                             color: ColorManager.blackColor,
@@ -304,10 +316,7 @@ class _HistoryEmptyState extends StatelessWidget {
 }
 
 class _HistoryCheckTile extends StatelessWidget {
-  const _HistoryCheckTile({
-    required this.item,
-    required this.formattedTime,
-  });
+  const _HistoryCheckTile({required this.item, required this.formattedTime});
 
   final BodyResult item;
   final String formattedTime;
@@ -336,10 +345,7 @@ class _HistoryCheckTile extends StatelessWidget {
             child: Center(
               child: Text(
                 item.bmi.toStringAsFixed(1),
-                style: AppTextStyles.title(
-                  context,
-                  color: item.categoryColor,
-                ),
+                style: AppTextStyles.title(context, color: item.categoryColor),
               ),
             ),
           ),
@@ -349,7 +355,7 @@ class _HistoryCheckTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  item.category,
+                  context.strings.category(item.category),
                   style: AppTextStyles.title(
                     context,
                     color: item.categoryColor,
@@ -357,24 +363,22 @@ class _HistoryCheckTile extends StatelessWidget {
                 ),
                 SizedBox(height: AppSpacing.xs.h),
                 Text(
-                  '${item.tdee} kcal / day  ·  '
-                  '${item.healthScore}/100 score',
+                  context.strings.historyTileSubtitle(
+                    item.tdee,
+                    item.healthScore,
+                  ),
                   style: AppTextStyles.caption(context),
                 ),
               ],
             ),
           ),
           SizedBox(width: AppSpacing.sm.w),
-          Text(
-            formattedTime,
-            style: AppTextStyles.caption(context),
-          ),
+          Text(formattedTime, style: AppTextStyles.caption(context)),
         ],
       ),
     );
   }
 }
-
 
 /// Shares the saved checks as CSV text. Uses the same iPad anchor
 /// pattern as the result share so the popover never crashes.
@@ -383,7 +387,7 @@ void _exportCsv(BuildContext context, List<BodyResult> history) {
   unawaited(
     Share.share(
       HistoryStatsHelper.toCsv(history),
-      subject: 'BodyLab history (CSV)',
+      subject: context.strings.csvSubject,
       sharePositionOrigin: box == null
           ? Rect.zero
           : box.localToGlobal(Offset.zero) & box.size,

@@ -41,44 +41,13 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  static const List<_OnboardingPageData> _pages = <_OnboardingPageData>[
-    _OnboardingPageData(
-      overline: 'ONE-TAP REPORT',
-      title: 'Know your body',
-      description:
-          'Get your BMI, daily calories, ideal weight range, and body fat '
-          'estimate in one tap.',
-      icon: Icons.speed_rounded,
-      accentColor: ColorManager.limeColor,
-    ),
-    _OnboardingPageData(
-      overline: 'OFFLINE-FIRST',
-      title: 'Your numbers, your device',
-      description:
-          'Everything is calculated and stored only on this device. No '
-          'account needed and no data uploaded.',
-      icon: Icons.shield_outlined,
-      accentColor: ColorManager.cyanColor,
-    ),
-    _OnboardingPageData(
-      overline: 'PROGRESS TRACKING',
-      title: 'Set a goal',
-      description:
-          'Set a target weight and track how your BMI and check-ins move '
-          'over time.',
-      icon: Icons.flag_outlined,
-      accentColor: ColorManager.pinkColor,
-    ),
-    _OnboardingPageData(
-      overline: 'HOW IT WORKS',
-      title: 'How it works',
-      description:
-          'Enter your gender, height, age, weight, and activity level — tap '
-          'once to get your full report.',
-      icon: Icons.tune_rounded,
-      accentColor: ColorManager.limeColor,
-    ),
-  ];
+  static const List<({IconData icon, Color accentColor})> _pageStyles =
+      <({IconData icon, Color accentColor})>[
+        (icon: Icons.speed_rounded, accentColor: ColorManager.limeColor),
+        (icon: Icons.shield_outlined, accentColor: ColorManager.cyanColor),
+        (icon: Icons.flag_outlined, accentColor: ColorManager.pinkColor),
+        (icon: Icons.tune_rounded, accentColor: ColorManager.limeColor),
+      ];
 
   final PageController _pageController = PageController();
   int _currentPage = 0;
@@ -101,27 +70,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
     await Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
-        pageBuilder: (
-          BuildContext context,
-          Animation<double> animation,
-          Animation<double> secondaryAnimation,
-        ) =>
-            const HomeShell(),
-        transitionsBuilder: (
-          BuildContext context,
-          Animation<double> animation,
-          Animation<double> secondaryAnimation,
-          Widget child,
-        ) {
-          return FadeTransition(opacity: animation, child: child);
-        },
+        pageBuilder:
+            (
+              BuildContext context,
+              Animation<double> animation,
+              Animation<double> secondaryAnimation,
+            ) => const HomeShell(),
+        transitionsBuilder:
+            (
+              BuildContext context,
+              Animation<double> animation,
+              Animation<double> secondaryAnimation,
+              Widget child,
+            ) {
+              return FadeTransition(opacity: animation, child: child);
+            },
         transitionDuration: const Duration(milliseconds: 250),
       ),
     );
   }
 
   void _nextPage() {
-    if (_currentPage < _pages.length - 1) {
+    if (_currentPage < _pageStyles.length - 1) {
       unawaited(
         _pageController.nextPage(
           duration: const Duration(milliseconds: 300),
@@ -135,116 +105,133 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isLastPage = _currentPage == _pages.length - 1;
+    final bool isLastPage = _currentPage == _pageStyles.length - 1;
 
-    return Scaffold(
-      backgroundColor: ColorManager.backgroundColor,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.xxl.w,
-            vertical: AppSpacing.lg.h,
-          ),
-          child: Column(
-            children: <Widget>[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Text(
-                    'BodyLab',
-                    style: AppTextStyles.title(
-                      context,
-                      color: ColorManager.limeColor,
+    return LanguageScope(
+      builder: (BuildContext context) => Scaffold(
+        backgroundColor: ColorManager.backgroundColor,
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.xxl.w,
+              vertical: AppSpacing.lg.h,
+            ),
+            child: Column(
+              children: <Widget>[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text(
+                      'BodyLab',
+                      style: AppTextStyles.title(
+                        context,
+                        color: ColorManager.limeColor,
+                      ),
                     ),
-                  ),
-                  if (!isLastPage)
-                    Semantics(
-                      button: true,
-                      label: 'Skip onboarding',
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
+                    if (!isLastPage)
+                      Semantics(
+                        button: true,
+                        label: context.strings.skipOnboarding,
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                          ),
+                          onPressed: _completeOnboarding,
+                          child: Text(
+                            context.strings.skip,
+                            style: AppTextStyles.body(
+                              context,
+                              color: ColorManager.mutedColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
-                        onPressed: _completeOnboarding,
+                      )
+                    else
+                      const SizedBox(height: 48),
+                  ],
+                ),
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: _pageStyles.length,
+                    onPageChanged: (int index) {
+                      setState(() {
+                        _currentPage = index;
+                      });
+                    },
+                    itemBuilder: (BuildContext context, int index) {
+                      final page = context.strings.onboardingPages[index];
+                      return _OnboardingPage(
+                        data: _OnboardingPageData(
+                          overline: page.overline,
+                          title: page.title,
+                          description: page.description,
+                          icon: _pageStyles[index].icon,
+                          accentColor: _pageStyles[index].accentColor,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List<Widget>.generate(_pageStyles.length, (
+                    int index,
+                  ) {
+                    final bool isActive = index == _currentPage;
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      margin: EdgeInsets.symmetric(horizontal: AppSpacing.xs.w),
+                      height: 8.h,
+                      width: isActive ? 24.w : 8.w,
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? ColorManager.limeColor
+                            : ColorManager.cardBorderColor,
+                        borderRadius: BorderRadius.circular(AppRadius.pill.r),
+                      ),
+                    );
+                  }),
+                ),
+                SizedBox(height: AppSpacing.xxl.h),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 56.h,
+                    child: Semantics(
+                      button: true,
+                      label: isLastPage
+                          ? context.strings.getStarted
+                          : context.strings.nextPage,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 48),
+                          backgroundColor: ColorManager.limeColor,
+                          foregroundColor: ColorManager.blackColor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.lg.r),
+                          ),
+                          elevation: 0,
+                        ),
+                        onPressed: isLastPage ? _completeOnboarding : _nextPage,
                         child: Text(
-                          'Skip',
-                          style: AppTextStyles.body(
+                          isLastPage
+                              ? context.strings.getStarted
+                              : context.strings.next,
+                          style: AppTextStyles.title(
                             context,
-                            color: ColorManager.mutedColor,
-                            fontWeight: FontWeight.w600,
+                            color: ColorManager.blackColor,
                           ),
                         ),
                       ),
-                    )
-                  else
-                    const SizedBox(height: 48),
-                ],
-              ),
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: _pages.length,
-                  onPageChanged: (int index) {
-                    setState(() {
-                      _currentPage = index;
-                    });
-                  },
-                  itemBuilder: (BuildContext context, int index) {
-                    return _OnboardingPage(data: _pages[index]);
-                  },
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List<Widget>.generate(_pages.length, (int index) {
-                  final bool isActive = index == _currentPage;
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    margin: EdgeInsets.symmetric(horizontal: AppSpacing.xs.w),
-                    height: 8.h,
-                    width: isActive ? 24.w : 8.w,
-                    decoration: BoxDecoration(
-                      color: isActive
-                          ? ColorManager.limeColor
-                          : ColorManager.cardBorderColor,
-                      borderRadius: BorderRadius.circular(AppRadius.pill.r),
-                    ),
-                  );
-                }),
-              ),
-              SizedBox(height: AppSpacing.xxl.h),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 56.h,
-                  child: Semantics(
-                    button: true,
-                    label: isLastPage ? 'Get started' : 'Next page',
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 48),
-                        backgroundColor: ColorManager.limeColor,
-                        foregroundColor: ColorManager.blackColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.lg.r),
-                        ),
-                        elevation: 0,
-                      ),
-                      onPressed: isLastPage ? _completeOnboarding : _nextPage,
-                      child: Text(
-                        isLastPage ? 'Get started' : 'Next',
-                        style: AppTextStyles.title(
-                          context,
-                          color: ColorManager.blackColor,
-                        ),
-                      ),
                     ),
                   ),
                 ),
-              ),
-              SizedBox(height: AppSpacing.sm.h),
-            ],
+                SizedBox(height: AppSpacing.sm.h),
+              ],
+            ),
           ),
         ),
       ),
@@ -301,11 +288,7 @@ class _OnboardingPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Icon(
-                    data.icon,
-                    size: 44.r,
-                    color: data.accentColor,
-                  ),
+                  child: Icon(data.icon, size: 44.r, color: data.accentColor),
                 ),
                 SizedBox(height: AppSpacing.xxl.h),
                 Text(

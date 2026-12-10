@@ -19,7 +19,7 @@ class ActivitySelector extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ACTIVITY LEVEL',
+            context.strings.activityLevel,
             style: AppTextStyles.overline(context),
           ),
           SizedBox(height: AppSpacing.md.h),
@@ -31,9 +31,11 @@ class ActivitySelector extends StatelessWidget {
               return Semantics(
                 button: true,
                 selected: selected,
-                label: '${level.label}: ${level.description}',
+                label:
+                    '${context.strings.activityLabel(level.name)}: '
+                    '${context.strings.activityDescription(level.name)}',
                 child: ChoiceChip(
-                  label: Text(level.label),
+                  label: Text(context.strings.activityLabel(level.name)),
                   selected: selected,
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                   onSelected: (_) {
@@ -64,7 +66,7 @@ class ActivitySelector extends StatelessWidget {
           ),
           SizedBox(height: AppSpacing.sm.h),
           Text(
-            cubit.state.activity.description,
+            context.strings.activityDescription(cubit.state.activity.name),
             style: AppTextStyles.caption(context),
           ),
         ],

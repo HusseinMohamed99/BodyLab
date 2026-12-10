@@ -25,14 +25,14 @@ class WaistCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'WAIST (OPTIONAL)',
+                  context.strings.waistOptional,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.overline(context),
                 ),
               ),
               Text(
                 waist == 0
-                    ? 'Not set'
+                    ? context.strings.notSet
                     : AppUnitsFormatter.waistValue(waist, units),
                 style: AppTextStyles.title(
                   context,
@@ -46,9 +46,10 @@ class WaistCard extends StatelessWidget {
           SizedBox(height: AppSpacing.xs.h),
           Semantics(
             label: waist == 0
-                ? 'Waist circumference, not set'
-                : 'Waist circumference, '
-                    '${AppUnitsFormatter.waistValue(waist, units)}',
+                ? context.strings.waistNotSetSemantics
+                : context.strings.waistSemantics(
+                    AppUnitsFormatter.waistValue(waist, units),
+                  ),
             child: SliderTheme(
               data: SliderTheme.of(context).copyWith(
                 activeTrackColor: ColorManager.limeColor,
@@ -67,7 +68,7 @@ class WaistCard extends StatelessWidget {
             ),
           ),
           Text(
-            'Used for your waist-to-height ratio. Slide to 0 to skip it.',
+            context.strings.waistHint,
             style: AppTextStyles.caption(context),
           ),
         ],

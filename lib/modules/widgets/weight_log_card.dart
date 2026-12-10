@@ -44,18 +44,18 @@ class WeightLogCard extends StatelessWidget {
                   SizedBox(width: AppSpacing.sm.w),
                   Expanded(
                     child: Text(
-                      'Weight log',
+                      context.strings.weightLog,
                       style: AppTextStyles.title(context),
                     ),
                   ),
                   Semantics(
                     button: true,
-                    label: 'Log your weight',
+                    label: context.strings.logYourWeight,
                     child: ElevatedButton.icon(
                       onPressed: () => _showLogDialog(context, state),
                       icon: const Icon(Icons.add_rounded, size: 18),
                       label: Text(
-                        'Log weight',
+                        context.strings.logWeight,
                         style: AppTextStyles.caption(
                           context,
                           color: ColorManager.blackColor,
@@ -77,8 +77,7 @@ class WeightLogCard extends StatelessWidget {
               SizedBox(height: AppSpacing.md.h),
               if (log.isEmpty)
                 Text(
-                  'No weights logged yet. Tap "Log weight" after your '
-                  'next weigh-in and watch the trend build.',
+                  context.strings.noWeightsYet,
                   style: AppTextStyles.body(
                     context,
                     color: ColorManager.mutedColor,
@@ -99,9 +98,10 @@ class WeightLogCard extends StatelessWidget {
                     SizedBox(width: AppSpacing.sm.w),
                     if (change != null)
                       Text(
-                        '${change > 0 ? '+' : ''}'
-                        '${AppUnitsFormatter.weightDelta(change, units)} '
-                        'since first log',
+                        context.strings.sinceFirstLog(
+                          '${change > 0 ? '+' : ''}'
+                          '${AppUnitsFormatter.weightDelta(change, units)}',
+                        ),
                         style: AppTextStyles.caption(context),
                       ),
                   ],
@@ -110,12 +110,18 @@ class WeightLogCard extends StatelessWidget {
                   SizedBox(height: AppSpacing.sm.h),
                   Text(
                     toGo.abs() < 0.05
-                        ? 'Target reached — nice work.'
-                        : '${AppUnitsFormatter.weightDelta(toGo.abs(), units)} '
-                              '${toGo > 0 ? 'to go' : 'past target'} · '
-                              'target '
-                              '${AppUnitsFormatter.weightValue(target, units)} '
-                              '${AppUnitsFormatter.weightUnit(units)}',
+                        ? context.strings.targetReached
+                        : toGo > 0
+                        ? context.strings.weightToGo(
+                            AppUnitsFormatter.weightDelta(toGo.abs(), units),
+                            '${AppUnitsFormatter.weightValue(target, units)} '
+                            '${AppUnitsFormatter.weightUnit(units)}',
+                          )
+                        : context.strings.weightPastTarget(
+                            AppUnitsFormatter.weightDelta(toGo.abs(), units),
+                            '${AppUnitsFormatter.weightValue(target, units)} '
+                            '${AppUnitsFormatter.weightUnit(units)}',
+                          ),
                     style: AppTextStyles.caption(context),
                   ),
                   if (progress != null) ...<Widget>[
@@ -238,7 +244,7 @@ class _WeightLogRow extends StatelessWidget {
             style: AppTextStyles.body(context, fontWeight: FontWeight.w600),
           ),
           IconButton(
-            tooltip: 'Delete this weight entry',
+            tooltip: context.strings.deleteWeightEntry,
             icon: Icon(
               Icons.delete_outline_rounded,
               color: ColorManager.mutedColor,
@@ -303,7 +309,10 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
         borderRadius: BorderRadius.circular(AppRadius.xl.r),
         side: const BorderSide(color: ColorManager.cardBorderColor),
       ),
-      title: Text('Log weight', style: AppTextStyles.title(context)),
+      title: Text(
+        context.strings.logWeight,
+        style: AppTextStyles.title(context),
+      ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -311,7 +320,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               IconButton(
-                tooltip: 'Decrease weight',
+                tooltip: context.strings.decreaseWeight,
                 icon: const Icon(
                   Icons.remove_circle_outline_rounded,
                   color: ColorManager.whiteColor,
@@ -334,7 +343,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
                 ),
               ),
               IconButton(
-                tooltip: 'Increase weight',
+                tooltip: context.strings.increaseWeight,
                 icon: const Icon(
                   Icons.add_circle_outline_rounded,
                   color: ColorManager.whiteColor,
@@ -350,7 +359,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
           SizedBox(height: AppSpacing.md.h),
           Semantics(
             button: true,
-            label: 'Choose the date for this weight entry',
+            label: context.strings.chooseWeightDate,
             child: TextButton.icon(
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
               onPressed: _pickDate,
@@ -371,7 +380,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
           style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
           onPressed: () => Navigator.pop(context),
           child: Text(
-            'Cancel',
+            context.strings.cancel,
             style: AppTextStyles.body(
               context,
               color: ColorManager.mutedColor,
@@ -384,7 +393,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
           onPressed: () =>
               Navigator.pop(context, (weightKg: _weightKg, date: _date)),
           child: Text(
-            'Save',
+            context.strings.save,
             style: AppTextStyles.body(
               context,
               color: ColorManager.limeColor,

@@ -50,8 +50,8 @@ class CustomButtonCalculatorWidget extends StatelessWidget {
             button: true,
             enabled: !isDisabled,
             label: isLoading
-                ? 'Calculating body report'
-                : 'Calculate my body',
+                ? context.strings.calculatingReport
+                : context.strings.calculateMyBody,
             child: InkWell(
               onTap: isDisabled ? null : onPressed,
               borderRadius: BorderRadius.circular(AppRadius.lg.r),
@@ -70,7 +70,9 @@ class CustomButtonCalculatorWidget extends StatelessWidget {
                     SizedBox(width: AppSpacing.md.w),
                   ],
                   Text(
-                    isLoading ? 'CALCULATING...' : 'CALCULATE MY BODY',
+                    isLoading
+                        ? context.strings.calculatingButton
+                        : context.strings.calculateButton,
                     style: AppTextStyles.title(
                       context,
                       color: contentColor,
@@ -79,7 +81,9 @@ class CustomButtonCalculatorWidget extends StatelessWidget {
                   if (!isLoading) ...<Widget>[
                     SizedBox(width: AppSpacing.sm.w),
                     Icon(
-                      Icons.arrow_forward_rounded,
+                      Directionality.of(context) == TextDirection.rtl
+                          ? Icons.arrow_back_rounded
+                          : Icons.arrow_forward_rounded,
                       color: contentColor,
                     ),
                   ],

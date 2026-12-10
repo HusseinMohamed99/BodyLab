@@ -1,11 +1,7 @@
 part of './../../core/helpers/export_manager/export_manager.dart';
 
 class BodyGauge extends StatelessWidget {
-  const BodyGauge({
-    super.key,
-    required this.bmi,
-    required this.categoryColor,
-  });
+  const BodyGauge({super.key, required this.bmi, required this.categoryColor});
 
   final double bmi;
   final Color categoryColor;
@@ -58,9 +54,9 @@ class BodyGauge extends StatelessWidget {
                   SizedBox(height: AppSpacing.xs.h),
                   Text(
                     'BMI',
-                    style: AppTextStyles.overline(context).copyWith(
-                      letterSpacing: 4,
-                    ),
+                    style: AppTextStyles.overline(
+                      context,
+                    ).copyWith(letterSpacing: 4),
                   ),
                 ],
               ),
@@ -146,11 +142,7 @@ class _GaugePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(center, needleEnd, needlePaint);
     canvas.drawCircle(center, 9, Paint()..color = categoryColor);
-    canvas.drawCircle(
-      center,
-      4,
-      Paint()..color = ColorManager.backgroundColor,
-    );
+    canvas.drawCircle(center, 4, Paint()..color = ColorManager.backgroundColor);
   }
 
   @override
@@ -201,10 +193,7 @@ class HealthScoreRing extends StatelessWidget {
                   builder: (BuildContext context, double progress, Widget? _) {
                     return CustomPaint(
                       size: Size(104.r, 104.r),
-                      painter: _RingPainter(
-                        progress: progress,
-                        color: _color,
-                      ),
+                      painter: _RingPainter(progress: progress, color: _color),
                     );
                   },
                 ),
@@ -226,18 +215,17 @@ class HealthScoreRing extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'HEALTH SCORE',
+                  context.strings.healthScoreOverline,
                   style: AppTextStyles.overline(context),
                 ),
                 SizedBox(height: AppSpacing.xs.h),
                 Text(
-                  'Health score',
+                  context.strings.healthScore,
                   style: AppTextStyles.title(context),
                 ),
                 SizedBox(height: AppSpacing.xs.h),
                 Text(
-                  'An indicative score from your BMI — '
-                  '100 means right in the healthy zone.',
+                  context.strings.healthScoreDescription,
                   style: AppTextStyles.caption(context),
                 ),
               ],
