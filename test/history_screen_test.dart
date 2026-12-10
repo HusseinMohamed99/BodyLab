@@ -94,6 +94,17 @@ void main() {
     await tester.tap(find.text('History'));
     await tester.pumpAndSettle();
 
+    // The weight-log card sits above the check sections now.
+    await tester.scrollUntilVisible(
+      find.byType(TrendChart),
+      150,
+      scrollable: find.descendant(
+        of: find.byType(HistoryScreen),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
+
     expect(find.byType(TrendChart), findsOneWidget);
     expect(find.text('BMI trend'), findsOneWidget);
     expect(find.text('2 checks'), findsOneWidget);
@@ -151,6 +162,16 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('22.4'),
+      150,
+      scrollable: find.descendant(
+        of: find.byType(HistoryScreen),
+        matching: find.byType(Scrollable),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('22.4'), findsOneWidget);

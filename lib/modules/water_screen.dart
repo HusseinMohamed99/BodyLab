@@ -151,6 +151,15 @@ class WaterScreen extends StatelessWidget {
                       const ResultSectionTitle(title: 'Last 7 days'),
                       SizedBox(height: AppSpacing.md.h),
                       _WaterWeekStrip(daysMl: week, goalMl: goalMl),
+                      SizedBox(height: AppSpacing.md.h),
+                      _WaterStreakCard(
+                        current: WaterStreak.current(
+                          state.waterByDay,
+                          goalMl,
+                          today,
+                        ),
+                        best: WaterStreak.best(state.waterByDay, goalMl),
+                      ),
                       SizedBox(height: AppSpacing.lg.h),
                     ],
                   ),
@@ -377,6 +386,70 @@ class _WaterWeekStrip extends StatelessWidget {
             ),
           );
         }),
+      ),
+    );
+  }
+}
+
+/// Goal streaks under the week strip: current run of days hitting
+/// the water goal (today unfinished does not break it) and the best
+/// run in the stored history. See [WaterStreak].
+class _WaterStreakCard extends StatelessWidget {
+  const _WaterStreakCard({required this.current, required this.best});
+
+  final int current;
+  final int best;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(AppSpacing.lg.w),
+      decoration: BoxDecoration(
+        color: ColorManager.cardColor,
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        border: Border.all(color: ColorManager.cardBorderColor),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(
+            Icons.local_fire_department_rounded,
+            color: current > 0
+                ? ColorManager.orangeColor
+                : ColorManager.mutedColor,
+            size: 34.r,
+          ),
+          SizedBox(width: AppSpacing.md.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  current == 0 ? 'No streak yet' : '$current-day streak',
+                  style: AppTextStyles.title(context),
+                ),
+                Text(
+                  current == 0
+                      ? 'Hit your water goal today to start one.'
+                      : 'Keep it burning — goal hit $current '
+                          '${current == 1 ? 'day' : 'days'} in a row.',
+                  style: AppTextStyles.caption(context),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            children: <Widget>[
+              Text(
+                '$best',
+                style: AppTextStyles.title(
+                  context,
+                  color: ColorManager.orangeColor,
+                ),
+              ),
+              Text('Best streak', style: AppTextStyles.caption(context)),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -12,6 +12,7 @@ class BodyCubit extends Cubit<BodyState> {
   static const String _inputsKey = 'bodylab_inputs_v1';
   static const String _waterKey = 'bodylab_water_v1';
   static const String _unitsKey = 'bodylab_units_v1';
+  static const String _weightLogKey = 'bodylab_weight_log_v1';
 
   late final Future<void> _initFuture;
 
@@ -127,6 +128,62 @@ class BodyCubit extends Cubit<BodyState> {
     await _saveWater();
   }
 
+  /// Logs [weightKg] for [date] (today by default) in the quick
+  /// weight log. Same-day logging replaces that day's entry; the log
+  /// stays newest first and capped (see [WeightLogMath]).
+  Future<void> logWeight(double weightKg, {DateTime? date}) async {
+    await _initFuture;
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        weightLog: WeightLogMath.withEntry(
+          state.weightLog,
+          date ?? DateTime.now(),
+          weightKg.clamp(30, 250).toDouble(),
+        ),
+      ),
+    );
+    await _saveWeightLog();
+  }
+
+  /// Removes the weight-log entry on [date]'s calendar day.
+  Future<void> deleteWeightEntry(DateTime date) async {
+    await _initFuture;
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        weightLog: WeightLogMath.withoutEntry(state.weightLog, date),
+      ),
+    );
+    await _saveWeightLog();
+  }
+
+  /// Deletes every user dataset: inputs, check history, water
+  /// intake, and the weight log. The onboarding-seen flag and the
+  /// unit preference are kept — they are preferences, not data, and
+  /// re-showing onboarding after a data wipe would just annoy.
+  Future<void> clearAllData() async {
+    await _initFuture;
+    if (isClosed) {
+      return;
+    }
+    final AppUnits units = state.units;
+    emit(BodyState(isReady: true, units: units));
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_inputsKey);
+      await prefs.remove(_historyKey);
+      await prefs.remove(_waterKey);
+      await prefs.remove(_weightLogKey);
+    } catch (_) {
+      // Best-effort — in-memory state is already cleared.
+    }
+  }
+
   Future<void> calculate() async {
     if (!isClosed) {
       emit(state.copyWith(isCalculating: true));
@@ -210,6 +267,7 @@ class BodyCubit extends Cubit<BodyState> {
       final String? inputsRaw = prefs.getString(_inputsKey);
       final String? historyRaw = prefs.getString(_historyKey);
       final String? waterRaw = prefs.getString(_waterKey);
+      final String? weightLogRaw = prefs.getString(_weightLogKey);
       final AppUnits savedUnits =
           AppUnits.fromName(prefs.getString(_unitsKey));
 
@@ -224,6 +282,25 @@ class BodyCubit extends Cubit<BodyState> {
           ),
           DateTime.now(),
         );
+      }
+
+      List<WeightLogEntry> weightLog = const <WeightLogEntry>[];
+      if (weightLogRaw != null && weightLogRaw.isNotEmpty) {
+        final List<dynamic> decoded =
+            jsonDecode(weightLogRaw) as List<dynamic>;
+        weightLog = decoded
+            .map((e) {
+              try {
+                return WeightLogEntry.fromJson(e as Map<String, dynamic>);
+              } catch (_) {
+                return null;
+              }
+            })
+            .whereType<WeightLogEntry>()
+            .toList();
+        if (weightLog.length > WeightLogMath.maxEntries) {
+          weightLog = weightLog.sublist(0, WeightLogMath.maxEntries);
+        }
       }
 
       List<BodyResult> history = const [];
@@ -247,6 +324,7 @@ class BodyCubit extends Cubit<BodyState> {
             state.copyWith(
               history: history,
               waterByDay: waterByDay,
+              weightLog: weightLog,
               units: state.units == initial.units
                   ? savedUnits
                   : state.units,
@@ -309,6 +387,7 @@ class BodyCubit extends Cubit<BodyState> {
               : current.waist,
           history: history,
           waterByDay: waterByDay,
+          weightLog: weightLog,
           units: current.units == initial.units
               ? savedUnits
               : current.units,
@@ -353,6 +432,18 @@ class BodyCubit extends Cubit<BodyState> {
       await prefs.setString(_waterKey, jsonEncode(state.waterByDay));
     } catch (_) {
       // Saving is best-effort — the in-memory intake still works.
+    }
+  }
+
+  Future<void> _saveWeightLog() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _weightLogKey,
+        jsonEncode(state.weightLog.map((e) => e.toJson()).toList()),
+      );
+    } catch (_) {
+      // Saving is best-effort — the in-memory log still works.
     }
   }
 
