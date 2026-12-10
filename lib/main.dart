@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bodylab/bodylab_app.dart';
 import 'package:bodylab/core/helpers/app_strings.dart';
+import 'package:bodylab/core/helpers/reminder_service.dart';
 import 'package:bodylab/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
@@ -71,6 +72,7 @@ Future<void> main() async {
     // desktop) — BodyLab works fully offline, so keep going without it.
   }
   await LanguageController.load();
+  unawaited(ReminderService.reapplySaved());
   await _initRemoteConfig();
   await ScreenUtil.ensureScreenSize();
 
