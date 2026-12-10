@@ -34,6 +34,11 @@ class _HomeShellViewState extends State<_HomeShellView> {
   void initState() {
     super.initState();
     HomeShell.selectTab(widget.initialIndex);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(maybeShowPrivacyPrompt(context));
+      }
+    });
   }
 
   @override

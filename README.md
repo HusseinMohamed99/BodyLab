@@ -2,12 +2,17 @@
 
 [![forthebadge](https://forthebadge.com/images/badges/made-with-flutter.svg)](https://flutter.dev/)
 
-**Version:** 2.5.0+22
+**Version:** 2.5.1+23
 
 🌐 **Landing page:** https://husseinmohamed99.github.io/BodyLab/
 📥 **Download (Android APK, 60.5 MB):** https://github.com/HusseinMohamed99/BodyLab/releases/download/v2.4.0/bodylab-2.4.0.apk
 
 BodyLab is a fast, offline-first body-metrics app for Android and iOS. Enter your gender, height, age, weight, activity level, and optional waist & target weight once — and get a full report: BMI with an animated gauge, BMR, daily calories (TDEE), ideal weight range, body-fat estimate, water intake, macros, waist-to-height ratio, and an indicative health score. Everything is calculated and saved locally on your device (the latest 20 checks).
+
+## What's new in 2.5.1
+
+- First-launch privacy prompt (Arabic/English, shown once)
+- Privacy policy now also in Simplified Chinese
 
 ## What's new in 2.5.0
 

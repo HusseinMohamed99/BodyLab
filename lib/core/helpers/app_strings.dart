@@ -551,6 +551,17 @@ class AppStrings {
   String versionLine(String version) => _ar
       ? 'الإصدار $version · اعرف جسمك.'
       : 'Version $version · Know your body.';
+  String get privacyPromptTitle => _ar ? 'خصوصيتك أولًا' : 'Your privacy first';
+  String get privacyPromptBody => _ar
+      ? 'يبقى BodyLab بيانات جسمك على هذا الجهاز فقط. لا حسابات، '
+            'لا إعلانات، ولا تُرفع قياساتك إلى أي مكان. بالمتابعة '
+            'أنت توافق على سياسة الخصوصية.'
+      : 'BodyLab keeps your body data on this device only. '
+            'No accounts, no ads, and your measurements are never '
+            'uploaded anywhere. By continuing you agree to the '
+            'privacy policy.';
+  String get readPrivacyPolicy => _ar ? 'قراءة السياسة' : 'Read policy';
+  String get agree => _ar ? 'أوافق' : 'Agree';
   String get privacyPolicy => _ar ? 'سياسة الخصوصية' : 'Privacy policy';
   String get tapToCopyLink =>
       _ar ? 'اضغط لنسخ الرابط.' : 'Tap to copy the link.';

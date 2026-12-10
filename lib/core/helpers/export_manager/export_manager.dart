@@ -28,6 +28,7 @@ part './../../../modules/body_screen.dart';
 part './../../../modules/history_screen.dart';
 part './../../../modules/home_shell.dart';
 part './../../../modules/onboarding_screen.dart';
+part './../../../modules/privacy_prompt.dart';
 part './../../../modules/settings_screen.dart';
 part './../../../modules/splash_screen.dart';
 part './../../../modules/water_screen.dart';

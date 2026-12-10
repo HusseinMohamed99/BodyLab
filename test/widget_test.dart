@@ -11,10 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('BodyLabApp shows the input screen on the Check tab',
-      (WidgetTester tester) async {
+  testWidgets('BodyLabApp shows the input screen on the Check tab', (
+    WidgetTester tester,
+  ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'bodylab_onboarding_seen_v1': true,
+      'bodylab_privacy_seen_v1': true,
     });
     await tester.pumpWidget(const BodyLabApp());
     await tester.pumpAndSettle();
@@ -27,10 +29,12 @@ void main() {
     expect(find.text('CALCULATE MY BODY'), findsOneWidget);
   });
 
-  testWidgets('Tapping calculate opens the result screen',
-      (WidgetTester tester) async {
+  testWidgets('Tapping calculate opens the result screen', (
+    WidgetTester tester,
+  ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'bodylab_onboarding_seen_v1': true,
+      'bodylab_privacy_seen_v1': true,
     });
     await tester.pumpWidget(const BodyLabApp());
     await tester.pumpAndSettle();
@@ -45,10 +49,12 @@ void main() {
     expect(find.text('BMI'), findsWidgets);
   });
 
-  testWidgets('Tapping History tab opens the history screen',
-      (WidgetTester tester) async {
+  testWidgets('Tapping History tab opens the history screen', (
+    WidgetTester tester,
+  ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'bodylab_onboarding_seen_v1': true,
+      'bodylab_privacy_seen_v1': true,
     });
     await tester.pumpWidget(const BodyLabApp());
     await tester.pumpAndSettle();

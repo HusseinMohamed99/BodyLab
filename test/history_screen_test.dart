@@ -37,32 +37,35 @@ BodyResult _historyItem({
 
 void main() {
   testWidgets(
-      'Empty history renders friendly empty state with button to Check tab',
-      (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{
-      'bodylab_onboarding_seen_v1': true,
-    });
-    await tester.pumpWidget(const BodyLabApp());
-    await tester.pumpAndSettle();
+    'Empty history renders friendly empty state with button to Check tab',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'bodylab_onboarding_seen_v1': true,
+        'bodylab_privacy_seen_v1': true,
+      });
+      await tester.pumpWidget(const BodyLabApp());
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('History'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('No checks yet'), findsOneWidget);
-    expect(find.text('Go to Check'), findsOneWidget);
-    expect(find.byType(TrendChart), findsNothing);
+      expect(find.text('No checks yet'), findsOneWidget);
+      expect(find.text('Go to Check'), findsOneWidget);
+      expect(find.byType(TrendChart), findsNothing);
 
-    await tester.ensureVisible(find.text('Go to Check'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Go to Check'));
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Go to Check'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Go to Check'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Know your body.'), findsOneWidget);
-    expect(find.text('CALCULATE MY BODY'), findsOneWidget);
-  });
+      expect(find.text('Know your body.'), findsOneWidget);
+      expect(find.text('CALCULATE MY BODY'), findsOneWidget);
+    },
+  );
 
-  testWidgets('Seeded history renders TrendChart and check list rows',
-      (WidgetTester tester) async {
+  testWidgets('Seeded history renders TrendChart and check list rows', (
+    WidgetTester tester,
+  ) async {
     final BodyResult newest = _historyItem(
       bmi: 22.4,
       category: 'Normal',
@@ -82,6 +85,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues(<String, Object>{
       'bodylab_onboarding_seen_v1': true,
+      'bodylab_privacy_seen_v1': true,
       'bodylab_history_v1': jsonEncode(<Map<String, dynamic>>[
         newest.toJson(),
         older.toJson(),
@@ -142,8 +146,9 @@ void main() {
     expect(find.text('20/11 09:05'), findsOneWidget);
   });
 
-  testWidgets('Confirming clear-history dialog empties list and persists',
-      (WidgetTester tester) async {
+  testWidgets('Confirming clear-history dialog empties list and persists', (
+    WidgetTester tester,
+  ) async {
     final BodyResult check = _historyItem(
       bmi: 22.4,
       category: 'Normal',
@@ -155,6 +160,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues(<String, Object>{
       'bodylab_onboarding_seen_v1': true,
+      'bodylab_privacy_seen_v1': true,
       'bodylab_history_v1': jsonEncode(<Map<String, dynamic>>[check.toJson()]),
     });
 
