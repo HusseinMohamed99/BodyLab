@@ -130,7 +130,7 @@ void main() {
       // Newest first, as saved.
       final List<BodyResult> history = <BodyResult>[
         _check(bmi: 22.9, score: 100, date: DateTime(2026, 12, 6)),
-        _check(bmi: 23.4, score: 95, date: DateTime(2026, 12, 1)),
+        _check(bmi: 23.4, score: 95, date: DateTime(2026, 12, 2)),
         _check(bmi: 26.1, score: 88, date: DateTime(2026, 11, 20)),
         _check(bmi: 27.0, score: 82, date: DateTime(2025, 12, 15)),
       ];
